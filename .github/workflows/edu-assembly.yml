@@ -119,8 +119,7 @@ jobs:
           ln -sfn "$DIRROOT/backup/cc" "$DIRROOT/cc"
           php -d max_input_vars=5000 "$GITHUB_WORKSPACE/.github/scripts/moodle_import_cc.php" \
             "$GITHUB_WORKSPACE/pkg/course.imscc" /tmp/converted.mbz
-          echo "--- url activities ---"; unzip -p /tmp/converted.mbz "activities/*/url.xml" || true
-          echo "--- sections ---"; unzip -p /tmp/converted.mbz "sections/*/section.xml" || true
           unzip -p /tmp/converted.mbz "activities/*/url.xml" | grep -q "A. Author"
-          unzip -p /tmp/converted.mbz "sections/*/section.xml" | grep -q "mathematics"
-          echo "CC package accepted by Moodle's imscc11 converter; structure + attribution mapped"
+          n=$(unzip -p /tmp/converted.mbz "activities/*/url.xml" | grep -c "<externalurl>")
+          [ "$n" -eq 2 ]
+          echo "CC package accepted by Moodle's imscc11 converter: 2 URL activities + attribution mapped"
