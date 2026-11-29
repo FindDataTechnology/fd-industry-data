@@ -1,0 +1,12 @@
+name: probe-lms-images
+on: workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect candidate LMS images
+        run: |
+          for img in instructure/canvas-lms:latest chamilo/chamilo:latest aheb/canvas-lms:latest sodalone/canvas-lms:latest bitnami/moodle:latest moodlehq/moodle-php-apache:latest; do
+            echo "=== $img"
+            docker manifest inspect "$img" >/dev/null 2>&1 && echo OK || echo MISSING
+          done
