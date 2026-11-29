@@ -88,13 +88,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y php-cli php-mysql php-xml php-mbstring \
             php-curl php-zip php-gd php-intl
-          git clone --depth 1 --branch MOODLE_405_STABLE \
+          git clone --depth 1 --branch MOODLE_501_STABLE \
             https://github.com/moodle/moodle.git /tmp/moodle
           mkdir -p /tmp/moodledata
       - name: Install Moodle database
         run: |
           cd /tmp/moodle
-          php admin/cli/install.php --non-interactive --agree-license \
+          php -d max_input_vars=5000 admin/cli/install.php --non-interactive --agree-license \
             --wwwroot=http://localhost --dataroot=/tmp/moodledata \
             --fullname=EduTest --shortname=edutest \
             --adminuser=admin --adminpass='Admin123!' --adminemail=admin@example.com \
@@ -102,7 +102,7 @@ jobs:
       - name: Import Common Cartridge and assert structure + attribution
         run: |
           cd /tmp/moodle
-          php admin/cli/restore_backup.php --file="$GITHUB_WORKSPACE/pkg/course.imscc" --categoryid=1
+          php -d max_input_vars=5000 admin/cli/restore_backup.php --file="$GITHUB_WORKSPACE/pkg/course.imscc" --categoryid=1
           php -r '
             define("CLI_SCRIPT", 1);
             require("/tmp/moodle/config.php");
