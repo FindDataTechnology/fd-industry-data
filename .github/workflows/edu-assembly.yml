@@ -102,7 +102,10 @@ jobs:
       - name: Import Common Cartridge and assert structure + attribution
         run: |
           cd /tmp/moodle
-          php -d max_input_vars=5000 admin/cli/restore_backup.php --file="$GITHUB_WORKSPACE/pkg/course.imscc" --categoryid=1
+          php -d max_input_vars=5000 "$GITHUB_WORKSPACE/.github/scripts/moodle_import_cc.php" \
+            "$GITHUB_WORKSPACE/pkg/course.imscc" /tmp/converted.mbz
+          php -d max_input_vars=5000 admin/cli/restore_backup.php \
+            --file=/tmp/converted.mbz --categoryid=1
           php -r '
             define("CLI_SCRIPT", 1);
             require("/tmp/moodle/config.php");
