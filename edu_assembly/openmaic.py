@@ -76,11 +76,30 @@ def _post(url: str, body: bytes, headers: dict) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
+def _auth_headers(base: str, access_code: str) -> dict:
+    """自托管 ACCESS_CODE 用 cookie，Live Demo 用 Bearer；先试 cookie。"""
+    if not access_code:
+        return {}
+    try:
+        req = urllib.request.Request(
+            f"{base}/api/access-code/verify",
+            data=json.dumps({"code": access_code}).encode(),
+            method="POST", headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            cookies = r.headers.get_all("Set-Cookie") or []
+        pairs = [c.split(";", 1)[0] for c in cookies if "=" in c]
+        if pairs:
+            return {"Cookie": "; ".join(pairs)}
+    except Exception:  # noqa: BLE001 - 自托管无 access-code 或 Live Demo：回落 Bearer
+        pass
+    return {"Authorization": f"Bearer {access_code}"}
+
+
 def submit(url: str, material_path: Path, req_text: str,
-           access_code: str = "", poll: bool = True, timeout_s: int = 900) -> dict:
+           access_code: str = "", poll: bool = True, timeout_s: int = 1800) -> dict:
     """上传素材并提交生成任务；返回提交响应（poll=True 时含最终状态）。"""
     base = url.rstrip("/")
-    auth = {"Authorization": f"Bearer {access_code}"} if access_code else {}
+    auth = _auth_headers(base, access_code)
     raw = Path(material_path).read_bytes()
     up_headers = {"Content-Type": "text/markdown",
                   "X-Material-Filename": MATERIAL_NAME, **auth}
