@@ -1,0 +1,52 @@
+name: edu-classroom-mcp-image
+
+on:
+  push:
+    paths:
+      - "edu_classroom_mcp/**"
+      - "edu_assembly/**"
+      - ".github/workflows/edu-classroom-mcp-image.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: edu-classroom-mcp-image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: hkccr.ccs.tencentyun.com
+  NAMESPACE: finddata
+  IMAGE_NAME: edu-classroom-mcp
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.TCR_USERNAME }}
+          password: ${{ secrets.TCR_PASSWORD }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: edu_classroom_mcp/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ env.IMAGE_NAME }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Tag immutable sha
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          img="$REGISTRY/$NAMESPACE/$IMAGE_NAME"
+          docker buildx imagetools create -t "$img:sha-${GITHUB_SHA::7}" "$img@$DIGEST"
