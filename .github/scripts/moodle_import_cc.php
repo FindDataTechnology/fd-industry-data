@@ -35,6 +35,15 @@ $conv = new imscc11_converter($tempdir, backup::FORMAT_IMSCC11, backup::FORMAT_M
     backup::INTERACTIVE_NO, backup::MODE_GENERAL, $admin->id);
 $conv->convert();
 $workdir = $conv->get_workdir_path();
+if (!is_dir($workdir)) {
+    $workdir = $CFG->tempdir . '/backup/' . $tempdir . '/' . $workdir;
+}
+$workdir = realpath($workdir);
+echo "workdir: " . var_export($workdir, true) . "\n";
+if (!$workdir || !is_dir($workdir)) {
+    fwrite(STDERR, "converted workdir not found\n");
+    exit(1);
+}
 
 $zip = new ZipArchive();
 if ($zip->open($out, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
@@ -43,10 +52,17 @@ if ($zip->open($out, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
 }
 $it = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($workdir, FilesystemIterator::SKIP_DOTS));
+$n = 0;
 foreach ($it as $f) {
     if ($f->isFile()) {
-        $zip->addFile($f->getPathname(), substr($f->getPathname(), strlen($workdir) + 1));
+        $zip->addFile($f->getRealPath(), substr($f->getRealPath(), strlen($workdir) + 1));
+        $n++;
     }
 }
-$zip->close();
-echo "converted: $out\n";
+$ok = $zip->close();
+echo "files: $n\n";
+if (!$ok || !is_file($out) || filesize($out) === 0) {
+    fwrite(STDERR, "failed to write $out\n");
+    exit(1);
+}
+echo "converted: $out (" . filesize($out) . " bytes)\n";
