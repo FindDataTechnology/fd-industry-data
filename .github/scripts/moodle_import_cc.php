@@ -17,6 +17,8 @@ if (!$file || !$out) {
     fwrite(STDERR, "usage: import_cc.php <course.imscc> <out.mbz>\n");
     exit(2);
 }
+// The CC converter opens sheets via the relative path 'cc/sheets/...'.
+chdir($CFG->dirroot . '/backup');
 $admin = get_admin();
 $fp = get_file_packer('application/zip');
 $tempdir = 'ccimport' . time();
