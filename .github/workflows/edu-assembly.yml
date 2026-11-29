@@ -116,8 +116,8 @@ jobs:
             done
           fi
           # Converter resolves sheets relative to CWD: 'cc/sheets/base.xml'.
-          ln -sfn /tmp/moodle/public/backup/cc /tmp/moodle/cc
-          ls -l /tmp/moodle/cc | head -3
+          ln -sfn "$DIRROOT/backup/cc" "$DIRROOT/cc"   # Moodle chdir()s to dirroot
+          ls -l "$DIRROOT/cc" | head -3
           php -d max_input_vars=5000 "$GITHUB_WORKSPACE/.github/scripts/moodle_import_cc.php" \
             "$GITHUB_WORKSPACE/pkg/course.imscc" /tmp/converted.mbz
           php -d max_input_vars=5000 admin/cli/restore_backup.php \
