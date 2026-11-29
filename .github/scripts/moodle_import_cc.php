@@ -11,6 +11,7 @@ require($moodledir . '/config.php');
 require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 require_once($CFG->dirroot . '/backup/converter/imscc11/lib.php');
+require_once($CFG->dirroot . '/backup/converter/moodle1/lib.php');
 
 [$file, $out] = array_slice($argv, 1);
 if (!$file || !$out) {
@@ -34,11 +35,14 @@ if (!imscc11_converter::detect_format($tempdir)) {
 $conv = new imscc11_converter($tempdir, backup::FORMAT_IMSCC11, backup::FORMAT_MOODLE1,
     backup::INTERACTIVE_NO, backup::MODE_GENERAL, $admin->id);
 $conv->convert();
-// convert() replaces the source tempdir with the converted Moodle-1 backup.
+// Now Moodle-1 → Moodle-2, so restore_backup.php sees a native backup.
+$conv2 = new moodle1_converter($tempdir, backup::FORMAT_MOODLE1, backup::FORMAT_MOODLE,
+    backup::INTERACTIVE_NO, backup::MODE_GENERAL, $admin->id);
+$conv2->convert();
 $workdir = realpath($path);
 echo "workdir: " . var_export($workdir, true) . "\n";
-if (!$workdir || !is_file($workdir . '/moodle.xml')) {
-    fwrite(STDERR, "converted moodle.xml not found in " . var_export($workdir, true) . "\n");
+if (!$workdir || !is_file($workdir . '/moodle_backup.xml')) {
+    fwrite(STDERR, "converted moodle_backup.xml not found in " . var_export($workdir, true) . "\n");
     exit(1);
 }
 
