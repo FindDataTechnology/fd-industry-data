@@ -94,10 +94,11 @@ jobs:
       - name: Install Moodle database
         run: |
           cd /tmp/moodle
-          php admin/cli/install_database.php --agree-license \
-            --fullname=EduTest --shortname=edutest --adminpass='Admin123!' \
-            --adminemail=admin@example.com --dbtype=mariadb --dbhost=127.0.0.1 \
-            --dbname=moodle --dbuser=moodle --dbpass=moodle
+          php admin/cli/install.php --non-interactive --agree-license \
+            --wwwroot=http://localhost --dataroot=/tmp/moodledata \
+            --fullname=EduTest --shortname=edutest \
+            --adminuser=admin --adminpass='Admin123!' --adminemail=admin@example.com \
+            --dbtype=mariadb --dbhost=127.0.0.1 --dbname=moodle --dbuser=moodle --dbpass=moodle
       - name: Import Common Cartridge and assert structure + attribution
         run: |
           cd /tmp/moodle
