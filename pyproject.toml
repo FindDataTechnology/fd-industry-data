@@ -51,6 +51,7 @@ edu_assembly = ["schemas/*.json"]
 fd-runner = "fd_industry_data.runner_cli:main"
 infra-telemetry = "infra_telemetry.server:main"
 edu-assemble = "edu_assembly.cli:main"
+edu-openmaic = "edu_assembly.openmaic:main"
 
 [project.entry-points."fd_open_data_mcp.datasources"]
 fd-industry-data = "fd_industry_data.catalog:CATALOG"

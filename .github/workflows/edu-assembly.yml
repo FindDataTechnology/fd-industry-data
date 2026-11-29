@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip
       - run: pip install pytest "pyjwt[crypto]>=2.8"
-      - run: python -m pytest tests/test_edu_assembly.py tests/test_edu_assembly_build.py tests/test_edu_assembly_package.py tests/test_edu_assembly_lti.py -q
+      - run: python -m pytest tests/test_edu_assembly.py tests/test_edu_assembly_build.py tests/test_edu_assembly_package.py tests/test_edu_assembly_lti.py tests/test_edu_assembly_openmaic.py -q
 
   build-course:
     needs: unit
