@@ -78,8 +78,10 @@ def run_cn_province_wage(limit: int = 1000, window_start: str | None = None,
     limit = int(limit)
     if limit <= 0:
         return []
-    lo = int(str(window_start)[:4]) if window_start else None
-    hi = int(str(window_end)[:4]) if window_end else None
+    # Annual data is tiny and the runner's first-crawl window is "recent", which
+    # would select only the not-yet-published year. Full history is the right
+    # answer for this source, so the injected window is intentionally ignored.
+    _ = (window_start, window_end)
     now = datetime.now(timezone.utc).isoformat()
     rows: list[dict] = []
     for name, code in PROVINCES:
@@ -89,8 +91,6 @@ def run_cn_province_wage(limit: int = 1000, window_start: str | None = None,
             if len(digits) != 4:
                 continue
             year = int(digits)
-            if (lo is not None and year < lo) or (hi is not None and year > hi):
-                continue
             for v in period.get("values") or []:
                 meta = INDICATORS.get(v.get("_id"))
                 if not meta or v.get("value") in (None, ""):
