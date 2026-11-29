@@ -43,12 +43,17 @@ def _manifest_xml(course: dict, resources: list[dict], included: set[str]) -> by
     meta = ET.SubElement(root, f"{{{CC_NS}}}metadata")
     ET.SubElement(meta, f"{{{CC_NS}}}schema").text = "IMS Common Cartridge"
     ET.SubElement(meta, f"{{{CC_NS}}}schemaversion").text = "1.1.0"
+    ET.SubElement(meta, f"{{{LOM_NS}}}lom")
 
     orgs = ET.SubElement(root, f"{{{CC_NS}}}organizations")
     org = ET.SubElement(orgs, f"{{{CC_NS}}}organization",
                         {"identifier": "org_1", "structure": "rooted-hierarchy"})
+    org_meta = ET.SubElement(org, f"{{{CC_NS}}}metadata")
+    ET.SubElement(org_meta, f"{{{LOM_NS}}}lom")
+    root_item = ET.SubElement(org, f"{{{CC_NS}}}item", {"identifier": "root"})
+    ET.SubElement(root_item, f"{{{CC_NS}}}title").text = course["title"]
     for section in course["outline"]:
-        sec = ET.SubElement(org, f"{{{CC_NS}}}item", {"identifier": f"sec_{section['section_id']}"})
+        sec = ET.SubElement(root_item, f"{{{CC_NS}}}item", {"identifier": f"sec_{section['section_id']}"})
         ET.SubElement(sec, f"{{{CC_NS}}}title").text = section["title"]
         for item in section["items"]:
             if item["item_id"] not in included:
@@ -89,7 +94,7 @@ def export(result: dict, path: str | Path) -> dict:
             # 两种 delivery 都只出外链：目录不携带正文时，包内不得凭空造正文。
             name = f"links/{iid}.xml"
             files[name] = _link_xml(item["citation"]["attribution"], url)
-            resources.append({"identifier": f"res_{iid}", "type": "imswl_xmlv1p3", "href": name})
+            resources.append({"identifier": f"res_{iid}", "type": "imswl_xmlv1p1", "href": name})
             included.append(iid)
 
     files["course.json"] = json.dumps(course, ensure_ascii=False, indent=2).encode("utf-8")
