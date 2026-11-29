@@ -36,6 +36,14 @@ def _code() -> str:
     return os.environ.get("OPENMAIC_ACCESS_CODE", "")
 
 
+def _public_url(url: str | None) -> str | None:
+    """OpenMAIC 返回的是容器内 URL；换成对外可达基址（若配置）。"""
+    pub = os.environ.get("OPENMAIC_PUBLIC_URL", "").rstrip("/")
+    if url and pub:
+        return url.replace(_base(), pub)
+    return url
+
+
 def _get(path: str) -> dict:
     auth = openmaic._auth_headers(_base(), _code())  # noqa: SLF001 - same package
     req = urllib.request.Request(f"{_base()}{path}", headers=auth)
@@ -70,7 +78,7 @@ def classroom_generate(requirement: str, material_markdown: str, wait: bool = Fa
     return {
         "run_id": job.get("runId") or job.get("jobId"),
         "status": final.get("status") or job.get("status"),
-        "classroom": (final.get("result") or {}).get("url"),
+        "classroom": _public_url((final.get("result") or {}).get("url")),
         "raw": job if not wait else {"status": final.get("status")},
     }
 
@@ -85,7 +93,7 @@ def classroom_status(run_id: str) -> dict:
         "status": d.get("status"),
         "run_state": d.get("runState"),
         "scenes_generated": d.get("scenesGenerated"),
-        "classroom": result.get("url"),
+        "classroom": _public_url(result.get("url")),
         "error": d.get("error"),
     }
 
