@@ -34,14 +34,11 @@ if (!imscc11_converter::detect_format($tempdir)) {
 $conv = new imscc11_converter($tempdir, backup::FORMAT_IMSCC11, backup::FORMAT_MOODLE1,
     backup::INTERACTIVE_NO, backup::MODE_GENERAL, $admin->id);
 $conv->convert();
-$workdir = $conv->get_workdir_path();
-if (!is_dir($workdir)) {
-    $workdir = $CFG->tempdir . '/backup/' . $tempdir . '/' . $workdir;
-}
-$workdir = realpath($workdir);
+// convert() replaces the source tempdir with the converted Moodle-1 backup.
+$workdir = realpath($path);
 echo "workdir: " . var_export($workdir, true) . "\n";
-if (!$workdir || !is_dir($workdir)) {
-    fwrite(STDERR, "converted workdir not found\n");
+if (!$workdir || !is_file($workdir . '/moodle.xml')) {
+    fwrite(STDERR, "converted moodle.xml not found in " . var_export($workdir, true) . "\n");
     exit(1);
 }
 
