@@ -1,7 +1,7 @@
 {
   "rules": {
     "dounan_rose_avg_wow_drop": {
-      "last_value": -41.8972,
+      "last_value": -31.5217,
       "period": "2026-11-23",
       "state": "firing",
       "since": "2026-11-28T08:51:17.792225+00:00",
