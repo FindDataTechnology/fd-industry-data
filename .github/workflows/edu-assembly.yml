@@ -123,8 +123,7 @@ jobs:
           php -d max_input_vars=5000 "$GITHUB_WORKSPACE/.github/scripts/moodle_import_cc.php" \
             "$GITHUB_WORKSPACE/pkg/course.imscc" /tmp/converted.mbz
           unzip -l /tmp/converted.mbz | head -20
-          php -d max_input_vars=5000 admin/cli/restore_backup.php \
-            --file=/tmp/converted.mbz --categoryid=1 --showdebugging
+          php -d max_input_vars=5000 "$GITHUB_WORKSPACE/.github/scripts/moodle_restore.php" /tmp/converted.mbz
           php -r '
             define("CLI_SCRIPT", 1);
             require("/tmp/moodle/config.php");
