@@ -49,7 +49,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ env.IMAGE_NAME }}:main
           build-args: |
             NPM_REGISTRY=https://registry.npmmirror.com
-            ALPINE_MIRROR=mirrors.tuna.tsinghua.edu.cn/alpine
+            ALPINE_MIRROR=mirrors.tuna.tsinghua.edu.cn
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Tag immutable openmaic ref
