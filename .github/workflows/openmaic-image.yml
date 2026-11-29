@@ -1,0 +1,64 @@
+name: openmaic-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      openmaic_ref:
+        description: "OpenMAIC ref (tag/branch/sha)"
+        required: false
+        default: "v1.5.0"
+
+concurrency:
+  group: openmaic-image
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: hkccr.ccs.tencentyun.com
+  NAMESPACE: finddata
+  IMAGE_NAME: openmaic
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: THU-MAIC/OpenMAIC
+          ref: ${{ inputs.openmaic_ref }}
+          path: openmaic
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.TCR_USERNAME }}
+          password: ${{ secrets.TCR_PASSWORD }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: openmaic
+          file: openmaic/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ env.IMAGE_NAME }}:main
+          build-args: |
+            NPM_REGISTRY=https://registry.npmmirror.com
+            ALPINE_MIRROR=mirrors.tuna.tsinghua.edu.cn/alpine
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Tag immutable openmaic ref
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          ref="${{ inputs.openmaic_ref }}"
+          tag="sha-${ref#v}"
+          img="$REGISTRY/$NAMESPACE/$IMAGE_NAME"
+          docker buildx imagetools create -t "$img:$tag" "$img@$DIGEST"
+          echo "tagged $tag"
