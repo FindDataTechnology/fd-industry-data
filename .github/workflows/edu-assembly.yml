@@ -6,12 +6,14 @@ on:
       - "edu_assembly/**"
       - "tests/test_edu_assembly*.py"
       - ".github/workflows/edu-assembly.yml"
+      - ".github/scripts/**"
       - "pyproject.toml"
   pull_request:
     paths:
       - "edu_assembly/**"
       - "tests/test_edu_assembly*.py"
       - ".github/workflows/edu-assembly.yml"
+      - ".github/scripts/**"
       - "pyproject.toml"
   workflow_dispatch:
 
