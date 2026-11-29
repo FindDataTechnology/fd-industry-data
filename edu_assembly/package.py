@@ -48,8 +48,8 @@ def _manifest_xml(course: dict, resources: list[dict], included: set[str]) -> by
     orgs = ET.SubElement(root, f"{{{CC_NS}}}organizations")
     org = ET.SubElement(orgs, f"{{{CC_NS}}}organization",
                         {"identifier": "org_1", "structure": "rooted-hierarchy"})
+    # CC 1.1 顶层 item（ItemOrg.Type）没有 title，只作容器。
     root_item = ET.SubElement(org, f"{{{CC_NS}}}item", {"identifier": "root"})
-    ET.SubElement(root_item, f"{{{CC_NS}}}title").text = course["title"]
     for section in course["outline"]:
         sec = ET.SubElement(root_item, f"{{{CC_NS}}}item", {"identifier": f"sec_{section['section_id']}"})
         ET.SubElement(sec, f"{{{CC_NS}}}title").text = section["title"]
