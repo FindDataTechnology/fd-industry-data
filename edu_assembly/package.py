@@ -48,8 +48,6 @@ def _manifest_xml(course: dict, resources: list[dict], included: set[str]) -> by
     orgs = ET.SubElement(root, f"{{{CC_NS}}}organizations")
     org = ET.SubElement(orgs, f"{{{CC_NS}}}organization",
                         {"identifier": "org_1", "structure": "rooted-hierarchy"})
-    org_meta = ET.SubElement(org, f"{{{CC_NS}}}metadata")
-    ET.SubElement(org_meta, f"{{{LOM_NS}}}lom")
     root_item = ET.SubElement(org, f"{{{CC_NS}}}item", {"identifier": "root"})
     ET.SubElement(root_item, f"{{{CC_NS}}}title").text = course["title"]
     for section in course["outline"]:
