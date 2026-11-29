@@ -1,5 +1,6 @@
 name: probe-lms-images
-on: workflow_dispatch:
+on:
+  workflow_dispatch:
 jobs:
   probe:
     runs-on: ubuntu-latest
