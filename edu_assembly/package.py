@@ -1,4 +1,4 @@
-"""IMS Common Cartridge 1.3 最小导出（web link 资源 + 许可清单随包）。
+"""IMS Common Cartridge 1.1 最小导出（web link 资源 + 许可清单随包）。
 
 不引入厂商扩展；包内不放任何正文/媒体——课件的素材一律指向原站外链，
 许可与署名随包（license_manifest.json + 每项标题内的署名）。
@@ -12,9 +12,9 @@ from xml.etree import ElementTree as ET
 
 from .schema import validate_course, validate_license_manifest
 
-CC_NS = "http://www.imsglobal.org/xsd/imsccv1p3/imscp_v1p1"
-LOM_NS = "http://ltsc.ieee.org/xsd/imsccv1p3/LOM/manifest"
-WL_NS = "http://www.imsglobal.org/xsd/imsccv1p3/imswl_v1p3"
+CC_NS = "http://www.imsglobal.org/xsd/imsccv1p1/imscp_v1p1"
+LOM_NS = "http://ltsc.ieee.org/xsd/imsccv1p1/LOM/manifest"
+WL_NS = "http://www.imsglobal.org/xsd/imsccv1p1/imswl_v1p1"
 SAFE_SCHEMES = ("http://", "https://")
 
 
@@ -42,7 +42,7 @@ def _manifest_xml(course: dict, resources: list[dict], included: set[str]) -> by
     root = ET.Element(f"{{{CC_NS}}}manifest", {"identifier": course["course_id"]})
     meta = ET.SubElement(root, f"{{{CC_NS}}}metadata")
     ET.SubElement(meta, f"{{{CC_NS}}}schema").text = "IMS Common Cartridge"
-    ET.SubElement(meta, f"{{{CC_NS}}}schemaversion").text = "1.3.0"
+    ET.SubElement(meta, f"{{{CC_NS}}}schemaversion").text = "1.1.0"
 
     orgs = ET.SubElement(root, f"{{{CC_NS}}}organizations")
     org = ET.SubElement(orgs, f"{{{CC_NS}}}organization",
