@@ -1,0 +1,120 @@
+name: edu-assembly
+
+on:
+  push:
+    paths:
+      - "edu_assembly/**"
+      - "tests/test_edu_assembly*.py"
+      - ".github/workflows/edu-assembly.yml"
+      - "pyproject.toml"
+  pull_request:
+    paths:
+      - "edu_assembly/**"
+      - "tests/test_edu_assembly*.py"
+      - ".github/workflows/edu-assembly.yml"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[lti]" pytest
+      - run: python -m pytest tests/test_edu_assembly.py tests/test_edu_assembly_build.py tests/test_edu_assembly_package.py tests/test_edu_assembly_lti.py -q
+
+  build-course:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Build sample course package
+        run: |
+          mkdir -p dist
+          python - <<'EOF'
+          import json, pathlib
+          rows = [
+            {"resource_id": "edu.book.pd.calc", "title": "Open Notes", "subject": "calculus",
+             "license": "CC0", "license_layer": "cc0_pd", "commercial_ok": True,
+             "body_state": "fulltext", "source_url": "https://gutenberg.org/1",
+             "creator": "A. Author", "scraped_at": "2026-11-21T00:00:00+00:00"},
+            {"resource_id": "edu.course.ocw.calc", "title": "Calculus Course", "subject": "calculus",
+             "license": "CC BY-NC-SA", "license_layer": "cc-by-nc", "commercial_ok": False,
+             "body_state": "link_only", "source_url": "https://ocw.mit.edu/calc",
+             "creator": "MIT OCW", "scraped_at": "2026-11-20T00:00:00+00:00"},
+          ]
+          pathlib.Path("dist/catalog.jsonl").write_text(
+              "\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+          EOF
+          python -m edu_assembly.cli --store dist/catalog.jsonl --topic calculus --out dist/course
+          test -s dist/course/course.imscc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edu-course-imscc
+          path: dist/course/
+
+  moodle-import:
+    needs: build-course
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: moodle
+          MARIADB_USER: moodle
+          MARIADB_PASSWORD: moodle
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: edu-course-imscc
+          path: pkg
+      - name: Install PHP and Moodle
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-xml php8.3-mbstring \
+            php8.3-curl php8.3-zip php8.3-gd php8.3-intl
+          git clone --depth 1 --branch MOODLE_405_STABLE \
+            https://github.com/moodle/moodle.git /tmp/moodle
+          mkdir -p /tmp/moodledata
+      - name: Install Moodle database
+        run: |
+          cd /tmp/moodle
+          php admin/cli/install_database.php --agree-license \
+            --fullname=EduTest --shortname=edutest --adminpass='Admin123!' \
+            --adminemail=admin@example.com --dbtype=mariadb --dbhost=127.0.0.1 \
+            --dbname=moodle --dbuser=moodle --dbpass=moodle
+      - name: Import Common Cartridge and assert structure + attribution
+        run: |
+          cd /tmp/moodle
+          php admin/cli/restore_backup.php --file="$GITHUB_WORKSPACE/pkg/course.imscc" --categoryid=1
+          php -r '
+            define("CLI_SCRIPT", 1);
+            require("/tmp/moodle/config.php");
+            $courses = $DB->get_records("course", ["category" => 1]);
+            if (count($courses) < 2) { fwrite(STDERR, "no restored course\n"); exit(1); }
+            $found = false;
+            foreach ($courses as $c) {
+              foreach ($DB->get_records("course_modules", ["course" => $c->id]) as $cm) {
+                $name = $DB->get_field("modules", "name", ["id" => $cm->module]);
+                $instance = $DB->get_record($name, ["id" => $cm->instance]);
+                if ($instance && strpos($instance->name, "A. Author") !== false) { $found = true; }
+              }
+            }
+            if (!$found) { fwrite(STDERR, "attribution not visible in modules\n"); exit(1); }
+            echo "import ok\n";
+          '

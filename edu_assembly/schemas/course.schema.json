@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "education-course/v1",
+  "title": "Education course manifest",
+  "type": "object",
+  "required": ["schema", "course_id", "title", "target_use", "catalog_snapshot", "outline", "gaps"],
+  "properties": {
+    "schema": {"type": "string", "enum": ["education-course/v1"]},
+    "course_id": {"type": "string"},
+    "title": {"type": "string"},
+    "target_use": {"type": "string", "enum": ["commercial", "noncommercial"]},
+    "catalog_snapshot": {
+      "type": "object",
+      "required": ["as_of", "item_ids"],
+      "properties": {
+        "as_of": {"type": "string"},
+        "item_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "outline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["section_id", "title", "items"],
+        "properties": {
+          "section_id": {"type": "string"},
+          "title": {"type": "string"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["item_id", "role", "citation", "delivery"],
+              "properties": {
+                "item_id": {"type": "string"},
+                "role": {"type": "string", "enum": ["material", "exercise_ref"]},
+                "delivery": {"type": "string", "enum": ["fulltext", "link_only"]},
+                "citation": {
+                  "type": "object",
+                  "required": ["source_url", "license_layer", "commercial_ok", "attribution", "as_of"],
+                  "properties": {
+                    "source_url": {"type": "string"},
+                    "license_layer": {"type": "string"},
+                    "commercial_ok": {"type": "boolean"},
+                    "attribution": {"type": "string"},
+                    "as_of": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["concept", "reason"],
+        "properties": {
+          "concept": {"type": "string"},
+          "reason": {"type": "string", "enum": ["no_match", "channel_failure", "insufficient"]}
+        }
+      }
+    }
+  }
+}

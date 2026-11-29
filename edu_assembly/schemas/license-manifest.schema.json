@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "education-license-manifest/v1",
+  "title": "Course-level license manifest",
+  "type": "object",
+  "required": ["schema", "course_id", "items", "aggregate"],
+  "properties": {
+    "schema": {"type": "string", "enum": ["education-license-manifest/v1"]},
+    "course_id": {"type": "string"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "license_layer", "commercial_ok", "attribution"],
+        "properties": {
+          "item_id": {"type": "string"},
+          "license_layer": {"type": "string"},
+          "commercial_ok": {"type": "boolean"},
+          "attribution": {"type": "string"}
+        }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "required": ["commercial_ok", "required_attributions", "link_only"],
+      "properties": {
+        "commercial_ok": {"type": "boolean"},
+        "required_attributions": {"type": "array", "items": {"type": "string"}},
+        "link_only": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
