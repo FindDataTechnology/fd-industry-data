@@ -61,6 +61,9 @@ foreach ($it as $f) {
 }
 $ok = $zip->close();
 echo "files: $n\n";
+if ($n === 0) {
+    echo shell_exec('find ' . escapeshellarg($workdir) . ' -maxdepth 3 | head -40') . "\n";
+}
 if (!$ok || !is_file($out) || filesize($out) === 0) {
     fwrite(STDERR, "failed to write $out\n");
     exit(1);
