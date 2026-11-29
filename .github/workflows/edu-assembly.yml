@@ -86,8 +86,8 @@ jobs:
       - name: Install PHP and Moodle
         run: |
           sudo apt-get update
-          sudo apt-get install -y php8.3-cli php8.3-mysql php8.3-xml php8.3-mbstring \
-            php8.3-curl php8.3-zip php8.3-gd php8.3-intl
+          sudo apt-get install -y php-cli php-mysql php-xml php-mbstring \
+            php-curl php-zip php-gd php-intl
           git clone --depth 1 --branch MOODLE_405_STABLE \
             https://github.com/moodle/moodle.git /tmp/moodle
           mkdir -p /tmp/moodledata
