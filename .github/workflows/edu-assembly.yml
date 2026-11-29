@@ -105,7 +105,7 @@ jobs:
           cd /tmp/moodle
           # Moodle 5 keeps the CC converter assets under public/; bridge any
           # path the CLI resolves from dirroot that only exists there.
-          DIRROOT=$(php -r 'require "/tmp/moodle/config.php"; echo $CFG->dirroot;')
+          DIRROOT=$(php -r 'define("CLI_SCRIPT",1); require "/tmp/moodle/config.php"; echo $CFG->dirroot;')
           echo "dirroot=$DIRROOT"
           if [ -d /tmp/moodle/public/backup/cc ]; then
             mkdir -p "$DIRROOT/backup/cc"
