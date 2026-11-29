@@ -29,7 +29,7 @@ $rc = new restore_controller($tempdir, $courseid, backup::INTERACTIVE_NO,
 $ok = $rc->execute_precheck();
 echo "precheck=" . var_export($ok, true) . " status=" . $rc->get_status() . "\n";
 if (!$ok) {
-    print_r($rc->get_precheck());
+    print_r($rc->get_precheck_results());
     print_r($rc->get_results());
     exit(1);
 }
