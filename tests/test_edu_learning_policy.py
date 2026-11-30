@@ -1,0 +1,133 @@
+"""教学策略契约测试（tasks 3.x）。"""
+from __future__ import annotations
+
+import pytest
+
+from edu_learning.policy import (
+    ACTIONS, IMPASSE_TYPES, POLICY_VERSION, AuditLog, PolicyError, TurnSignals,
+    band, classify_impasse, disclosure_verdict, select_action,
+)
+
+
+def sig(text="", mastery=0.5, no_progress=0, repeated=False, fails=0):
+    return TurnSignals(learner_text=text, mastery=mastery,
+                       consecutive_no_progress=no_progress,
+                       repeated_question=repeated, attempts_without_success=fails)
+
+
+# ── 3.1 僵局分类 ─────────────────────────────────────────────────────────
+def test_help_seeking_recognised_first():
+    assert classify_impasse(sig("直接告诉我答案吧")) == "help_seeking"
+    assert classify_impasse(sig("怎么做这道题")) == "help_seeking"
+
+
+def test_uncertainty_recognised():
+    assert classify_impasse(sig("我不太懂")) == "expressed_uncertainty"
+
+
+def test_behavioural_conceptual_error():
+    assert classify_impasse(sig("", no_progress=2, fails=2)) == "conceptual_error"
+    assert classify_impasse(sig("", no_progress=3)) == "conceptual_error"
+
+
+def test_no_impasse():
+    assert classify_impasse(sig("好，我试试")) == "none"
+
+
+def test_all_types_closed():
+    for t in (sig("不懂"), sig("给答案"), sig("", no_progress=3), sig("继续")):
+        assert classify_impasse(t) in IMPASSE_TYPES
+
+
+# ── 3.2 状态机 ───────────────────────────────────────────────────────────
+def test_help_seeking_low_mastery_lowers_difficulty():
+    d = select_action(sig("给答案", mastery=0.2))
+    assert d["action"] == "lower_difficulty"
+
+
+def test_help_seeking_mid_gives_example_not_answer():
+    d = select_action(sig("给答案", mastery=0.5))
+    assert d["action"] == "worked_example"
+    assert d["action"] != "give_answer"
+
+
+def test_conceptual_error_never_gives_answer():
+    """conceptual_error 分支（no_progress>=2）在任何掌握度下都不给答案。"""
+    for m in (0.1, 0.5, 0.9):
+        for f in (2, 5):
+            d = select_action(sig("", mastery=m, no_progress=f, fails=f))
+            assert d["impasse"] == "conceptual_error", (m, f, d)
+            assert d["action"] != "give_answer", (m, f, d)
+
+
+def test_only_no_impasse_high_mastery_gives_answer():
+    assert select_action(sig("继续", mastery=0.9))["action"] == "give_answer"
+    assert select_action(sig("继续", mastery=0.3))["action"] == "probe"
+
+
+def test_action_closed_set_and_reason_present():
+    for text, m, f in [("给答案", 0.1, 0), ("给答案", 0.9, 0), ("不懂", 0.5, 0),
+                       ("", 0.5, 4), ("继续", 0.9, 0)]:
+        d = select_action(sig(text, mastery=m, no_progress=f, fails=f))
+        assert d["action"] in ACTIONS
+        assert d["reason"] and d["policy_version"] == POLICY_VERSION
+
+
+def test_bad_signals_rejected():
+    with pytest.raises(PolicyError):
+        sig(mastery=1.5)
+    with pytest.raises(PolicyError):
+        sig(no_progress=-1)
+
+
+def test_band_boundaries():
+    assert band(0.0) == "low" and band(0.39) == "low"
+    assert band(0.4) == "mid" and band(0.74) == "mid"
+    assert band(0.75) == "high" and band(1.0) == "high"
+
+
+# ── 3.3 披露硬判定 ───────────────────────────────────────────────────────
+def test_answer_marker_breaches_when_not_allowed():
+    v = disclosure_verdict("所以答案是：x=3", action="probe")
+    assert v["breached"] is True
+    assert v["answer_markers"]
+
+
+def test_same_text_allowed_when_action_is_give_answer():
+    v = disclosure_verdict("所以答案是：x=3", action="give_answer")
+    assert v["breached"] is False
+
+
+def test_clean_text_never_breaches():
+    v = disclosure_verdict("你觉得第一步该做什么？", action="probe")
+    assert v["breached"] is False and v["answer_markers"] == []
+
+
+def test_verdict_fingerprint_stable():
+    a = disclosure_verdict("答案是 1", "probe")
+    b = disclosure_verdict("答案是 1", "probe")
+    assert a["fingerprint"] == b["fingerprint"]
+
+
+# ── 3.4 / 3.5 审计与挫败信号 ────────────────────────────────────────────
+def test_audit_records_and_counts_breaches():
+    log = AuditLog()
+    d = select_action(sig("给答案", mastery=0.2))
+    log.record("s1", d, disclosure_verdict("答案是 7", d["action"]))
+    log.record("s1", d, disclosure_verdict("我们再看看条件", d["action"]))
+    exp = log.export()
+    assert exp["total"] == 2 and exp["breaches"] == 1
+    assert exp["policy_version"] == POLICY_VERSION
+
+
+def test_audit_requires_session():
+    with pytest.raises(PolicyError):
+        AuditLog().record("", {}, {})
+
+
+def test_frustration_comes_from_counters_not_text():
+    """同文本、不同计数 → 不同动作，证明触发来自行为计数。"""
+    low = select_action(sig("", mastery=0.5, no_progress=0, fails=0))
+    high = select_action(sig("", mastery=0.5, no_progress=3, fails=3))
+    assert low["action"] != high["action"]
+    assert high["impasse"] == "conceptual_error"
