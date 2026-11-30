@@ -55,6 +55,7 @@ edu-assemble = "edu_assembly.cli:main"
 edu-openmaic = "edu_assembly.openmaic:main"
 edu-onboard = "edu_assembly.onboard:main"
 edu-eval-run = "edu_learning.eval_run:main"
+edu-closed-loop = "edu_learning.simulate:main"
 
 [project.entry-points."fd_open_data_mcp.datasources"]
 fd-industry-data = "fd_industry_data.catalog:CATALOG"
