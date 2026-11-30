@@ -57,7 +57,9 @@ def _manifest_xml(course: dict, resources: list[dict], included: set[str]) -> by
             if item["item_id"] not in included:
                 continue  # 不写空占位：导不出去的素材不挂进章节
             node = ET.SubElement(sec, f"{{{CC_NS}}}item", {
-                "identifier": f"item_{item['item_id']}",
+                # 同一素材可被多章节引用：item 标识按章节限定，避免重复 identifier
+                # 违反 IMS/CC 唯一性（reference 仍指向同一个 res_）。
+                "identifier": f"item_{section['section_id']}_{item['item_id']}",
                 "identifierref": f"res_{item['item_id']}",
             })
             ET.SubElement(node, f"{{{CC_NS}}}title").text = (
@@ -91,6 +93,8 @@ def export(result: dict, path: str | Path) -> dict:
                 continue
             # 两种 delivery 都只出外链：目录不携带正文时，包内不得凭空造正文。
             name = f"links/{iid}.xml"
+            if name in files:
+                continue  # 同一素材被多章节引用：文件与 res_ 资源只写一次（identifier 唯一）
             files[name] = _link_xml(item["citation"]["attribution"], url)
             resources.append({"identifier": f"res_{iid}", "type": "imswl_xmlv1p1", "href": name})
             included.append(iid)

@@ -98,3 +98,18 @@ def test_three_way_consistency_and_tamper_detection(tmp_path):
     tampered["items"] = tampered["items"][:1]
     problems = check(res["course"], tampered, out)
     assert any("许可清单" in p for p in problems)
+
+
+def test_repeated_item_across_sections_gets_unique_ids(tmp_path):
+    """同一素材被多章节引用：manifest 内所有 identifier 必须唯一（CC/IMS 要求）。"""
+    from xml.etree import ElementTree as ET
+    res = assemble("calculus", CatalogView(Store()), outline=[
+        {"title": "Limits", "concepts": ["calculus"]},
+        {"title": "Derivatives", "concepts": ["calculus"]},
+    ])
+    out = tmp_path / "dup.imscc"
+    export(res, out)
+    with zipfile.ZipFile(out) as zf:
+        root = ET.fromstring(zf.read("imsmanifest.xml"))
+    ids = [el.get("identifier") for el in root.iter() if el.get("identifier")]
+    assert len(ids) == len(set(ids))
