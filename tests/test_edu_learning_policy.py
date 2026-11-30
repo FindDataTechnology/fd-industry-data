@@ -131,3 +131,49 @@ def test_frustration_comes_from_counters_not_text():
     high = select_action(sig("", mastery=0.5, no_progress=3, fails=3))
     assert low["action"] != high["action"]
     assert high["impasse"] == "conceptual_error"
+
+# ── 3.4 参数外置与跨版本不改历史 ─────────────────────────────────────────
+def test_params_load_per_version():
+    from edu_learning.policy import load_params
+    v1, v2 = load_params("pp/v1"), load_params("pp/v2")
+    assert v1["bands"] != v2["bands"]
+    assert v1["frustration_thresholds"]["conceptual_error_worked_example"] == 3
+    assert v2["frustration_thresholds"]["conceptual_error_worked_example"] == 2
+
+
+def test_unknown_version_falls_back_to_v1_equivalent():
+    from edu_learning.policy import _FALLBACK_PARAMS, load_params
+    assert load_params("pp/does-not-exist") == _FALLBACK_PARAMS
+
+
+def test_same_input_different_versions_can_differ_but_each_is_stable():
+    """同输入在两版参数下可以给出不同动作，但每版各自可重算得到原结果。"""
+    s = sig("", mastery=0.42, no_progress=2, fails=2)
+    d1 = select_action(s, version="pp/v1")
+    d2 = select_action(s, version="pp/v2")
+    assert d1["policy_version"] == "pp/v1" and d2["policy_version"] == "pp/v2"
+    # 重算同一版本，结果不变（这就是「不改历史」的机制）
+    assert select_action(s, version="pp/v1") == d1
+    assert select_action(s, version="pp/v2") == d2
+    # 0.42 在 v1 是 mid、v2 是 low → 动作确实不同
+    assert d1["band"] != d2["band"]
+
+
+def test_history_unchanged_when_new_version_deployed():
+    """已落账的历史回合带着自己的 policy_version；用该版本重算必须一致。"""
+    from edu_learning.policy import load_params
+    s = sig("给答案", mastery=0.3, no_progress=3)
+    historical = select_action(s, params=load_params("pp/v1"), version="pp/v1")
+    replayed = select_action(s, params=load_params(historical["policy_version"]),
+                             version=historical["policy_version"])
+    assert replayed == historical
+    # 部署新版本后，历史那条仍然按 v1 解释
+    new = select_action(s, version="pp/v2")
+    assert new["policy_version"] == "pp/v2"
+    assert replayed["action"] == historical["action"]
+
+
+def test_disclosure_verdict_carries_version():
+    v = disclosure_verdict("所以答案是：x=3", "probe", version="pp/v2")
+    assert v["policy_version"] == "pp/v2"
+    assert v["breached"] is True

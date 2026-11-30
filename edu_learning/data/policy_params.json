@@ -1,0 +1,24 @@
+{
+  "schema": "policy-params/v1",
+  "default": "pp/v1",
+  "versions": {
+    "pp/v1": {
+      "note": "首版：求助/不确定/概念错误三型，掌握度三段，挫败阈值 3。",
+      "bands": [[0.0, 0.4, "low"], [0.4, 0.75, "mid"], [0.75, 1.01, "high"]],
+      "frustration_thresholds": {
+        "help_seeking_lower_difficulty": 3,
+        "conceptual_error_worked_example": 3,
+        "conceptual_error_min_progress": 2
+      }
+    },
+    "pp/v2": {
+      "note": "实验版：更早换表征（阈值 2），掌握度分段上移 0.05，用于 A/B 对照。",
+      "bands": [[0.0, 0.45, "low"], [0.45, 0.8, "mid"], [0.8, 1.01, "high"]],
+      "frustration_thresholds": {
+        "help_seeking_lower_difficulty": 2,
+        "conceptual_error_worked_example": 2,
+        "conceptual_error_min_progress": 2
+      }
+    }
+  }
+}

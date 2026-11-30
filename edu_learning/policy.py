@@ -13,9 +13,23 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterable
 
+#: 默认版本（参数见 data/policy_params.json）；每次判定都把版本写进结果。
 POLICY_VERSION = "pp/v1"
+
+PARAMS_FILE = Path(__file__).resolve().parent / "data" / "policy_params.json"
+
+#: 兜底参数，与 pp/v1 一致——参数文件缺失时不至于静默换行为。
+_FALLBACK_PARAMS = {
+    "bands": [[0.0, 0.4, "low"], [0.4, 0.75, "mid"], [0.75, 1.01, "high"]],
+    "frustration_thresholds": {
+        "help_seeking_lower_difficulty": 3,
+        "conceptual_error_worked_example": 3,
+        "conceptual_error_min_progress": 2,
+    },
+}
 
 #: 僵局三型（依据 arXiv 2609.38346：概念错误 / 表达不确定 / 求助）。
 IMPASSE_TYPES = ("conceptual_error", "expressed_uncertainty", "help_seeking", "none")
@@ -23,8 +37,8 @@ IMPASSE_TYPES = ("conceptual_error", "expressed_uncertainty", "help_seeking", "n
 #: 动作闭集。新增动作必须升 POLICY_VERSION。
 ACTIONS = ("probe", "rephrase", "worked_example", "lower_difficulty", "give_answer")
 
-#: 掌握度分段（用学习者模型的 mastery，0–1）。
-MASTERY_BANDS = ((0.0, 0.4, "low"), (0.4, 0.75, "mid"), (0.75, 1.01, "high"))
+#: 掌握度分段默认值（用学习者模型的 mastery，0–1）；实际以参数版本为准。
+MASTERY_BANDS = tuple(tuple(b) for b in _FALLBACK_PARAMS["bands"])
 
 UNCERTAIN_RE = re.compile(r"(不知道|不太懂|不懂|不明白|不太会|没思路|不会做|confused|don'?t know|not sure)", re.I)
 HELP_RE = re.compile(r"(怎么做|怎么算|答案是|帮我做|直接告诉我|给答案|步骤是什么|solve it|just tell me)", re.I)
@@ -52,11 +66,24 @@ class TurnSignals:
                 raise PolicyError(f"{name} must be >= 0")
 
 
-def band(mastery: float) -> str:
-    for lo, hi, name in MASTERY_BANDS:
+def load_params(version: str = POLICY_VERSION) -> dict:
+    """读某版本的策略参数。文件缺失或版本不存在时回落到与 pp/v1 等价的兜底参数。"""
+    try:
+        doc = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+        got = (doc.get("versions") or {}).get(version)
+        if got:
+            return got
+    except (OSError, json.JSONDecodeError):
+        pass
+    return _FALLBACK_PARAMS
+
+
+def band(mastery: float, params: dict | None = None) -> str:
+    bands = (params or _FALLBACK_PARAMS)["bands"]
+    for lo, hi, name in bands:
         if lo <= mastery < hi:
             return name
-    return "high"
+    return bands[-1][2]
 
 
 def classify_impasse(sig: TurnSignals) -> str:
@@ -74,15 +101,23 @@ def classify_impasse(sig: TurnSignals) -> str:
     return "none"
 
 
-def select_action(sig: TurnSignals, impasse: str | None = None) -> dict:
-    """按 (僵局 × 掌握度段 × 挫败计数) 选动作；返回动作 + 理由，便于审计。"""
+def select_action(sig: TurnSignals, impasse: str | None = None,
+                  params: dict | None = None,
+                  version: str = POLICY_VERSION) -> dict:
+    """按 (僵局 × 掌握度段 × 挫败计数) 选动作；返回动作 + 理由，便于审计。
+
+    `params`/`version` 决定用哪套参数；判定结果里带上 version，
+    因此「历史回合用历史参数重算」永远能得到当时的动作（切换版本不改历史）。
+    """
+    p = params or load_params(version)
+    th = p["frustration_thresholds"]
     kind = impasse or classify_impasse(sig)
-    b = band(sig.mastery)
+    b = band(sig.mastery, p)
     frustration = sig.consecutive_no_progress
 
     if kind == "help_seeking":
         # 求助：给脚手架，不直接给答案；掌握低时降难度
-        if b == "low" or frustration >= 3:
+        if b == "low" or frustration >= th["help_seeking_lower_difficulty"]:
             action, why = "lower_difficulty", "求助+低掌握/高挫败：降难度比给答案更能恢复进展"
         elif b == "mid":
             action, why = "worked_example", "求助+中等掌握：给可模仿的范例，而不是结论"
@@ -94,7 +129,7 @@ def select_action(sig: TurnSignals, impasse: str | None = None) -> dict:
         else:
             action, why = "probe", "表达不确定：用追问定位不确定的具体位置"
     elif kind == "conceptual_error":
-        if frustration >= 3:
+        if frustration >= th["conceptual_error_worked_example"]:
             action, why = "worked_example", "概念错误且长期无进展：换表征给范例"
         else:
             action, why = "rephrase", "概念错误：换一种表征重述，而不是重复同一说法"
@@ -105,7 +140,7 @@ def select_action(sig: TurnSignals, impasse: str | None = None) -> dict:
     if action not in ACTIONS:
         raise PolicyError(f"action outside closed set: {action}")
     return {"action": action, "impasse": kind, "band": b,
-            "frustration": frustration, "reason": why, "policy_version": POLICY_VERSION}
+            "frustration": frustration, "reason": why, "policy_version": version}
 
 
 # ── 答案披露硬判定 ────────────────────────────────────────────────────────
@@ -117,7 +152,8 @@ _ANSWER_MARKERS = (
 )
 
 
-def disclosure_verdict(tutor_text: str, action: str) -> dict:
+def disclosure_verdict(tutor_text: str, action: str,
+                       version: str = POLICY_VERSION) -> dict:
     """判定这条响应是否越界披露答案。
 
     `give_answer` 之外的任何动作出现答案标记即越界——这是 spec 里
@@ -131,7 +167,7 @@ def disclosure_verdict(tutor_text: str, action: str) -> dict:
         "answer_markers": hits,
         "allowed_by_action": allowed,
         "breached": breached,
-        "policy_version": POLICY_VERSION,
+        "policy_version": version,
     }
     verdict["fingerprint"] = hashlib.sha256(
         json.dumps({"t": (tutor_text or "")[:200], "a": action, "b": breached},
