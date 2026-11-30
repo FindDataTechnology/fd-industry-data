@@ -66,3 +66,12 @@ def test_progress_resets_on_success(tmp_path):
     assert s._no_progress == 3
     s.complete("好", KC, "对", correct=True)
     assert s._no_progress == 0 and s._fails == 0
+
+def test_export_includes_policy_params_snapshot(tmp_path):
+    """会话导出须带策略版本 + 参数快照（能重算历史决策），不止版本号。"""
+    s = mk(tmp_path)
+    s.complete("不懂", KC, "先看看条件", correct=False)
+    exp = s.export()
+    assert exp["policy_versions"]
+    assert set(exp["params"]) == set(exp["policy_versions"])
+    assert all(isinstance(v, dict) and v for v in exp["params"].values())

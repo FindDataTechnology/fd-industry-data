@@ -14,7 +14,11 @@ FULLTEXT_OK = {"cc0", "cc0_pd", "cc-by", "oa_cc_by", "public-domain", "pd"}
 
 def normalize(entry: dict) -> tuple[dict | None, str | None]:
     """返回 (行, None) 或 (None, 原因)。"""
-    missing = [k for k in REQUIRED if entry.get(k) in (None, "")]
+    # 纯空白也算缺：fail-closed（`.strip()` 后为空即拒绝），否则空白 resource_id/license_layer
+    # 会被接受却永远无法发布，虚增 accepted 并污染目录（education-customer-corpus 要求缺任一即拒）。
+    missing = [k for k in REQUIRED
+               if entry.get(k) is None
+               or (isinstance(entry.get(k), str) and not entry.get(k).strip())]
     if missing:
         return None, "missing_" + ",".join(missing)
     layer = str(entry["license_layer"]).strip().lower()

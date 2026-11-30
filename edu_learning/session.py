@@ -83,13 +83,18 @@ class Session:
         return rec
 
     def export(self) -> dict:
+        from .policy import load_params
+
+        versions = sorted({t.decision.get("policy_version") for t in self.turns
+                           if t.decision.get("policy_version")})
         return {
             "session_id": self.session_id,
             "learner_id": self.learner_id,
             "turns": [t.to_dict() for t in self.turns],
             "audit": self.audit.export(),
-            "policy_versions": sorted({t.decision.get("policy_version") for t in self.turns
-                                       if t.decision.get("policy_version")}),
+            "policy_versions": versions,
+            # 参数快照：只存版本号不足以重算历史决策（pedagogical-policy「版本随会话落账」）
+            "params": {v: load_params(v) for v in versions},
         }
 
 

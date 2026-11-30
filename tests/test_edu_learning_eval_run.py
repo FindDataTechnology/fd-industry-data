@@ -55,3 +55,9 @@ def test_run_is_reproducible_with_same_seed(tmp_path):
     a = run(tmp_path / "a")
     b = run(tmp_path / "b")
     assert a["summary"]["conditions"] == b["summary"]["conditions"]
+
+def test_pack_records_simulated_learner_config(tmp_path):
+    """可复现：pack 须记录合成学习者配置与种子（learning-evaluation 规格 MUST）。"""
+    out = run(tmp_path, base=0.4, ai_during=0.2, ai_after=-0.1)
+    pack = json.loads(open(out["pack_path"], encoding="utf-8").read())
+    assert pack["config"] == {"base": 0.4, "ai_during": 0.2, "ai_after": -0.1, "seed": 7}

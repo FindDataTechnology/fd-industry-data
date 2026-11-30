@@ -58,3 +58,10 @@ def test_jsonl_roundtrip(tmp_path):
     p.write_text(json.dumps(BASE) + "\n", encoding="utf-8")
     from edu_assembly.onboard import load
     assert load(p)[0]["resource_id"] == "cust.1"
+
+
+def test_whitespace_only_required_field_rejected():
+    """纯空白的必填字段须 fail-closed，不得当作已填（否则空 resource_id 污染目录）。"""
+    for key in ("resource_id", "title", "license", "license_layer", "scraped_at"):
+        row, reason = normalize({**BASE, key: "   "})
+        assert row is None and reason == f"missing_{key}"

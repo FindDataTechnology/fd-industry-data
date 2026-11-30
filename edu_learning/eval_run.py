@@ -93,6 +93,8 @@ def run(tmp_path: Path, *, base: float = 0.35, ai_during: float = 0.45,
     pack = reproducibility_pack(runs, items, simulated=True, anchor_version="anchor-v1",
                                 judge="scripted-learner")
     pack["disclosure_calibration"] = disclosure_calibration()
+    # 可复现：记下合成学习者配置与种子，否则历史 pack 无法独立重跑（learning-evaluation 规格 MUST）
+    pack["config"] = {"base": base, "ai_during": ai_during, "ai_after": ai_after, "seed": 7}
     path = write_pack(pack, tmp_path)
     return {"pack_path": str(path), "summary": pack["summary"],
             "calibration": pack["disclosure_calibration"]}
