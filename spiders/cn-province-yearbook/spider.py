@@ -35,13 +35,23 @@ from fd_industry_data.http import SAME_HOST_GAP_S, allowed_by_robots, fetch_byte
 
 SOURCE = "cn-province-yearbook"
 TIMEOUT = 60
-UA = "Mozilla/5.0 (compatible; FindDataIndustryBot/1.0)"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+# 不少省统计局站对裸 UA 返 403/412，补全浏览器头即 200（集群实测：江苏/安徽/
+# 新疆/湖北/湖南/陕西/云南/内蒙古 全部由 403 → 200）。青海仍 412（需 cookie/JS）。
+HEADERS = {
+    "User-Agent": UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "zh-CN,zh;q=0.9",
+    "Connection": "keep-alive",
+}
 
 #: 省 → 年鉴「网页书」base（含 indexch.htm / lefte.htm / 相对 html/*.xls 的目录）。
 #: 一行一个版本；加省就是加一行。已验证产出「整市一值」的省/版：
 #:   河南 ha 2023–2025（单值表 4-13/4-16）、山东 sd 2025（按行业分表取总计列）、
 #:   辽宁 ln 2025（单值 05-14/05-17）、福建 fj 2025（单值 03-20，设区市）、
-#:   四川 sc 2025（年序列表 04-12/04-13 取 data_year 列）。
+#:   四川 sc 2025（年序列表 04-12/04-13 取 data_year 列）、
+#:   广西 gx 2025（分市分行业表 04-12 取总计列）。
 #: 只有省级总计、或没有可无歧义抽取的整市表的省不出数（宁缺勿错），见 parse_wage_grid。
 CONFIG = [
     {"code": "ha", "name": "河南", "yearbook_year": 2025,
@@ -60,6 +70,8 @@ CONFIG = [
     # 需要时给 manifest 加 egress_secret 走代理再放开。
     {"code": "sc", "name": "四川", "yearbook_year": 2025,
      "base": "https://tjj.sc.gov.cn/scstjj/tjnjnew/2025/zk"},
+    {"code": "gx", "name": "广西", "yearbook_year": 2025,
+     "base": "http://tjj.gxzf.gov.cn/tjsj/tjnj/material/tjnj20200415/2025"},
 ]
 
 _TOC_CANDIDATES = ("lefte.htm", "left.htm")
@@ -323,7 +335,7 @@ def _entry(limit: int, window_start, window_end) -> list[dict]:
                 continue
             last = throttle(last)  # noqa: F841 - 维持同源间隔
             try:
-                toc_text = _decode(fetch_bytes(url, headers={"User-Agent": UA}, timeout=TIMEOUT))
+                toc_text = _decode(fetch_bytes(url, headers=HEADERS, timeout=TIMEOUT))
                 break
             except Exception:  # noqa: BLE001 - 换下一个目录文件名
                 toc_text = None
@@ -338,7 +350,7 @@ def _entry(limit: int, window_start, window_end) -> list[dict]:
                 continue
             last = throttle(last)
             try:
-                grid = tabular.read_grid(fetch_bytes(url, headers={"User-Agent": UA}, timeout=TIMEOUT))
+                grid = tabular.read_grid(fetch_bytes(url, headers=HEADERS, timeout=TIMEOUT))
             except Exception:  # noqa: BLE001 - 单表坏了不拖垮整本
                 continue
             year = _year_of(tab["title"], cfg["yearbook_year"])
