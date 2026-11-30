@@ -41,8 +41,8 @@ UA = "Mozilla/5.0 (compatible; FindDataIndustryBot/1.0)"
 #: 一行一个版本；加省就是加一行。已验证产出「整市一值」的省/版：
 #:   河南 ha 2023–2025（单值表 4-13/4-16）、山东 sd 2025（按行业分表取总计列）、
 #:   辽宁 ln 2025（单值 05-14/05-17）、福建 fj 2025（单值 03-20，设区市）、
-#:   青海 qh 2025（分行业分地区转置表取合计行）。
-#: 只有年序列（城市×年份）或只有全省口径的省不出数（宁缺勿错），见 parse_wage_grid。
+#:   四川 sc 2025（年序列表 04-12/04-13 取 data_year 列）。
+#: 只有省级总计、或没有可无歧义抽取的整市表的省不出数（宁缺勿错），见 parse_wage_grid。
 CONFIG = [
     {"code": "ha", "name": "河南", "yearbook_year": 2025,
      "base": "https://oss.henan.gov.cn/sbgt-wztipt/attachment/hntjj/hntj/lib/tjnj/2025/zk"},
@@ -56,8 +56,8 @@ CONFIG = [
      "base": "http://tjj.ln.gov.cn/tjj/tjsj/otherpages/2025"},
     {"code": "fj", "name": "福建", "yearbook_year": 2025,
      "base": "https://tjj.fujian.gov.cn/tongjinianjian/dz2025/zk"},
-    {"code": "qh", "name": "青海", "yearbook_year": 2025,
-     "base": "http://tjj.qinghai.gov.cn/nj/2025"},
+    # 青海 qh 的站点对集群出口返 412（WAF 挑战），本地 Mac 才 200——暂不接入，
+    # 需要时给 manifest 加 egress_secret 走代理再放开。
     {"code": "sc", "name": "四川", "yearbook_year": 2025,
      "base": "https://tjj.sc.gov.cn/scstjj/tjnjnew/2025/zk"},
 ]
