@@ -104,3 +104,9 @@ def test_real_run_has_no_bias_note():
     pack = reproducibility_pack(runs, ITEMS)
     assert pack["simulated"] is False
     assert pack["simulated_bias_note"] is None
+
+def test_empty_but_present_arms_is_invalid_not_crash():
+    """三臂都在但无结果：须如实判 invalid，不得 TypeError 崩溃。"""
+    out = evaluate({c: ConditionRun(c) for c in CONDITIONS})
+    assert out["verdict"] == "invalid"
+    assert "retention" not in out

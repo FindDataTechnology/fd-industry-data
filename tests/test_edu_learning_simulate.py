@@ -90,3 +90,8 @@ def test_learn_sequence_records_action_counts():
     learn_sequence(L, ITEMS, rounds=3)
     assert sum(L.action_counts.values()) > 0
     assert set(L.action_counts) <= set(ACTION_EFFECT)
+
+def test_closed_loop_report_measures_both_policy_versions():
+    """报告声称 pp/v1 vs pp/v2 对照，就必须真的测两版。"""
+    rep = closed_loop_report(rounds=1, learners=3)
+    assert {"pp/v1", "pp/v2"} <= set(rep["per_version_mean"])

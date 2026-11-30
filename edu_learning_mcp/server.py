@@ -118,6 +118,7 @@ def learn_attempt(learner_id: str, session_id: str, kc: str, correct: bool,
     s.store.append(learner_id, Evidence(
         kind="attempt", kc=kc, correct=bool(correct),
         at=1_760_000_000.0 + len(s.turns), source=source or f"{session_id}:manual",
+        meta={"error": error} if error else {},
     ))
     return {"ok": True, "kc": kc, "mastery": round(s.store.state(learner_id)[kc].mastery, 4)}
 

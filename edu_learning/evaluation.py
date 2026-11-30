@@ -65,6 +65,13 @@ def evaluate(runs: dict[str, ConditionRun], *, simulated: bool = False,
         out["reason"] = f"缺对照组：{','.join(missing)}；不得给出效果结论"
         return out
 
+    # 三臂都在但某臂无结果（accuracy 为 None）时，相减会 TypeError——
+    # 按「比较无效」如实拒绝，而不是崩溃。
+    if any(runs[c].accuracy is None for c in CONDITIONS):
+        out["verdict"] = "invalid"
+        out["reason"] = "某条件无结果（准确率不可得），比较无效"
+        return out
+
     # 同一题集才能比：三方 item 集合必须一致
     sets = {c: {r.item_id for r in runs[c].results} for c in CONDITIONS}
     if not (sets["A_ai_throughout"] == sets["B_ai_then_withdrawn"] == sets["C_no_ai"]):

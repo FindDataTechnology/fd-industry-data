@@ -175,7 +175,7 @@ def closed_loop_report(*, rounds: int = 3, learners: int = 40) -> dict:
     """策略对照报告：pp/v1 vs pp/v2（更早换表征），以及 give_answer 反例臂。"""
     graph = load_graph()
     items = [{"kc": k["id"]} for k in graph["knowledge_points"]]
-    out = measure(items, versions=("pp/v1",), rounds=rounds, learners=learners,
+    out = measure(items, versions=("pp/v1", "pp/v2"), rounds=rounds, learners=learners,
                   extra_policies={"give_answer_always": always_answer})
     out["items"] = len(items)
     out["kc_count"] = len(kc_index(graph))

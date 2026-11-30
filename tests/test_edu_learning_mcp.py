@@ -107,3 +107,11 @@ def test_no_tool_can_write_mastery_directly(mod):
 def test_sessions_are_isolated_by_learner(mod):
     mod.learn_attempt("L1", "s1", "alg.factor", True)
     assert mod.learn_state("L2")["knowledge"] == {}
+
+def test_learn_attempt_persists_error_label(mod):
+    """诊断错因必须以「错因 + 关联知识点」结构记录并可导出（learner-model R2/R4）。"""
+    out = mod.learn_attempt("L1", "s1", "alg.factor", False,
+                            source="q1", error="e.substitute_blind")
+    assert out["ok"] is True
+    exp = mod.learn_export("L1")
+    assert exp["evidence"][0]["meta"]["error"] == "e.substitute_blind"
