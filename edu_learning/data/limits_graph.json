@@ -1,0 +1,543 @@
+{
+  "schema": "limits-graph/v1",
+  "title": "微积分·极限",
+  "knowledge_points": [
+    {
+      "id": "lim.intro",
+      "name": "极限的直观含义",
+      "definition": "当自变量趋近某值时函数值的趋势",
+      "prereq": [],
+      "examples": [
+        "极限的直观含义的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.notation",
+      "name": "极限记号与读法",
+      "definition": "$\\lim_{x\\to a}f(x)=L$ 的写法与含义",
+      "prereq": [
+        "lim.intro"
+      ],
+      "examples": [
+        "极限记号与读法的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.left_right",
+      "name": "左极限与右极限",
+      "definition": "从两侧逼近可能得到不同趋势",
+      "prereq": [
+        "lim.notation"
+      ],
+      "examples": [
+        "左极限与右极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.exists",
+      "name": "极限存在的判定",
+      "definition": "左右极限都存在且相等时极限存在",
+      "prereq": [
+        "lim.left_right"
+      ],
+      "examples": [
+        "极限存在的判定的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.infinite",
+      "name": "无穷极限",
+      "definition": "函数值无界增长时的记号与含义",
+      "prereq": [
+        "lim.notation"
+      ],
+      "examples": [
+        "无穷极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.at_infinity",
+      "name": "自变量趋于无穷",
+      "definition": "$x\\to\\infty$ 时函数值的趋势",
+      "prereq": [
+        "lim.notation"
+      ],
+      "examples": [
+        "自变量趋于无穷的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.graph",
+      "name": "从图像读极限",
+      "definition": "看图像判断趋势（含空心点）",
+      "prereq": [
+        "lim.intro"
+      ],
+      "examples": [
+        "从图像读极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.table",
+      "name": "从数值表估计极限",
+      "definition": "用取值表逼近观察趋势",
+      "prereq": [
+        "lim.intro"
+      ],
+      "examples": [
+        "从数值表估计极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.point_value",
+      "name": "极限值与函数值的区别",
+      "definition": "极限可以存在而与函数值无关",
+      "prereq": [
+        "lim.exists"
+      ],
+      "examples": [
+        "极限值与函数值的区别的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.undefined_at",
+      "name": "函数在该点无定义时的极限",
+      "definition": "空心点处极限仍可能存在",
+      "prereq": [
+        "lim.point_value"
+      ],
+      "examples": [
+        "函数在该点无定义时的极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.laws_sum",
+      "name": "极限的四则运算（和差）",
+      "definition": "极限的和差法则",
+      "prereq": [
+        "lim.exists"
+      ],
+      "examples": [
+        "极限的四则运算（和差）的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.laws_product",
+      "name": "极限的四则运算（积商）",
+      "definition": "积商法则及分母非零前提",
+      "prereq": [
+        "lim.laws_sum"
+      ],
+      "examples": [
+        "极限的四则运算（积商）的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.laws_compose",
+      "name": "复合函数极限",
+      "definition": "内层极限与连续性前提",
+      "prereq": [
+        "lim.laws_product"
+      ],
+      "examples": [
+        "复合函数极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.squeeze",
+      "name": "夹逼定理",
+      "definition": "上下界夹住时的极限",
+      "prereq": [
+        "lim.laws_sum"
+      ],
+      "examples": [
+        "夹逼定理的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "lim.squeeze_use",
+      "name": "夹逼定理典型应用",
+      "definition": "$\\sin x/x$ 等经典极限",
+      "prereq": [
+        "lim.squeeze"
+      ],
+      "examples": [
+        "夹逼定理典型应用的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "alg.factor",
+      "name": "因式分解消去",
+      "definition": "$0/0$ 型先分解再约",
+      "prereq": [
+        "lim.laws_product"
+      ],
+      "examples": [
+        "因式分解消去的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "alg.rationalize",
+      "name": "有理化",
+      "definition": "含根号时乘共轭",
+      "prereq": [
+        "lim.laws_product"
+      ],
+      "examples": [
+        "有理化的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "alg.common_denom",
+      "name": "通分合并",
+      "definition": "分式差的 $0/0$ 型",
+      "prereq": [
+        "lim.laws_product"
+      ],
+      "examples": [
+        "通分合并的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "alg.substitution",
+      "name": "直接代入",
+      "definition": "连续点可先代",
+      "prereq": [
+        "lim.laws_sum"
+      ],
+      "examples": [
+        "直接代入的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "alg.indeterminate",
+      "name": "不定式识别",
+      "definition": "识别 $0/0$、$\\infty/\\infty$ 等",
+      "prereq": [
+        "alg.substitution"
+      ],
+      "examples": [
+        "不定式识别的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "cont.def",
+      "name": "连续的定义",
+      "definition": "函数值等于极限值",
+      "prereq": [
+        "lim.point_value"
+      ],
+      "examples": [
+        "连续的定义的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "cont.types",
+      "name": "间断点分类",
+      "definition": "可去、跳跃、无穷、振荡",
+      "prereq": [
+        "cont.def"
+      ],
+      "examples": [
+        "间断点分类的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "cont.interval",
+      "name": "区间上的连续性",
+      "definition": "开区间/闭区间连续的含义",
+      "prereq": [
+        "cont.types"
+      ],
+      "examples": [
+        "区间上的连续性的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "cont.ivt",
+      "name": "介值定理",
+      "definition": "连续函数取遍中间值",
+      "prereq": [
+        "cont.interval"
+      ],
+      "examples": [
+        "介值定理的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "cont.ivt_use",
+      "name": "介值定理证根存在",
+      "definition": "用符号变化证明存在根",
+      "prereq": [
+        "cont.ivt"
+      ],
+      "examples": [
+        "介值定理证根存在的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "calc.derivative_limit",
+      "name": "导数作为极限",
+      "definition": "差商的极限定义",
+      "prereq": [
+        "lim.laws_compose"
+      ],
+      "examples": [
+        "导数作为极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "calc.derivative_exist",
+      "name": "可导与连续的关系",
+      "definition": "可导必连续，反之不然",
+      "prereq": [
+        "calc.derivative_limit"
+      ],
+      "examples": [
+        "可导与连续的关系的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "sing.one_over_x",
+      "name": "$1/x$ 在 0 的行为",
+      "definition": "两侧发散、无极限",
+      "prereq": [
+        "lim.infinite"
+      ],
+      "examples": [
+        "$1/x$ 在 0 的行为的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "sing.sin_x_over_x",
+      "name": "$\\sin x/x$ 在 0",
+      "definition": "经典极限值为 1",
+      "prereq": [
+        "lim.squeeze_use"
+      ],
+      "examples": [
+        "$\\sin x/x$ 在 0的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "sing.exp_limit",
+      "name": "$(1+1/n)^n$",
+      "definition": "趋于 $e$",
+      "prereq": [
+        "lim.at_infinity"
+      ],
+      "examples": [
+        "$(1+1/n)^n$的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "sing.abs_over_x",
+      "name": "|x|/x 在 0 的行为",
+      "definition": "/x$ 在 0 | lim.left_right | 左右异号导致的跳跃",
+      "prereq": [
+        "lim.left_right"
+      ],
+      "examples": [
+        "$的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "sing.step",
+      "name": "阶跃函数的单侧极限",
+      "definition": "两侧不同但各自存在",
+      "prereq": [
+        "lim.left_right"
+      ],
+      "examples": [
+        "阶跃函数的单侧极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "prec.epsilon",
+      "name": "ε-δ 的直观解释",
+      "definition": "「任意接近」的精确化（直观层）",
+      "prereq": [
+        "lim.notation"
+      ],
+      "examples": [
+        "ε-δ 的直观解释的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "prec.uniqueness",
+      "name": "极限的唯一性",
+      "definition": "极限若存在必唯一",
+      "prereq": [
+        "lim.exists"
+      ],
+      "examples": [
+        "极限的唯一性的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "prec.local",
+      "name": "局部性",
+      "definition": "极限只与邻域有关",
+      "prereq": [
+        "lim.exists"
+      ],
+      "examples": [
+        "局部性的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "prec.bounded",
+      "name": "有极限则局部有界",
+      "definition": "收敛蕴含局部有界",
+      "prereq": [
+        "lim.exists"
+      ],
+      "examples": [
+        "有极限则局部有界的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "app.rate",
+      "name": "平均变化率的极限",
+      "definition": "从平均到瞬时",
+      "prereq": [
+        "calc.derivative_limit"
+      ],
+      "examples": [
+        "平均变化率的极限的典型题（待锚集补充）"
+      ]
+    },
+    {
+      "id": "app.asymptote",
+      "name": "水平/垂直渐近线",
+      "definition": "极限刻画渐近行为",
+      "prereq": [
+        "lim.at_infinity"
+      ],
+      "examples": [
+        "水平/垂直渐近线的典型题（待锚集补充）"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "id": "e.substitute_blind",
+      "name": "盲目代入",
+      "symptom": "0/0 时仍直接代入得 0",
+      "kcs": [
+        "alg.substitution",
+        "alg.indeterminate"
+      ]
+    },
+    {
+      "id": "e.ignore_onesided",
+      "name": "忽略单侧",
+      "symptom": "只算一侧就下结论",
+      "kcs": [
+        "lim.left_right",
+        "lim.exists"
+      ]
+    },
+    {
+      "id": "e.confuse_value_limit",
+      "name": "混淆函数值与极限",
+      "symptom": "「无定义就没极限」",
+      "kcs": [
+        "lim.point_value",
+        "lim.undefined_at"
+      ]
+    },
+    {
+      "id": "e.factor_sign",
+      "name": "分解符号错",
+      "symptom": "因式分解变号错",
+      "kcs": [
+        "alg.factor"
+      ]
+    },
+    {
+      "id": "e.conjugate_algebra",
+      "name": "有理化运算错",
+      "symptom": "共轭乘法展开错",
+      "kcs": [
+        "alg.rationalize"
+      ]
+    },
+    {
+      "id": "e.denominator_zero",
+      "name": "忽略分母非零",
+      "symptom": "商法则条件未查",
+      "kcs": [
+        "lim.laws_product"
+      ]
+    },
+    {
+      "id": "e.squeeze_bounds",
+      "name": "夹逼界选错",
+      "symptom": "上下界不同向",
+      "kcs": [
+        "lim.squeeze"
+      ]
+    },
+    {
+      "id": "e.limit_law_misuse",
+      "name": "法则误用",
+      "symptom": "对不收敛部分用四则法则",
+      "kcs": [
+        "lim.laws_sum",
+        "lim.laws_product"
+      ]
+    },
+    {
+      "id": "e.infinity_arithmetic",
+      "name": "无穷运算直觉错",
+      "symptom": "∞−∞、∞/∞ 当普通数",
+      "kcs": [
+        "lim.infinite",
+        "alg.indeterminate"
+      ]
+    },
+    {
+      "id": "e.continuity_claim",
+      "name": "连续误判",
+      "symptom": "未查函数值就称连续",
+      "kcs": [
+        "cont.def"
+      ]
+    },
+    {
+      "id": "e.ivt_condition",
+      "name": "介值定理条件漏",
+      "symptom": "未验证连续/端点异号",
+      "kcs": [
+        "cont.ivt",
+        "cont.ivt_use"
+      ]
+    },
+    {
+      "id": "e.deriv_continuity",
+      "name": "可导连续互推",
+      "symptom": "「连续就可导」",
+      "kcs": [
+        "calc.derivative_exist"
+      ]
+    },
+    {
+      "id": "e.notation_misread",
+      "name": "记号读错",
+      "symptom": "把 $x\\to a^-$ 读成 $x\\to -a$",
+      "kcs": [
+        "lim.notation"
+      ]
+    },
+    {
+      "id": "e.no_conclusion",
+      "name": "未作答/放弃",
+      "symptom": "空答或复述题干",
+      "kcs": [
+        "lim.intro",
+        "alg.indeterminate"
+      ]
+    }
+  ]
+}
