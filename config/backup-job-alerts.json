@@ -24,6 +24,7 @@
     "fd-wire-doc-chain-probe",
     "fd-paper-trading-chain-probe",
     "fd-caas-content-chain-probe",
+    "fd-wanxing-serving-chain-probe",
     "acceptance-reader",
     "daas-series-read-probe",
     "rotation-universe-check"
