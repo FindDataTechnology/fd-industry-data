@@ -30,7 +30,10 @@ def check(course: dict, manifest: dict, imscc: Path) -> list[str]:
         problems.append(f"包内链接与课程引用不一致：{sorted(set(packed) ^ set(course_ids))}")
 
     agg = manifest.get("aggregate") or {}
-    if bool(agg.get("commercial_ok")) != all(it.get("commercial_ok") for it in manifest.get("items") or []):
+    items = manifest.get("items") or []
+    # 空课程时 aggregate.commercial_ok 有意为 False（见 license.build_manifest），
+    # all([])==True 会误报「宽于」——只有非空才比较，避免对合法空课程判不一致。
+    if items and bool(agg.get("commercial_ok")) != all(it.get("commercial_ok") for it in items):
         problems.append("聚合 commercial_ok 宽于逐条许可")
     link_only = sorted({it["item_id"] for s in course.get("outline") or []
                         for it in s.get("items") or [] if it.get("delivery") == "link_only"})
