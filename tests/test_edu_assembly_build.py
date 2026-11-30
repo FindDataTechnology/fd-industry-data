@@ -122,3 +122,16 @@ def test_course_id_stable_and_snapshot_bound():
     fewer = _view([r for r in ROWS if r["resource_id"] != "m.cc0"])
     c = assemble("calculus", fewer, target_use="noncommercial")["course"]["course_id"]
     assert a != c
+
+
+def test_commercial_gate_drops_nc_even_when_flag_says_ok():
+    """商用目标按许可层拦 NC：commercial_ok=true 但层是 CC-BY-NC 仍须拦截（spec 以层为准）。"""
+    rows = [{"resource_id": "m.ncflag", "title": "Calculus NC flag", "subject": "mathematics",
+             "license": "CC BY-NC", "license_layer": "cc-by-nc", "commercial_ok": True,
+             "body_state": "fulltext", "source_url": "https://x/nc", "creator": "X",
+             "scraped_at": "2026-11-20T00:00:00+00:00"}]
+    res = assemble("calculus", _view(rows), target_use="commercial")
+    ids = {it["item_id"] for s in res["course"]["outline"] for it in s["items"]}
+    assert "m.ncflag" not in ids
+    assert any(e["item_id"] == "m.ncflag" and e["reason"] == "noncommercial_license"
+               for e in res["report"]["excluded"])

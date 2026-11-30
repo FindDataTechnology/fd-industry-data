@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import re
 from typing import Iterable
 
 #: license_layer 属于「全文可落」的集合；其余按仅外链处理。
@@ -41,6 +42,10 @@ def gate(row: dict, target_use: str) -> str | None:
         return "missing_as_of"
     if not license_layer(row):
         return "unknown_license"
+    # 商用目标按许可层拦 NC，不以 commercial_ok 布尔为准：
+    # onboard/批量导入可能把 commercial_ok 标 true 而层仍是 CC-BY-NC（spec 以层为准）。
+    if target_use == "commercial" and "nc" in re.split(r"[-_ ]", license_layer(row).lower()):
+        return "noncommercial_license"
     ok = commercial_ok(row)
     if ok is None:
         return "unknown_license"

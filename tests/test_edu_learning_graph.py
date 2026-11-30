@@ -105,3 +105,9 @@ def test_anchor_kcs_exist(graph):
 def test_anchor_coverage_spans_all_errors(graph):
     covered = {r["error"] for r in _anchors()}
     assert covered == set(error_index(graph)), f"uncovered errors: {set(error_index(graph)) - covered}"
+
+def test_validate_reports_missing_id_without_crash():
+    """缺 id 的知识点须作为问题报告，不得在 prereq 循环里 KeyError 崩溃。"""
+    bad = {"knowledge_points": [{"definition": "d", "examples": ["e"], "prereq": ["x"]}]}
+    probs = validate(bad)
+    assert any("no id" in p for p in probs)

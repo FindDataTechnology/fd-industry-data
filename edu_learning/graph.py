@@ -86,11 +86,14 @@ def validate(graph: dict) -> list[str]:
 
     edges: list[tuple[str, str]] = []
     for kc in kcs:
+        kid = kc.get("id")
+        if not kid:
+            continue  # 已在上一轮记为「no id」；此处跳过，避免 KeyError 崩溃
         for pre in kc.get("prereq") or []:
             if pre not in ids:
-                problems.append(f"{kc['id']}: prereq not found: {pre}")
+                problems.append(f"{kid}: prereq not found: {pre}")
                 continue
-            edges.append((pre, kc["id"]))
+            edges.append((pre, kid))
     cyc = _has_cycle(edges)
     if cyc:
         problems.append("prerequisite cycle: " + " -> ".join(cyc))
