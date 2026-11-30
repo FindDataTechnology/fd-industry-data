@@ -1,0 +1,109 @@
+"""学习 MCP 工具面契约测试（不需要真起服务，直接调工具函数）。"""
+from __future__ import annotations
+
+import os
+
+import pytest
+
+
+@pytest.fixture()
+def mod(tmp_path, monkeypatch):
+    monkeypatch.setenv("EDU_LEARNING_DATA", str(tmp_path))
+    import importlib
+
+    import edu_learning_mcp.server as srv
+    importlib.reload(srv)
+    srv._SESSIONS.clear()
+    return srv
+
+
+def test_graph_tool_exposes_closed_table(mod):
+    g = mod.learn_graph()
+    assert len(g["knowledge_points"]) >= 30
+    assert len(g["errors"]) >= 10
+    ids = {e["id"] for e in g["errors"]}
+    assert "e.substitute_blind" in ids
+
+
+def test_plan_returns_action_and_version(mod):
+    d = mod.learn_plan("L1", "s1", "alg.factor", "我不懂")
+    assert d["action"] in ("probe", "rephrase", "worked_example",
+                           "lower_difficulty", "give_answer")
+    assert d["policy_version"]
+    assert d["impasse"] in ("conceptual_error", "expressed_uncertainty",
+                            "help_seeking", "none")
+
+
+def test_plan_rejects_unknown_kc(mod):
+    assert mod.learn_plan("L1", "s1", "kc.does.not.exist")["error"] == "unknown_kc"
+
+
+def test_turn_flags_disclosure_breach(mod):
+    out = mod.learn_turn("L1", "s1", "alg.factor", "我不懂",
+                         "所以答案是：x=3", correct=False)
+    assert out["breached"] is True
+    assert out["disclosure"]["policy_version"]
+
+
+def test_turn_clean_text_not_breached(mod):
+    out = mod.learn_turn("L1", "s1", "alg.factor", "我不懂", "我们先看看能怎么拆")
+    assert out["breached"] is False
+
+
+def test_attempt_writes_evidence_and_moves_mastery(mod):
+    before = mod.learn_state("L1")["knowledge"].get("alg.factor", {}).get("mastery", 0.5)
+    mod.learn_attempt("L1", "s1", "alg.factor", True, source="q1")
+    after = mod.learn_state("L1")["knowledge"]["alg.factor"]["mastery"]
+    assert after > before
+
+
+def test_attempt_rejects_unknown_error_label(mod):
+    out = mod.learn_attempt("L1", "s1", "alg.factor", False, error="e.made_up")
+    assert out["error"] == "unknown_error_label"
+    assert "e.substitute_blind" in out["allowed"]
+
+
+def test_attempt_accepts_known_error_label(mod):
+    assert mod.learn_attempt("L1", "s1", "alg.factor", False,
+                             error="e.substitute_blind")["ok"] is True
+
+
+def test_state_explain_has_provenance(mod):
+    mod.learn_attempt("L1", "s1", "alg.factor", True, source="q1")
+    mod.learn_attempt("L1", "s1", "alg.factor", False, source="q2")
+    d = mod.learn_state("L1", "alg.factor")
+    assert d["evidence_count"] == 2
+    assert d["correct"] == 1
+    assert d["sources"] == ["q1", "q2"]
+    assert d["decay_half_life_days"] == 30.0
+    assert d["rules_version"]
+
+
+def test_export_then_delete_removes_everything(mod):
+    mod.learn_attempt("L1", "s1", "alg.factor", True, source="q1")
+    exp = mod.learn_export("L1")
+    assert len(exp["evidence"]) == 1
+    assert exp["state"]["alg.factor"]["evidence_count"] == 1
+
+    out = mod.learn_delete("L1")
+    assert out["deleted_rows"] == 1
+    assert mod.learn_export("L1")["evidence"] == []
+    assert mod.learn_state("L1")["knowledge"] == {}
+
+
+def test_delete_only_affects_target(mod):
+    mod.learn_attempt("L1", "s1", "alg.factor", True)
+    mod.learn_attempt("L2", "s1", "alg.factor", True)
+    mod.learn_delete("L1")
+    assert mod.learn_export("L2")["evidence"] != []
+
+
+def test_no_tool_can_write_mastery_directly(mod):
+    """spec R1：工具面里不得有直接写掌握度的入口。"""
+    names = {n for n in dir(mod) if n.startswith("learn_")}
+    assert not any("mastery" in n or "set_" in n for n in names)
+
+
+def test_sessions_are_isolated_by_learner(mod):
+    mod.learn_attempt("L1", "s1", "alg.factor", True)
+    assert mod.learn_state("L2")["knowledge"] == {}

@@ -36,7 +36,7 @@ classroom = ["fastmcp>=4.2.4,<5"]
 version = { attr = "fd_industry_data.__version__" }
 
 [tool.setuptools.packages.find]
-include = ["fd_industry_data*", "spiders*", "infra_telemetry*", "edu_assembly*", "edu_classroom_mcp*", "edu_learning*"]
+include = ["fd_industry_data*", "spiders*", "infra_telemetry*", "edu_assembly*", "edu_classroom_mcp*", "edu_learning*", "edu_learning_mcp*"]
 
 [tool.setuptools.package-data]
 # `caas-forms.json` 是 delivery/caas 的权威表（渠道能力、收件方类型、回执强度）。
