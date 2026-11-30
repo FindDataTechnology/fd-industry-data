@@ -1,0 +1,65 @@
+version: "2"
+limit_kind: full_set        # 年鉴是固定全集：整本取回，每轮同一批（故声明覆盖全集的 limit）
+name: cn-province-yearbook  # = spiders/cn-province-yearbook/ 目录名，合入后不可改名
+label: 省级统计年鉴各市平均工资（年鉴网页书模板，按城市）
+source_url: https://oss.henan.gov.cn/sbgt-wztipt/attachment/hntjj/hntj/lib/tjnj/2025/zk/indexch.htm
+# 年更：各省年鉴通常在次年下半年发布；1 月 20 日 04:20 跑一轮（新版本由 CONFIG 增行接入）
+data_period: year
+scanner_mode: upstream-curated
+ranking_seed: [0.5, 0.5]
+limit: 20000
+functions:
+  - command: run_cn_province_yearbook
+    description: >-
+      Read each configured province's statistical-yearbook "web book" (indexch/lefte
+      + html/NNNN.xls), pick the single "average wage by city" table per caliber
+      (urban non-private / on-post / private), and emit one row per city. Skips
+      by-industry / grouped / index tables that are not one-value-per-city.
+    frequency: annual
+    parameters:
+      - name: limit
+        type: int
+        required: false
+        description: "Maximum rows returned (province order, then caliber, then city)"
+      - name: window_start
+        type: string
+        required: false
+        description: "Ignored: yearbook editions are a fixed full set, not a rolling window"
+      - name: window_end
+        type: string
+        required: false
+        description: "Ignored: yearbook editions are a fixed full set, not a rolling window"
+    columns:
+      - name: province_code
+        type: string
+        description: Two-letter province code (e.g. ha)
+      - name: province_name
+        type: string
+        description: Province name (zh)
+      - name: city
+        type: string
+        description: Prefecture city / league name (zh)
+      - name: data_year
+        type: int
+        description: Data year YYYY (from table title, else yearbook_year-1)
+      - name: caliber
+        type: string
+        description: urban_unit | urban_on_post | urban_private
+      - name: caliber_name_zh
+        type: string
+        description: Caliber Chinese name
+      - name: value
+        type: float
+        description: Average annual wage in yuan
+      - name: unit
+        type: string
+        description: 元
+      - name: source
+        type: string
+        description: Constant cn-province-yearbook
+      - name: source_url
+        type: string
+        description: The .xls table URL
+      - name: scraped_at
+        type: string
+        description: ISO timestamp
