@@ -50,3 +50,25 @@ def test_template_sample_with_data_period_passes(tmp_path):
     p = d / "manifest.yaml"
     p.write_text(yaml.safe_dump(doc), encoding="utf-8")
     assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_enabled_false_with_schedule_rejected(tmp_path):
+    """enabled:false + schedule 是矛盾态：renderer 忽略 false，源会照跑却被平台当 parked。"""
+    p = _write_manifest(tmp_path, enabled=False, schedule="4 3 * * *", data_period="day")
+    errs = vm.validate(p)
+    assert errs and "enabled: false with a non-empty schedule" in errs[0], errs
+
+
+def test_enabled_false_without_schedule_ok(tmp_path):
+    p = _write_manifest(tmp_path, enabled=False)
+    assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_parked_with_schedule_ok(tmp_path):
+    p = _write_manifest(tmp_path, parked=True, schedule="4 3 * * *", data_period="day")
+    assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_enabled_true_with_schedule_ok(tmp_path):
+    p = _write_manifest(tmp_path, enabled=True, schedule="4 3 * * *", data_period="day")
+    assert vm.validate(p) == [], vm.validate(p)

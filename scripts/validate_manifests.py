@@ -6,7 +6,9 @@ v2 fields are all optional (v1 manifests stay legal):
 - data_period: data natural cycle (day/month/year/irregular); consumed by the
   health inspector for overdue judgment (add-fleet-lifecycle-adjudication)
 - memory_limit / cpu_limit: k8s quantities (defaults applied by the chart)
-- enabled: bool; false suppresses scheduling even with a schedule
+- enabled: bool; false is read as "parked" by dispatch/inspector, but is NOT honored by the
+  GitOps renderer (the appset's `default ""` drops a boolean false), so it may not be combined
+  with a live schedule — stop a source with `parked: true` and no schedule instead
 - site: registered run-site id (fd_industry_data/sites.yaml); absent = tencent
 - schedule_tz: IANA timezone the cron is evaluated in (absent =
   Asia/Shanghai). Rendered into the CronJob's spec.timeZone and mirrored into
@@ -129,6 +131,18 @@ def validate(manifest_path: Path) -> list[str]:
     enabled = data.get("enabled")
     if enabled is not None and not isinstance(enabled, bool):
         errs.append(f"{manifest_path}: enabled must be a bool, got {enabled!r}")
+    elif enabled is False and scheduled:
+        # enabled:false is honored by dispatch/inspector (treated as parked) but NOT by
+        # the GitOps renderer: the appset passes `{{ default "" .enabled }}` and sprig's
+        # `default` collapses a boolean false to "", so the chart never sees "false" and
+        # renders a live CronJob. The two layers then disagree — the source runs while the
+        # platform counts it as parked. A scheduled-but-stopped source must use parked:true.
+        errs.append(
+            f"{manifest_path}: enabled: false with a non-empty schedule is not honored by "
+            "the GitOps renderer (default drops the boolean) — the source would run while "
+            "the platform treats it as parked; use parked: true and remove the schedule, "
+            "or set enabled: true"
+        )
 
     profile = data.get("auth_profile")
     if profile is not None and (not isinstance(profile, str) or not profile.strip()):
