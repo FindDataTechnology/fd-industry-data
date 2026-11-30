@@ -9,7 +9,9 @@ backoff_limit: 3
 # 2026-11-30 停用（parked）：城市平均工资已改从已下载的 yearbook_catalog
 # （table_cells 重建）经 city_wage_read 服务，覆盖 13 省且零爬虫；本爬虫产出落在
 # crawl_items，服务侧不读，属纯冗余。保留代码作可选刷新通道，需要时删本行即点亮。
-enabled: false
+# 注意：用 parked: true 而不是 enabled: false——appset 的 `{{ default "" .enabled }}`
+# 会把布尔 false 当空串吞掉，根本到不了 chart。
+parked: true
 data_period: year
 scanner_mode: upstream-curated
 ranking_seed: [0.5, 0.5]
