@@ -87,3 +87,64 @@ def test_parse_wage_grid_real_shape():
 def test_year_of():
     assert yb._year_of("各市城镇非私营单位就业人员平均工资(2024年)", 2025) == 2024
     assert yb._year_of("各市城镇私营单位就业人员平均工资", 2024) == 2023
+
+
+def test_parse_by_industry_total_column():
+    # 山东 4-8 形态：行=市，列=行业且含「总计」列 → 取总计列
+    grid = [
+        ["4-8  各市按行业分...", "", "", ""],
+        ["单位:元", "", "", ""],
+        ["地  区", "Region", "总 计\nTot", "农、林、\n牧、渔业"],
+        ["全    省", "Total", "108130.75", "75173.06"],   # 汇总行跳过
+        ["济 南 市", "Jinan", "130346.96", "106272.28"],
+        ["青 岛 市", "Qingdao", "129816.09", "93605.34"],
+    ]
+    recs = yb.parse_wage_grid(grid, 2024)
+    got = {r["city"]: r["value"] for r in recs}
+    assert got == {"济南市": pytest.approx(130346.96), "青岛市": pytest.approx(129816.09)}
+
+
+def test_parse_transposed_total_row():
+    # 青海 4-11 形态：行=行业、列=市，合计行给出各市全行业值
+    grid = [
+        ["4-11 分行业分地区...", "", "", "", ""],
+        ["项    目", "Item", "", "", ""],
+        ["", "", "全 省", "西宁", "海东"],
+        ["", "", "Province", "Xining", "Haidong"],
+        ["合计", "Total", "122787", "122139.8", "113567.0"],   # 全省列跳过
+        ["农林牧渔业", "Agriculture", "50330", "61499.67", "51000.41"],
+        ["采矿业", "Mining", "198977", "140034.1", "43306.24"],
+    ]
+    recs = yb.parse_wage_grid(grid, 2024)
+    got = {r["city"]: r["value"] for r in recs}
+    assert got == {"西宁": pytest.approx(122139.8), "海东": pytest.approx(113567.0)}
+
+
+def test_year_series_takes_target_year_column():
+    # 城市为行、年份为列（四川 4-12 / 河南 4-16 私营）：取 data_year 列，不取首列
+    grid = [
+        ["4-12 各市(州)城镇非私营...", "", "", ""],
+        ["市(州)", "Region", "2014", "2024"],
+        ["全  省", "Sichuan", "52555", "110000"],   # 汇总行跳过
+        ["成都市", "Chengdu", "59827", "120000"],
+        ["绵阳市", "Mianyang", "45000", "98000"],
+    ]
+    recs = yb.parse_wage_grid(grid, 2024)
+    got = {r["city"]: r["value"] for r in recs}
+    assert got == {"成都市": 120000.0, "绵阳市": 98000.0}
+    assert all(r["year"] == 2024 for r in recs)
+
+
+def test_year_series_rejects_headcount_block():
+    # 贵州 25-3 人数块（万人，<1万）须被量级剔除，只留工资块
+    grid = [
+        ["25-3 各市(州)...", "", "", ""],
+        ["市(州)名称", "City", "2023", "2024"],
+        ["贵阳市", "Guiyang", "86.04", "90.23"],       # 人数行（万人）
+        ["六盘水市", "Liupanshui", "25.18", "25.64"],
+        ["贵阳市", "Guiyang", "118000", "121000"],     # 工资行（元）
+        ["六盘水市", "Liupanshui", "98000", "101000"],
+    ]
+    recs = yb.parse_wage_grid(grid, 2024)
+    got = {r["city"]: r["value"] for r in recs}
+    assert got == {"贵阳市": 121000.0, "六盘水市": 101000.0}
