@@ -146,3 +146,10 @@ def test_commercial_gate_drops_nc_even_when_flag_says_ok():
     assert "m.ncflag" not in ids
     assert any(e["item_id"] == "m.ncflag" and e["reason"] == "noncommercial_license"
                for e in res["report"]["excluded"])
+
+
+def test_catalog_row_without_subject_still_yields_items():
+    """无 subject 的目录行（onboard 允许、eduspiders 只给 education_source）不应簇进空课。"""
+    rows = [dict(ROWS[0], subject=None, source="customer-corpus")]
+    res = assemble("calculus", _view(rows), target_use="noncommercial")
+    assert [it["item_id"] for s in res["course"]["outline"] for it in s["items"]] == ["m.cc0"]

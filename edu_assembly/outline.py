@@ -52,7 +52,9 @@ def from_catalog(view, topic: str, max_sections: int = 4) -> Outline:
         return [_section(topic, [topic])]
     buckets: dict[str, list[dict]] = {}
     for row in rows:
-        key = str(row.get("subject") or row.get("education_source") or row.get("source") or topic)
+        # 章节名/概念词必须是 search() 实际索引的字段（标题/主题/描述/创作者）；
+        # 用 education_source/source 当概念词永远匹配不到自身行 → 整门课变空（no_match）。
+        key = str(row.get("subject") or row.get("title") or topic)
         buckets.setdefault(key, []).append(row)
     ranked = sorted(buckets.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:max_sections]
     return [_section(subject, [topic, subject]) for subject, _ in ranked]
