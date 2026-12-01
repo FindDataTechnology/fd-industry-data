@@ -134,15 +134,17 @@ def _make_asgi(catalog_store=None, subs_store=None):
                 await send({"type": "http.response.start", "status": 204, "headers": list(_CORS)})
                 await send({"type": "http.response.body", "body": b""})
                 return
-            ok, retry_after = _rate_ok(_client_ip(scope), time.monotonic())
-            if not ok:
-                await _send_429(receive, send, retry_after, rate_per_min)
-                return
-
             async def send_cors(message):  # noqa: ANN001
                 if message.get("type") == "http.response.start":
                     message = {**message, "headers": list(message.get("headers") or []) + list(_CORS)}
                 await send(message)
+
+            ok, retry_after = _rate_ok(_client_ip(scope), time.monotonic())
+            if not ok:
+                # 429 也走 send_cors：匿名面必须可跨域读取，否则浏览器读不到
+                # rate_limited 原因（与 _send_429 docstring / 规格一致）。
+                await _send_429(receive, send_cors, retry_after, rate_per_min)
+                return
 
             await parent(scope, receive, send_cors)
             return

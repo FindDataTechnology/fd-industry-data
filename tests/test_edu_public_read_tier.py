@@ -237,3 +237,23 @@ def test_public_rate_limit_per_ip_isolated(monkeypatch):
              "params": {"protocolVersion": "2025-03-26", "capabilities": {},
                         "clientInfo": {"name": "t", "version": "1"}}}))
         assert r2.status_code == 200
+
+
+def test_public_rate_limit_429_carries_cors(monkeypatch):
+    """429 限速响应也必须带 CORS——否则浏览器 fetch 直接 reject，读不到 rate_limited
+    原因，对官网等于「静默」限速（与 _send_429 docstring/规格相悖）。"""
+    monkeypatch.setenv("EDU_PUBLIC_RATE_PER_MIN", "1")
+    app = _make_asgi(catalog_store=MemStore(CATALOG_ROWS), subs_store=SubsStore())
+    with TestClient(app) as c:
+        origin = "https://qicai.finddatatech.cloud"
+        h = {"accept": "application/json, text/event-stream",
+             "content-type": "application/json", "origin": origin}
+        payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                              "params": {"protocolVersion": "2025-03-26", "capabilities": {},
+                                         "clientInfo": {"name": "t", "version": "1"}}})
+        assert c.post("/public/mcp", headers=h, content=payload).status_code == 200
+        r = c.post("/public/mcp", headers=h, content=payload)
+        assert r.status_code == 429
+        acao = r.headers.get("access-control-allow-origin")
+        assert acao in ("*", origin), f"429 missing CORS: {dict(r.headers)}"
+        assert r.json()["status"] == "rate_limited"
