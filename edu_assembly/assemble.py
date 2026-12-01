@@ -81,7 +81,7 @@ def assemble(
             items.append(item)
             used.append(item)
 
-        if not items:
+        if len(items) < per_section:
             gaps.append({"concept": section["title"],
                          "reason": "no_match" if not rows else "insufficient"})
         out_sections.append({"section_id": f"s{i + 1}", "title": section["title"], "items": items})

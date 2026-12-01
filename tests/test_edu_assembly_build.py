@@ -115,6 +115,17 @@ def test_gap_channel_failure_is_not_no_match():
     assert "no_match" not in json.dumps(res["course"]["gaps"])
 
 
+def test_gap_insufficient_when_fewer_than_per_section():
+    # 节拿到 1..per_section-1 项（素材不足）也必须报缺口，不能只报「零项」。
+    def one(terms, limit):
+        return [ROWS[0]]
+    res = assemble("calculus", _view(), target_use="noncommercial",
+                   outline=[{"title": "Limits", "concepts": ["calculus"]}],
+                   per_section=3, search=one)
+    assert len(res["course"]["outline"][0]["items"]) == 1
+    assert any(g["reason"] == "insufficient" for g in res["course"]["gaps"])
+
+
 def test_course_id_stable_and_snapshot_bound():
     a = assemble("calculus", _view(), target_use="noncommercial")["course"]["course_id"]
     b = assemble(" calculus ", _view(), target_use="noncommercial")["course"]["course_id"]
