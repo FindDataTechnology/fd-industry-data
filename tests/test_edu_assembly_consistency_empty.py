@@ -49,3 +49,16 @@ def test_nonempty_tampered_aggregate_still_flagged(tmp_path):
                 "aggregate": {"commercial_ok": True, "link_only": []}}
     problems = check(res["course"], tampered, out)
     assert any("聚合 commercial_ok 宽于逐条许可" in p for p in problems)
+
+
+def test_item_id_with_slash_roundtrips(tmp_path):
+    """含 "/" 的 item_id（如 DOAB handle 20.500.12854/1）三方对账须一致，不得误判。"""
+    rows = [{"resource_id": "edu.book.doab.20.500.12854/1", "title": "DOAB Book",
+             "subject": "calculus", "license": "CC BY", "license_layer": "oa_cc_by",
+             "commercial_ok": True, "body_state": "link_only",
+             "source_url": "https://directory.doabooks.org/handle/20.500.12854/1",
+             "creator": "X", "scraped_at": "2026-11-20T00:00:00+00:00"}]
+    res = assemble("calculus", CatalogView(Store(rows)), target_use="noncommercial")
+    out = tmp_path / "doab.imscc"
+    export(res, out)
+    assert check(res["course"], res["license_manifest"], out) == []

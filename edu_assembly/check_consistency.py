@@ -21,8 +21,10 @@ def check(course: dict, manifest: dict, imscc: Path) -> list[str]:
 
     try:
         with zipfile.ZipFile(imscc) as zf:
+            # 不能用 Path(n).stem 还原 id：含 "/" 的 item_id（DOAB handle 如 20.500.12854/1）
+            # 在包内是嵌套路径 links/<id>.xml，stem 只剩最后一段，会误判不一致。
             packed = sorted(
-                Path(n).stem for n in zf.namelist()
+                n[len("links/"):-len(".xml")] for n in zf.namelist()
                 if n.startswith("links/") and n.endswith(".xml"))
     except (OSError, zipfile.BadZipFile) as e:
         return problems + [f"包不可读：{e}"]
