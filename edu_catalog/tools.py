@@ -128,7 +128,7 @@ def register(mcp, *, catalog: Callable[[], "object"], subs, error_hook: Callable
                     hay_plat = (str(r.get("platform") or "") + " " + _display_platform(r)).lower()
                     if plat not in hay_plat:
                         continue
-                if creator and creator.lower() not in json.dumps(r.get("creators") or r.get("authors") or "", ensure_ascii=False).lower():
+                if creator and creator.lower() not in json.dumps(r.get("creator") or r.get("creators") or r.get("authors") or "", ensure_ascii=False).lower():
                     continue
                 if qq:
                     # 连字符归一：slug 标题（18-06-linear-algebra…）与空格词同视野

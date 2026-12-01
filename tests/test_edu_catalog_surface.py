@@ -171,3 +171,21 @@ def test_tombstone_withdrawn_and_merged_propagate(tmp_path):
     assert d2["item"]["redirect_to"] == "https://openalex.org/W3"
     ov = funcs["edu_overview"]()
     assert ov["catalog"]["withdrawn_or_merged_excluded"] == 2
+
+
+def test_search_creator_filter_matches_singular_creator(tmp_path):
+    """creator 过滤必须认单数 creator（onboard 产出的行如此）；否则作者检索恒 no_match。"""
+    row = dict(make_rows()[0], resource_id="cust.1", creator="School of Math")
+    cat = tmp_path / "catalog.jsonl"
+    cat.write_text(json.dumps(row))
+    funcs = {}
+
+    class Recorder:
+        def tool(self, fn):
+            funcs[fn.__name__] = fn
+
+    tools.register(Recorder(), catalog=lambda: CatalogStore(cat),
+                   subs=SubscriptionStore(tmp_path / "subs.json"))
+    res = funcs["edu_search"](creator="School of Math")
+    assert res["status"] == "ok"
+    assert [i["resource_id"] for i in res["items"]] == ["cust.1"]
