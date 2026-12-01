@@ -29,7 +29,12 @@ def delivery(row: dict) -> str:
 
 def attribution(row: dict) -> str:
     title = row.get("title") or row.get("resource_id") or "untitled"
-    creator = row.get("creator") or row.get("education_source") or row.get("source") or "unknown"
+    # 目录行（DOAB/OER）以 creators(list)/authors 携带作者，可能没有单数 creator——须取到作者，
+    # 否则「署名随包」的许可清单里作者被塌成 source/unknown。
+    creator = (row.get("creator") or row.get("creators") or row.get("authors")
+               or row.get("education_source") or row.get("source") or "unknown")
+    if not isinstance(creator, str):
+        creator = ", ".join(str(c) for c in creator)
     lic = row.get("license") or license_layer(row) or "unknown"
     return f"{title} — {creator} ({lic})"
 
