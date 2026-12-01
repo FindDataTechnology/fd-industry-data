@@ -62,3 +62,12 @@ def test_item_id_with_slash_roundtrips(tmp_path):
     out = tmp_path / "doab.imscc"
     export(res, out)
     assert check(res["course"], res["license_manifest"], out) == []
+
+
+def test_unreadable_package_exits_2(tmp_path):
+    """包不可读/缺失属「判不出」，按 docstring 须 exit 2，不得当成「有差异」exit 1。"""
+    from edu_assembly.check_consistency import main
+    (tmp_path / "course.json").write_text('{"outline": []}', encoding="utf-8")
+    (tmp_path / "license_manifest.json").write_text('{"items": [], "aggregate": {}}', encoding="utf-8")
+    # course.imscc 缺失 → ZipFile 打不开
+    assert main(["--dir", str(tmp_path)]) == 2
