@@ -189,3 +189,21 @@ def test_search_creator_filter_matches_singular_creator(tmp_path):
     res = funcs["edu_search"](creator="School of Math")
     assert res["status"] == "ok"
     assert [i["resource_id"] for i in res["items"]] == ["cust.1"]
+
+
+def test_search_subject_filter_matches_subject_field(tmp_path):
+    """subject 过滤必须认 subject 字段（目录行用它承载学科），不能只看 topic/title。"""
+    row = dict(make_rows()[0], resource_id="edu.course.math", subject="mathematics")
+    cat = tmp_path / "catalog.jsonl"
+    cat.write_text(json.dumps(row))
+    funcs = {}
+
+    class Recorder:
+        def tool(self, fn):
+            funcs[fn.__name__] = fn
+
+    tools.register(Recorder(), catalog=lambda: CatalogStore(cat),
+                   subs=SubscriptionStore(tmp_path / "subs.json"))
+    res = funcs["edu_search"](subject="mathematics")
+    assert res["status"] == "ok"
+    assert [i["resource_id"] for i in res["items"]] == ["edu.course.math"]

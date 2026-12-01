@@ -121,7 +121,7 @@ def register(mcp, *, catalog: Callable[[], "object"], subs, error_hook: Callable
                     accepted = _TYPE_ALIASES.get(resource_type, (resource_type,))
                     if rt not in accepted:
                         continue
-                if subject and subject.lower() not in json.dumps(r.get("primary_topic_display_name") or r.get("title") or "", ensure_ascii=False).lower():
+                if subject and subject.lower() not in json.dumps(r.get("subject") or r.get("subjects") or r.get("primary_topic_display_name") or r.get("title") or "", ensure_ascii=False).lower():
                     continue
                 if platform:
                     plat = platform.lower()
