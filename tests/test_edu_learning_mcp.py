@@ -115,3 +115,11 @@ def test_learn_attempt_persists_error_label(mod):
     assert out["ok"] is True
     exp = mod.learn_export("L1")
     assert exp["evidence"][0]["meta"]["error"] == "e.substitute_blind"
+
+
+def test_colon_ids_do_not_collide_across_learners(mod):
+    """含冒号的 learner/session id 不得撞车：证据须记到各自 learner 名下。"""
+    mod.learn_turn("a", "b:c", "alg.factor", "不懂", "先看看条件", correct=True)
+    mod.learn_turn("a:b", "c", "alg.factor", "不懂", "先看看条件", correct=True)
+    assert len(mod.learn_export("a")["evidence"]) == 1
+    assert len(mod.learn_export("a:b")["evidence"]) == 1

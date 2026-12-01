@@ -42,11 +42,13 @@ def _store() -> EvidenceStore:
     return EvidenceStore(_root() / "evidence.jsonl")
 
 
-_SESSIONS: dict[str, Session] = {}
+_SESSIONS: dict[tuple[str, str], Session] = {}
 
 
 def _session(session_id: str, learner_id: str) -> Session:
-    key = f"{learner_id}:{session_id}"
+    # 用元组做键：字符串拼 "learner:session" 会被含冒号的 id 撞车（"a"+"b:c" == "a:b"+"c"），
+    # 导致跨学习者共用同一 Session、证据记到别人的 learner 上。元组不歧义。
+    key = (learner_id, session_id)
     if key not in _SESSIONS:
         _SESSIONS[key] = Session(session_id=session_id, learner_id=learner_id, store=_store())
     return _SESSIONS[key]
@@ -133,7 +135,7 @@ def learn_export(learner_id: str) -> dict:
 def learn_delete(learner_id: str) -> dict:
     """删除学习者全部证据（不可恢复）。"""
     removed = _store().delete(learner_id)
-    for k in [k for k in _SESSIONS if k.startswith(f"{learner_id}:")]:
+    for k in [k for k in _SESSIONS if k[0] == learner_id]:
         _SESSIONS.pop(k, None)
     return {"deleted_rows": removed, "learner": learner_id}
 
