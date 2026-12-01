@@ -5,7 +5,8 @@ from typing import Any
 
 
 def _text(row: dict) -> str:
-    parts = [row.get("title"), row.get("description"), row.get("subject"), row.get("creator")]
+    parts = [row.get("title"), row.get("description"), row.get("subject"),
+             row.get("creator") or row.get("creators") or row.get("authors")]
     return " ".join(str(p) for p in parts if p).casefold()
 
 

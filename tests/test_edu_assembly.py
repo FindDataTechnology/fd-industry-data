@@ -101,3 +101,12 @@ def test_catalog_view_reads_through_store_and_drops_unpublished():
     assert view.get("edu.course.ocw.calc")["commercial_ok"] is False
     assert [r["resource_id"] for r in view.search(["calculus"])] == [
         "edu.book.pd.calc", "edu.course.ocw.calc"]
+
+
+def test_catalog_view_search_indexes_creators_list():
+    """retrieve docstring 承诺按「创作者」匹配；DOAB/OER 行以 creators/authors 携带作者。"""
+    rows = [dict(ROWS[1], resource_id="edu.book.kant",
+                 title="Critique of Pure Reason", creator=None,
+                 creators=["Kant, Immanuel"])]
+    view = CatalogView(SpyStore(rows))
+    assert [r["resource_id"] for r in view.search(["Kant, Immanuel"])] == ["edu.book.kant"]
