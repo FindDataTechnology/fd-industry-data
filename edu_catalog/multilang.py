@@ -21,7 +21,7 @@ from .zh_lexicon import has_cjk, translate_query
 
 WIKI_TIMEOUT_S = 4.0
 _UA = "qicai-edu-catalog/1.0 (finddata; multilang resolver)"
-_CACHE: dict[str, str | None] = {}
+_CACHE: dict[str, tuple[str, str] | None] = {}
 _CACHE_CAP = 20_000
 
 # 文字系统 → Wikipedia 语言版
@@ -128,8 +128,8 @@ def resolve_query(query: str) -> tuple[str, str] | None:
         return None
     key = f"{lang}:{q}"
     if key in _CACHE:
-        en = _CACHE[key]
-        return (en, f"wiki-{lang}") if en else None
+        hit = _CACHE[key]
+        return hit if hit else None
     if lang == "latin":
         en = None
         for wl in _LATIN_WIKIS:
@@ -144,7 +144,6 @@ def resolve_query(query: str) -> tuple[str, str] | None:
     en = en.lower() if en else None
     if len(_CACHE) >= _CACHE_CAP:
         _CACHE.clear()
-    _CACHE[key] = en
-    if not en:
-        return None
-    return (en, f"wiki-{lang}")
+    resolved = (en, f"wiki-{lang}") if en else None
+    _CACHE[key] = resolved
+    return resolved

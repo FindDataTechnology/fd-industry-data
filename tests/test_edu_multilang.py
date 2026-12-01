@@ -61,6 +61,8 @@ def test_resolve_ko_via_wikipedia(monkeypatch):
 def test_resolve_latin_tries_sequential(monkeypatch):
     _fake_wiki(monkeypatch, {("fr", "calcul différentiel"): "Differential calculus"})
     assert resolve_query("calcul différentiel") == ("differential calculus", "wiki-fr")
+    # 缓存命中必须保留首次实际命中的 wiki（不能退回预解析的 latin）
+    assert resolve_query("calcul différentiel") == ("differential calculus", "wiki-fr")
 
 
 def test_resolve_uses_zh_lexicon_first(monkeypatch):
