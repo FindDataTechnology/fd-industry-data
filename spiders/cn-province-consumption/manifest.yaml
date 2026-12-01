@@ -1,0 +1,59 @@
+version: "2"
+limit_kind: rolling          # 年度序列，逐轮累积
+name: cn-province-consumption   # = spiders/cn-province-consumption/ 目录名，运行时标识符，合入后不可改名
+label: 分省年度居民人均消费支出（国家统计局，31 省 × 城镇/农村）
+source_url: https://data.stats.gov.cn/dg/website/page.html#/pc/national/fsYearData
+# NBS 对云/家宽出口做 CWAP-waf 挑战（307/JS）；经 Windows 机 mihomo 实测 200。
+# egress_secret 注入 HTTPS_PROXY，spider 的 urllib 默认 opener 自动走代理；未注入则直连。
+egress_secret: fd-industry-egress-fx01
+# 年更：与 cn-province-wage 错开 10 分钟，避免同时打上游
+schedule: "20 3 15 1 *"
+backoff_limit: 3
+limit: 1000
+data_period: year
+data_period_field: year
+scanner_mode: upstream-curated
+ranking_seed: [0.5, 0.5]
+functions:
+  - command: run_cn_province_consumption
+    description: >-
+      Fetch provincial per-capita consumption expenditure (城镇/农村) from the
+      NBS new portal esData endpoint; 31 provinces, missing years skipped
+      (never interpolated).
+    frequency: annual
+    parameters:
+      - name: limit
+        type: int
+        required: false
+        description: "Maximum rows returned (deterministic province order, then year desc)"
+    columns:
+      - name: region_code
+        type: string
+        description: NBS 12-digit province code
+      - name: region_name
+        type: string
+        description: Province name (zh)
+      - name: year
+        type: string
+        description: Data year YYYY
+      - name: caliber
+        type: string
+        description: urban | rural
+      - name: caliber_name_zh
+        type: string
+        description: Caliber Chinese name
+      - name: value
+        type: float
+        description: Per-capita annual consumption expenditure in yuan
+      - name: unit
+        type: string
+        description: 元
+      - name: source
+        type: string
+        description: Constant cn-province-consumption
+      - name: source_url
+        type: string
+        description: Request URL
+      - name: scraped_at
+        type: string
+        description: ISO timestamp

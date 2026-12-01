@@ -38,6 +38,7 @@ PACKAGES = (
     "agriculture_extractors",
     "hotel_extractors",
     "flower_extractors",
+    "legal_base_extractors",
 )
 
 #: 驱动脚本（每个包一个），同样按包名索引。
@@ -46,6 +47,7 @@ DRIVERS = {
     "agriculture_extractors": "extract_agriculture_wave1.py",
     "hotel_extractors": "extract_hotel_wave0.py",
     "flower_extractors": "extract_flower_wave1.py",
+    "legal_base_extractors": "extract_legal_base_wave1.py",
 }
 
 #: 允许的形态值。
