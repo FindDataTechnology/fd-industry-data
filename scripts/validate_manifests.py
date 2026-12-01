@@ -128,6 +128,24 @@ def validate(manifest_path: Path) -> list[str]:
         if (v := data.get(q)) is not None and (e := _check_quantity(q, v)):
             errs.append(f"{manifest_path}: {e}")
 
+    # Render-critical numeric/bool fields (the CronJob template reads these
+    # directly): a string `limit` or non-bool `parked` misrenders the workload.
+    # Bools are ints in Python, so exclude them from the int checks.
+    for name in ("limit", "backoff_limit"):
+        v = data.get(name)
+        if v is None:
+            continue
+        if not isinstance(v, int) or isinstance(v, bool):
+            errs.append(f"{manifest_path}: {name} must be an integer, got {v!r}")
+        elif name == "limit" and v <= 0:
+            errs.append(f"{manifest_path}: limit must be a positive integer, got {v}")
+        elif name == "backoff_limit" and v < 0:
+            errs.append(f"{manifest_path}: backoff_limit must be >= 0, got {v}")
+
+    parked = data.get("parked")
+    if parked is not None and not isinstance(parked, bool):
+        errs.append(f"{manifest_path}: parked must be a bool, got {parked!r}")
+
     enabled = data.get("enabled")
     if enabled is not None and not isinstance(enabled, bool):
         errs.append(f"{manifest_path}: enabled must be a bool, got {enabled!r}")

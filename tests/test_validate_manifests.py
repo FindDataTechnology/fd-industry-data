@@ -72,3 +72,32 @@ def test_parked_with_schedule_ok(tmp_path):
 def test_enabled_true_with_schedule_ok(tmp_path):
     p = _write_manifest(tmp_path, enabled=True, schedule="4 3 * * *", data_period="day")
     assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_string_limit_rejected(tmp_path):
+    p = _write_manifest(tmp_path, limit="20000")
+    errs = vm.validate(p)
+    assert errs and "limit must be an integer" in errs[0], errs
+
+
+def test_zero_limit_rejected(tmp_path):
+    p = _write_manifest(tmp_path, limit=0)
+    errs = vm.validate(p)
+    assert errs and "limit must be a positive integer" in errs[0], errs
+
+
+def test_negative_backoff_rejected(tmp_path):
+    p = _write_manifest(tmp_path, backoff_limit=-1)
+    errs = vm.validate(p)
+    assert errs and "backoff_limit must be >= 0" in errs[0], errs
+
+
+def test_string_parked_rejected(tmp_path):
+    p = _write_manifest(tmp_path, parked="true")
+    errs = vm.validate(p)
+    assert errs and "parked must be a bool" in errs[0], errs
+
+
+def test_well_typed_render_fields_pass(tmp_path):
+    p = _write_manifest(tmp_path, limit=20000, backoff_limit=0, parked=True)
+    assert vm.validate(p) == [], vm.validate(p)
