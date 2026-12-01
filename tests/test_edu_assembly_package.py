@@ -113,3 +113,23 @@ def test_repeated_item_across_sections_gets_unique_ids(tmp_path):
         root = ET.fromstring(zf.read("imsmanifest.xml"))
     ids = [el.get("identifier") for el in root.iter() if el.get("identifier")]
     assert len(ids) == len(set(ids))
+
+
+def test_url_item_id_package_is_consistent(tmp_path):
+    """URL 形态 item_id（OpenAlex 论文）导出后包内链接须与引用一致（_zip_write 不得塌 //）。"""
+    from edu_assembly.check_consistency import check
+
+    rows = [{"resource_id": "https://openalex.org/W1", "title": "Calculus Paper",
+             "subject": "calculus", "license": "cc0", "license_layer": "cc0_pd",
+             "commercial_ok": True, "body_state": "link_only",
+             "source_url": "https://openalex.org/W1",
+             "scraped_at": "2026-11-20T00:00:00+00:00"}]
+
+    class _S:
+        def rows(self):
+            return rows
+
+    res = assemble("calculus", CatalogView(_S()), target_use="noncommercial")
+    out = tmp_path / "url.imscc"
+    export(res, out)
+    assert check(res["course"], res["license_manifest"], out) == []

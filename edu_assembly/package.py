@@ -23,7 +23,9 @@ def _safe_url(url: str) -> bool:
 
 
 def _zip_write(zf: zipfile.ZipFile, name: str, data: bytes) -> None:
-    info = zipfile.ZipInfo(PurePosixPath(name).as_posix())
+    # 不得用 PurePosixPath(name).as_posix() 规范化：会把 URL 形 item_id 的 `https://`
+    # 塌成 `https:/`，与清单 href / 课程引用不一致 → 正常导出被判「有差异」。name 已是 posix。
+    info = zipfile.ZipInfo(name)
     info.date_time = (1980, 1, 1, 0, 0, 0)  # 确定性：同一输入同一包内容
     info.compress_type = zipfile.ZIP_DEFLATED
     zf.writestr(info, data)
