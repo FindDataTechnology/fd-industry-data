@@ -153,3 +153,11 @@ def test_catalog_row_without_subject_still_yields_items():
     rows = [dict(ROWS[0], subject=None, source="customer-corpus")]
     res = assemble("calculus", _view(rows), target_use="noncommercial")
     assert [it["item_id"] for s in res["course"]["outline"] for it in s["items"]] == ["m.cc0"]
+
+
+def test_attribution_uses_catalog_creators_field():
+    """目录行以 creators(list)/authors 携带作者（DOAB/OER）；署名须取到作者而非塌成 unknown。"""
+    rows = [dict(ROWS[0], resource_id="m.doab", creator=None,
+                 creators=["Jane Q. Author"])]
+    res = assemble("calculus", _view(rows), target_use="noncommercial")
+    assert "Jane Q. Author" in res["license_manifest"]["items"][0]["attribution"]
