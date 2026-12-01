@@ -19,15 +19,12 @@ def check(course: dict, manifest: dict, imscc: Path) -> list[str]:
     if course_ids != manifest_ids:
         problems.append(f"课程引用与许可清单不一致：{sorted(set(course_ids) ^ set(manifest_ids))}")
 
-    try:
-        with zipfile.ZipFile(imscc) as zf:
-            # 不能用 Path(n).stem 还原 id：含 "/" 的 item_id（DOAB handle 如 20.500.12854/1）
-            # 在包内是嵌套路径 links/<id>.xml，stem 只剩最后一段，会误判不一致。
-            packed = sorted(
-                n[len("links/"):-len(".xml")] for n in zf.namelist()
-                if n.startswith("links/") and n.endswith(".xml"))
-    except (OSError, zipfile.BadZipFile) as e:
-        return problems + [f"包不可读：{e}"]
+    with zipfile.ZipFile(imscc) as zf:
+        # 不能用 Path(n).stem 还原 id：含 "/" 的 item_id（DOAB handle 如 20.500.12854/1）
+        # 在包内是嵌套路径 links/<id>.xml，stem 只剩最后一段，会误判不一致。
+        packed = sorted(
+            n[len("links/"):-len(".xml")] for n in zf.namelist()
+            if n.startswith("links/") and n.endswith(".xml"))
     if packed != course_ids:
         problems.append(f"包内链接与课程引用不一致：{sorted(set(packed) ^ set(course_ids))}")
 
@@ -55,7 +52,12 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError) as e:
         print(f"判不出：{e}", file=sys.stderr)
         return 2
-    problems = check(course, manifest, root / "course.imscc")
+    try:
+        problems = check(course, manifest, root / "course.imscc")
+    except (OSError, zipfile.BadZipFile) as e:
+        # 包缺失/损坏 = 判不出（docstring 退出码 2），不是「有差异」。
+        print(f"判不出：{e}", file=sys.stderr)
+        return 2
     if problems:
         for p in problems:
             print(f"✗ {p}")
