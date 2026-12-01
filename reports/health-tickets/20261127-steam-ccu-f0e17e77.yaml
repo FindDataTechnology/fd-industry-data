@@ -109,5 +109,10 @@ golden:
 lifecycle:
 - at: '2026-11-27T02:11:08.282053+00:00'
   event: created
-terminal: null
+- at: '2026-12-01T09:03:50.292493+00:00'
+  event: terminal
+  terminal: recovered
+  previous: null
+  note: 连续 4 次成功（阈值 3，自 2026-11-27T02:11:08.282053+00:00 起算）
+terminal: recovered
 evidence_signature: 98c4b7d37a4c

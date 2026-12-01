@@ -1,0 +1,35 @@
+ticket_id: 20261201-jp-estat-9529e3ad
+source: jp-estat
+unit: spiders/jp-estat/
+kind: repair
+created_at: '2026-12-01T08:58:50.064452+00:00'
+category: null
+needs_human: true
+suspected_anti_bot: false
+suggested_action: 补充遥测样本后复检（证据不足）
+evidence:
+  window:
+    from: '2026-11-06 10:01:26.264346+00'
+    to: '2026-11-06 10:01:26.264346+00'
+  failing_runs:
+  - started_at: '2026-11-06 10:01:26.264346+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: jp-estat: env ESTAT_APP_ID 未设置（secrets/fd-industry-source-keys.env
+      注入），拒绝裸跑'
+    http_status: null
+  last_success: null
+  watermark:
+    latest: null
+    basis: unknown（遥测未提供数据期；无成功运行记录）
+  notes: rule2:insufficient-evidence tail_failed=1<min_runs_for_verdict=3 last_success_age=noneh
+verify:
+  commands:
+  - python3 scripts/health_verify.py --ticket reports/health-tickets/20261201-jp-estat-9529e3ad.yaml
+golden:
+- spiders/jp-estat/golden/001-jp-estat.json
+lifecycle:
+- at: '2026-12-01T08:58:50.064452+00:00'
+  event: created
+terminal: null
+evidence_signature: daf95e878939
