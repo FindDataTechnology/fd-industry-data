@@ -101,3 +101,19 @@ def test_string_parked_rejected(tmp_path):
 def test_well_typed_render_fields_pass(tmp_path):
     p = _write_manifest(tmp_path, limit=20000, backoff_limit=0, parked=True)
     assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_monthly_cadence_on_dom31_rejected(tmp_path):
+    p = _write_manifest(tmp_path, schedule="4 3 31 * *", data_period="month")
+    errs = vm.validate(p)
+    assert errs and "does not exist" in errs[0], errs
+
+
+def test_irregular_cadence_on_dom30_passes(tmp_path):
+    p = _write_manifest(tmp_path, schedule="4 3 30 * *", data_period="irregular")
+    assert vm.validate(p) == [], vm.validate(p)
+
+
+def test_monthly_cadence_on_dom15_passes(tmp_path):
+    p = _write_manifest(tmp_path, schedule="4 3 15 * *", data_period="month")
+    assert vm.validate(p) == [], vm.validate(p)

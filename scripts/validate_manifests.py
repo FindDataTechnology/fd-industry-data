@@ -124,6 +124,23 @@ def validate(manifest_path: Path) -> list[str]:
             f"(one of {'/'.join(DATA_PERIODS)}); add it or set parked: true"
         )
 
+    # Blind-spot cadence (cf. scripts/cron_dom_coverage.py): day-of-month 29/30/31
+    # does not exist in every month, so a *regular*-cadence source on such a day
+    # silently skips months while the health inspector trusts the cadence. An
+    # irregular source (the honest shape) is exempt.
+    if (
+        scheduled
+        and isinstance(data_period, str)
+        and data_period.strip().lower() in ("day", "month", "year")
+    ):
+        fields = schedule.split()
+        if len(fields) == 5 and fields[2].isdigit() and int(fields[2]) >= 29:
+            errs.append(
+                f"{manifest_path}: schedule day-of-month {int(fields[2])} does not exist "
+                f"in every month, so a {data_period} cadence goes blind in shorter "
+                "months; declare data_period: irregular or use a day <= 28"
+            )
+
     for q in ("memory_limit", "cpu_limit"):
         if (v := data.get(q)) is not None and (e := _check_quantity(q, v)):
             errs.append(f"{manifest_path}: {e}")
