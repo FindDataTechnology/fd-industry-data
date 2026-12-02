@@ -97,3 +97,25 @@ def test_enclosure_only_from_rss_track():
     # 无 enclosure 的 item → enclosure_url=None → poller 标 failed（link_only），不会去猜别的路径
     parsed2 = _parse_feed(b"<rss><channel><item><title>x</title><guid>x</guid></item></channel></rss>")
     assert parsed2["items"][0]["enclosure_url"] is None
+
+
+def test_poller_cap_is_per_round_not_total(feed_file, tmp_path):
+    """new_ep_cap 是每回合限流，不是总量丢弃：超出 cap 的期下回合还要能产出。
+
+    回归：旧实现把 feed 里全部 guid 标 seen（而非实际产出的），cap 之外的期
+    永久丢失，与 manifest「Max new episodes per show per round」相悖。
+    """
+    from spiders.education_podcast.spider import run_podcast_poller
+
+    state, url = tmp_path / "state.json", feed_file.as_uri()
+    r1 = [r for r in run_podcast_poller(feeds=[url], new_ep_cap=1, state_file=str(state))
+          if r["kind"] == "episode"]
+    r2 = [r for r in run_podcast_poller(feeds=[url], new_ep_cap=1, state_file=str(state))
+          if r["kind"] == "episode"]
+    first = [e["episode_guid"] for e in r1]
+    second = [e["episode_guid"] for e in r2]
+    assert len(first) == 1 and len(second) == 1, (first, second)
+    assert set(first + second) == {
+        "tag:example.com,2026:ep1",
+        "tag:example.com,2026:ep2",
+    }, "两回合合起来必须覆盖全部新期，不能丢"

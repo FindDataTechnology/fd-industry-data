@@ -287,7 +287,9 @@ def run_podcast_poller(feeds: list[str] | None = None,
             entry.setdefault("episode_status", {})[item["guid"]] = row["episode_status"]
             out.append(row)
 
-        entry["last_seen_guids"] = ([i["guid"] for i in parsed["items"]] + list(seen))[:50]
+        # 只记真正产出的期：new_ep_cap 是每回合限流（manifest 原文），不是
+        # 总量丢弃。把未产出的也标 seen 会让超出 cap 的期永久丢失。
+        entry["last_seen_guids"] = ([i["guid"] for i in new_items] + list(seen))[:50]
 
     _save_state(state_path, state)
     return out
