@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 
 from .model import Evidence
@@ -46,7 +47,7 @@ class Session:
             raise ValueError("session_id and learner_id are required")
 
     def signals(self, learner_text: str, kc: str) -> TurnSignals:
-        state = self.store.state(self.learner_id)
+        state = self.store.state(self.learner_id, at=time.time())
         mastery = state[kc].mastery if kc in state else 0.5
         return TurnSignals(
             learner_text=learner_text, mastery=mastery,
@@ -71,7 +72,7 @@ class Session:
 
         if correct is not None:
             self.store.append(self.learner_id, Evidence(
-                kind="attempt", kc=kc, correct=correct, at=_now_seq(self.turns),
+                kind="attempt", kc=kc, correct=correct, at=_now(),
                 source=f"{self.session_id}:turn{len(self.turns)}",
             ))
             if correct:
@@ -98,6 +99,7 @@ class Session:
         }
 
 
-def _now_seq(turns: list) -> float:
-    """回合序号当时间戳：可复现（不用墙钟，重放才一致）。"""
-    return 1_760_000_000.0 + len(turns)
+def _now() -> float:
+    """证据时间戳用墙钟：衰减（learner-model「随时间衰减」）才有意义；
+    重放一致性来自证据里存的时间戳，不依赖写入时刻。"""
+    return time.time()

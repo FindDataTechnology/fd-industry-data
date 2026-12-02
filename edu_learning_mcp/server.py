@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -94,9 +95,10 @@ def learn_turn(learner_id: str, session_id: str, kc: str, learner_text: str,
 def learn_state(learner_id: str, kc: str | None = None) -> dict:
     """查掌握度；给 kc 时返回推导来源（证据计数、正确数、衰减规则、规则版本）。"""
     store = _store()
+    now = time.time()  # 查询时按当前时间衰减（learner-model「衰减可见」）
     if kc:
-        return store.explain_kc(learner_id, kc)
-    st = store.state(learner_id)
+        return store.explain_kc(learner_id, kc, at=now)
+    st = store.state(learner_id, at=now)
     return {
         "learner": learner_id,
         "knowledge": {
@@ -119,7 +121,7 @@ def learn_attempt(learner_id: str, session_id: str, kc: str, correct: bool,
     s = _session(session_id, learner_id)
     s.store.append(learner_id, Evidence(
         kind="attempt", kc=kc, correct=bool(correct),
-        at=1_760_000_000.0 + len(s.turns), source=source or f"{session_id}:manual",
+        at=time.time(), source=source or f"{session_id}:manual",
         meta={"error": error} if error else {},
     ))
     return {"ok": True, "kc": kc, "mastery": round(s.store.state(learner_id)[kc].mastery, 4)}

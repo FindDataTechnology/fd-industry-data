@@ -123,3 +123,22 @@ def test_colon_ids_do_not_collide_across_learners(mod):
     mod.learn_turn("a:b", "c", "alg.factor", "不懂", "先看看条件", correct=True)
     assert len(mod.learn_export("a")["evidence"]) == 1
     assert len(mod.learn_export("a:b")["evidence"]) == 1
+
+
+def test_state_decays_after_long_inactivity(mod):
+    """learner-model「衰减可见」：长时间无证据后，查询到的掌握度按 30 天半衰期下降，
+    且 explain 仍能解释来源（last_at + 半衰期）。"""
+    import time
+
+    from edu_learning.model import Evidence
+
+    now = time.time()
+    mod._store().append("L1", Evidence(
+        kind="attempt", kc="alg.factor", correct=True,
+        at=now - 90 * 86400, source="q0",
+    ))
+    mastery = mod.learn_state("L1")["knowledge"]["alg.factor"]["mastery"]
+    assert 0.5 < mastery < 0.55  # 未衰减时应 ≈0.667
+    d = mod.learn_state("L1", "alg.factor")
+    assert d["decay_half_life_days"] == 30.0
+    assert d["last_at"] < now - 89 * 86400
