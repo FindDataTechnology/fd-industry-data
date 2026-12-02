@@ -55,6 +55,7 @@ def _get(path: str) -> dict:
 def classroom_material(course: dict) -> dict:
     """课程产物（course + license_manifest）→ 课堂素材 Markdown 与 requirement。"""
     manifest = course.get("license_manifest") or {}
+    course = course.get("course") or course
     material = openmaic.material_markdown(course, manifest)
     return {"material_markdown": material, "requirement": openmaic.requirement(course)}
 

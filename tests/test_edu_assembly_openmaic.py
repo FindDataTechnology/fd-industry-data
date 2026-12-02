@@ -81,3 +81,10 @@ def test_submit_requires_material_id(tmp_path, monkeypatch):
         assert "no id" in str(e)
     else:
         raise AssertionError("missing material id must fail loud")
+
+
+def test_classroom_material_accepts_assembled_course_artifact():
+    from edu_classroom_mcp import server
+    out = server.classroom_material(_result())
+    assert "A. Author" in out["material_markdown"]
+    assert "calculus" in out["requirement"]
