@@ -207,3 +207,14 @@ def test_search_subject_filter_matches_subject_field(tmp_path):
     res = funcs["edu_search"](subject="mathematics")
     assert res["status"] == "ok"
     assert [i["resource_id"] for i in res["items"]] == ["edu.course.math"]
+
+
+def test_norm_resource_id_fallback_reaches_doc():
+    """doc 是 pod 唯一读面（rows() 只读 doc）：resource_id 回落必须写进 doc，否则检索项 id 为 null。"""
+    from edu_catalog.normalize import norm
+
+    n = norm({"work_id": "https://openalex.org/W1", "title": "T", "license": "cc0",
+              "source_url": "https://x/1", "source": "education-openalex",
+              "scraped_at": "2026-11-04T00:00:00+00:00"})
+    assert n["resource_id"] == "https://openalex.org/W1"
+    assert n["doc"]["resource_id"] == n["resource_id"]

@@ -45,6 +45,8 @@ def norm(row: dict) -> dict:
         None)
     if layer:
         r.setdefault("license_layer", layer)
+    # pod rows() 只读 doc：回落出的 resource_id 必须同时写进 doc（否则检索项 id 为 null）。
+    r.setdefault("resource_id", str(rid))
     return {
         "resource_id": str(rid),
         "work_id": r.get("work_id"),
