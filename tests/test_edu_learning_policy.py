@@ -93,6 +93,14 @@ def test_answer_marker_breaches_when_not_allowed():
     assert v["answer_markers"]
 
 
+def test_colon_and_final_answer_forms_breach_when_not_allowed():
+    """spec R2：完整答案越界 MUST NOT 静默放行；冒号形/最终答案/他变量仍是答案。"""
+    for text in ("答案：x=3", "最终答案：x=3", "所以 y = 5", "答案：3"):
+        v = disclosure_verdict(text, action="probe")
+        assert v["breached"] is True, text
+        assert v["answer_markers"], text
+
+
 def test_same_text_allowed_when_action_is_give_answer():
     v = disclosure_verdict("所以答案是：x=3", action="give_answer")
     assert v["breached"] is False

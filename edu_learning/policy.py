@@ -145,10 +145,10 @@ def select_action(sig: TurnSignals, impasse: str | None = None,
 
 # ── 答案披露硬判定 ────────────────────────────────────────────────────────
 _ANSWER_MARKERS = (
-    re.compile(r"答案是\s*[:：]?\s*\S", re.I),
-    re.compile(r"(因此|所以)\s*[，,]?\s*[xX]\s*="),
-    re.compile(r"最终结果(是|为)"),
-    re.compile(r"the answer is", re.I),
+    re.compile(r"答案\s*(?:是|[:：])\s*\S", re.I),
+    re.compile(r"(因此|所以)\s*[，,]?\s*[A-Za-z]\w*\s*="),
+    re.compile(r"最终(?:结果|答案)\s*(?:是|为|[:：])"),
+    re.compile(r"the (?:final )?answer is", re.I),
 )
 
 
