@@ -115,10 +115,14 @@ def deep_link(id_token: str = Form(default=""), ticket: str = Form(default=""),
             "deployment": claims["https://purl.imsglobal.org/spec/lti/claim/deployment_id"],
             "settings": claims.get(DL_RETURN) or {},
         }
-        options = "".join(
-            f'<li><label><input type="radio" name="section_id" value="{s["section_id"]}" '
-            f'{"checked" if i == 0 else ""}> {s["title"]}</label></li>'
-            for i, s in enumerate(course["outline"]))
+        # 单选组无法“不选”：整门课必须是一个显式选项（value="" → section_id
+        # or None），否则「挂载整门课」在 UI 上不可达（spec：整门课或其中章节）。
+        options = (
+            '<li><label><input type="radio" name="section_id" value=""> 整门课</label></li>'
+            + "".join(
+                f'<li><label><input type="radio" name="section_id" value="{s["section_id"]}" '
+                f'{"checked" if i == 0 else ""}> {s["title"]}</label></li>'
+                for i, s in enumerate(course["outline"])))
         return HTMLResponse(
             '<form method="post" action="/lti/deep-link">'
             f'<input type="hidden" name="ticket" value="{ticket}">'

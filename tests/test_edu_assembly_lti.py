@@ -104,3 +104,27 @@ def test_nonce_replay_rejected():
     with pytest.raises(LaunchError) as e:
         store.claim("n-1")
     assert e.value.reason == "replayed_nonce"
+
+
+def test_deep_link_selector_offers_whole_course_option(monkeypatch):
+    """deep linking 选择器必须能选「整门课」。
+
+    回归：只渲染章节 radio 且默认选中第一节；radio 无法取消选择，section_id
+    永远非空 → `section_id or None` 的整门课分支不可达，与 spec「整门课或其中
+    一个章节」及页面文案「整门课可不选」相悖。
+    """
+    from edu_assembly.lti import app as lti_app
+
+    claims = {
+        "iss": ISSUER,
+        "https://purl.imsglobal.org/spec/lti/claim/deployment_id": DEPLOYMENT,
+        lti_app.CLAIM_MESSAGE_TYPE: "LtiDeepLinkingRequest",
+        lti_app.COURSE_CLAIM: {"course_id": "course-x"},
+    }
+    monkeypatch.setattr(lti_app, "_claims", lambda tok: claims)
+    monkeypatch.setattr(lti_app, "_course", lambda cid: COURSE)
+
+    resp = lti_app.deep_link(id_token="x", ticket="", section_id="")
+    assert resp.status_code == 200
+    html = resp.body.decode()
+    assert 'name="section_id" value=""' in html, "整门课必须是可点的显式选项"
