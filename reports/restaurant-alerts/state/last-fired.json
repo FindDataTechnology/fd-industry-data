@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-01T00:23:01.308966+00:00",
+  "at": "2026-12-02T09:27:21.443771+00:00",
   "rules": {
     "catering_yoy_negative|retail.cn.catering.yoy": {
       "key": "catering_yoy_negative|retail.cn.catering.yoy",
@@ -35,7 +35,7 @@
       "concept": "price.coffee.icip.daily",
       "state": "stale",
       "verdict": "fired",
-      "latest_period": "2026-11-26",
+      "latest_period": "2026-11-27",
       "current_fired": false,
       "trigger_date": "2026-08-25",
       "trigger_value": 2.743015,
@@ -61,10 +61,10 @@
       "key": "price_spike|agri.pork.price.wholesale",
       "rule": "price_spike",
       "concept": "agri.pork.price.wholesale",
-      "state": "fired",
+      "state": "stale",
       "verdict": "fired",
-      "latest_period": "2026-11-09",
-      "current_fired": true,
+      "latest_period": "2026-11-23",
+      "current_fired": false,
       "trigger_date": "2026-11-09",
       "trigger_value": -2.980398,
       "threshold": 2.5,
