@@ -118,3 +118,20 @@ def test_no_platform_download_calls_in_education_spiders(spider_file):
     assert m is None, (
         f"{spider_file.name}: banned platform host appears in a fetch/urlopen call — "
         f"spec cap1 R7 negative list. Match: {m.group(0)[:80] if m else ''}")
+
+
+def test_gate_host_matching_ignores_port_and_trailing_dot():
+    """host 匹配必须忽略显式端口与收尾点。
+
+    回归：_host 用 netloc，`https://libgen.is:443/...` 变成 "libgen.is:443"，
+    拒接层/下载平台名单整串比对失效 → 影子图书馆卡片被收、平台媒体混轨放行。
+    """
+    from spiders.education_card_catalog.gate import (
+        assert_catalog_source_allowed, is_banned_body_host,
+    )
+
+    with pytest.raises(ValueError):
+        assert_catalog_source_allowed("https://libgen.is:443/book?id=1")
+    with pytest.raises(ValueError):
+        assert_catalog_source_allowed("https://libgen.is./book?id=1")
+    assert is_banned_body_host("https://www.bilibili.com:443/video/BV1") is True

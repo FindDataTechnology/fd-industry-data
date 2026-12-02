@@ -46,7 +46,10 @@ ALLOWED_BODY_CHANNELS = frozenset({"rss_enclosure", "oa_pdf", "cc_course_md"})
 
 def _host(url: str) -> str:
     try:
-        return (urllib.parse.urlparse(url).netloc or "").lower()
+        # hostname 会剥掉显式端口与 userinfo：netloc 在 `libgen.is:443`
+        # 这类写法上带端口，整串比对会漏掉拒接层/下载平台域名。
+        # rstrip(".") 收尾点 FQDN（libgen.is.）同样归一到同一 host。
+        return (urllib.parse.urlparse(url).hostname or "").lower().rstrip(".")
     except Exception:
         return ""
 
