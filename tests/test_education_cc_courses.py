@@ -56,3 +56,47 @@ def test_openedx_catalog_uses_name_field():
         assert r["title"], f"course {r['course_id']}: title (API 'name') must be present"
         assert r["body_state"] == "link_only"  # 视频外链，不取正文
         assert r["license_layer"] == "metadata_only"  # 实例许可未知 → 降级
+
+
+def test_openedx_midpage_server_error_is_not_end_of_catalog(monkeypatch):
+    """分页中途 5xx 必须显式报错，不能当目录尽头返回残缺目录。
+
+    回归：except 不看 e.code，首页成功后任何 HTTPError 都 break，缺页被当
+    完整目录（education-content-catalog：源故障可见、不得伪装）。
+    """
+    import json
+    import urllib.error
+
+    from spiders.education_cc_courses import spider as S
+
+    calls = {"n": 0}
+
+    def fake_fetch(url):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"results": [{"id": "c1", "name": "Course 1"}]}).encode()
+        raise urllib.error.HTTPError(url, 500, "boom", None, None)
+
+    monkeypatch.setattr(S, "_fetch", fake_fetch)
+    with pytest.raises(RuntimeError, match="page 2 failed"):
+        S.run_openedx_catalog(instance="https://example.invalid", limit=200)
+
+
+def test_openedx_midpage_404_is_still_end_of_catalog(monkeypatch):
+    """越界 404 仍是正常结束，已有页照常返回。"""
+    import json
+    import urllib.error
+
+    from spiders.education_cc_courses import spider as S
+
+    calls = {"n": 0}
+
+    def fake_fetch(url):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return json.dumps({"results": [{"id": "c1", "name": "Course 1"}]}).encode()
+        raise urllib.error.HTTPError(url, 404, "not found", None, None)
+
+    monkeypatch.setattr(S, "_fetch", fake_fetch)
+    rows = S.run_openedx_catalog(instance="https://example.invalid", limit=200)
+    assert [r["course_id"] for r in rows] == ["c1"]

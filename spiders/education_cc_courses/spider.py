@@ -124,9 +124,13 @@ def run_openedx_catalog(instance: str = DEFAULT_OPENEDX_INSTANCE, limit: int = 2
         try:
             payload = json.loads(_fetch(url))
         except urllib.error.HTTPError as e:
-            if first_page_ok:
+            # 只有「首页已成功 + 越界 404」才是目录尽头。其余 HTTP 错误
+            # （500/502/403/429…）必须显式报错，否则缺页被当完整目录
+            # （education-content-catalog：源故障可见、不得伪装）。
+            if first_page_ok and e.code == 404:
                 break  # 目录尽头（越界 404）——正常结束
-            raise RuntimeError(f"Open edX instance {instance} first page failed: {e}") from e
+            raise RuntimeError(
+                f"Open edX instance {instance} page {page} failed: {e}") from e
         results = payload.get("results") or []
         if not results:
             break
