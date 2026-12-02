@@ -1,0 +1,131 @@
+name: edu-lms-import
+
+# Real Common Cartridge import into a stock LMS (Open edX via tutor), run on a
+# GHA runner because local/cheap hosts lack the ~10GB the Open edX stack needs.
+# Evidence for openspec change verify-education-lms-import tasks 2.1/2.2.
+
+on:
+  push:
+    paths:
+      - "edu_assembly/**"
+      - ".github/workflows/edu-lms-import.yml"
+  pull_request:
+    paths:
+      - "edu_assembly/**"
+      - ".github/workflows/edu-lms-import.yml"
+  workflow_dispatch:
+
+jobs:
+  lms-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Runner capacity
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+          free -h
+          nproc
+
+      - name: Build sample course package (same catalog as edu-assembly)
+        run: |
+          mkdir -p dist
+          python - <<'EOF'
+          import json, pathlib
+          rows = [
+            {"resource_id": "edu.book.pd.calc", "title": "Open Notes", "subject": "calculus",
+             "license": "CC0", "license_layer": "cc0_pd", "commercial_ok": True,
+             "body_state": "fulltext", "source_url": "https://gutenberg.org/1",
+             "creator": "A. Author", "scraped_at": "2026-11-21T00:00:00+00:00"},
+            {"resource_id": "edu.course.ocw.calc", "title": "Calculus Course", "subject": "calculus",
+             "license": "CC BY-NC-SA", "license_layer": "cc-by-nc", "commercial_ok": False,
+             "body_state": "link_only", "source_url": "https://ocw.mit.edu/calc",
+             "creator": "MIT OCW", "scraped_at": "2026-11-20T00:00:00+00:00"},
+          ]
+          pathlib.Path("dist/catalog.jsonl").write_text(
+              "\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+          EOF
+          pip install -e . --quiet
+          python -m edu_assembly.cli --store dist/catalog.jsonl --topic calculus --out dist/course
+          test -s dist/course/course.imscc
+
+      - name: Convert Common Cartridge to OLX
+        # cc2olx swallows per-file conversion errors and exits 0, so assert the
+        # tarball exists; pin the converter commit for reproducibility.
+        run: |
+          pip install --quiet \
+            "git+https://github.com/openedx/cc2olx@48285a3ee44fd751a90f44281617b483897ff187"
+          mkdir -p olx
+          cc2olx -l DEBUG -i dist/course/course.imscc -o olx
+          tarfile=$(find olx -name '*.tar.gz' | head -1)
+          echo "CC2OLX_TARBALL=$tarfile"
+          test -n "$tarfile" && test -s "$tarfile"
+          tar tzf "$tarfile" | sort
+
+      - name: Launch Open edX (tutor, pinned)
+        run: |
+          pip install --quiet "tutor==22.0.4"
+          tutor config save \
+            --set LMS_HOST=localhost \
+            --set CMS_HOST=studio.localhost \
+            --set ENABLE_HTTPS=false
+          tutor local launch --non-interactive --skip-build
+
+      - name: Wait for LMS + Studio health
+        run: |
+          for i in $(seq 1 60); do
+            lms=$(curl -fsS -o /dev/null -w '%{http_code}' http://localhost/heartbeat || true)
+            cms=$(curl -fsS -o /dev/null -w '%{http_code}' -H 'Host: studio.localhost' \
+              http://localhost/heartbeat || true)
+            echo "attempt $i lms=$lms studio=$cms"
+            if [ "$lms" = "200" ] && [ "$cms" = "200" ]; then
+              curl -fsS http://localhost/heartbeat; echo
+              curl -fsS -H 'Host: studio.localhost' http://localhost/heartbeat; echo
+              echo "LMS and Studio healthy"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Open edX did not become healthy"
+          tutor local logs --tail 200 lms cms
+          exit 1
+
+      - name: Import converted course into Studio
+        run: |
+          tarfile=$(find olx -name '*.tar.gz' | head -1)
+          rm -rf /tmp/import && mkdir -p /tmp/import/course_cc
+          tar xzf "$tarfile" -C /tmp/import/course_cc
+          cms=$(docker ps -q \
+            --filter label=com.docker.compose.project=tutor_local \
+            --filter label=com.docker.compose.service=cms)
+          echo "cms=$cms"
+          docker cp /tmp/import/. "$cms":/openedx/data/import
+          tutor local exec -T cms ./manage.py cms import \
+            ../data/import /openedx/data/import/course_cc
+
+      - name: Assert LMS-side structure, external links and attribution
+        run: |
+          tutor local exec -T mongodb mongosh --quiet openedx --eval '
+            db.getCollectionNames().forEach(c => {
+              if (c.indexOf("modulestore") === 0) {
+                print("## " + c);
+                db[c].find().forEach(d => print(JSON.stringify(d)));
+              }
+            })' > /tmp/lms_dump.txt
+          wc -c /tmp/lms_dump.txt
+          grep -q 'calculus' /tmp/lms_dump.txt
+          echo "PASS chapter title: calculus"
+          grep -q 'A. Author' /tmp/lms_dump.txt
+          echo "PASS attribution: A. Author"
+          grep -q 'MIT OCW' /tmp/lms_dump.txt
+          echo "PASS attribution: MIT OCW"
+          grep -q 'gutenberg.org/1' /tmp/lms_dump.txt
+          echo "PASS external link: gutenberg.org/1"
+          grep -q 'ocw.mit.edu/calc' /tmp/lms_dump.txt
+          echo "PASS external link: ocw.mit.edu/calc"
+          echo "Open edX import verified: structure + external links + attribution present in modulestore"
