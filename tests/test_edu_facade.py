@@ -138,3 +138,18 @@ def test_openalex_live_maps_work_and_enforces_subject_filter():
 def test_reason_enum_alignment_unchanged():
     """失败 reason 枚举对齐既有口径（cap2 R3），facade 未扩枚举。"""
     assert T.REASONS == ("upstream_unreachable", "timeout", "unauthorized", "stale")
+
+
+def test_filters_disable_unfiltered_live_channel():
+    """edu_search 承诺「过滤后」返回；带 subject/platform/creator 过滤时不得注入未过滤的 live 命中。"""
+    from edu_catalog.openalex_live import _map_work
+    calls = []
+
+    def live(query, limit):
+        calls.append((query, limit))
+        return [_map_work(_fake_work(1))]
+
+    out = _api(live)(query="education", platform="Coursera", creator="Nobody",
+                     subject="physics")
+    assert calls == []
+    assert all(it.get("channel") != T.CHANNEL_LIVE for it in out.get("items", []))

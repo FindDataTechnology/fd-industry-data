@@ -177,7 +177,8 @@ def register(mcp, *, catalog: Callable[[], "object"], subs, error_hook: Callable
         # CJK 查询用译后英文打 OpenAlex（上游为英文域；未翻译则原样）。
         live_error: dict | None = None
         live_hits: list[dict] = []
-        if live_search is not None and q and resource_type in ("", "paper"):
+        if (live_search is not None and q and resource_type in ("", "paper")
+                and not (subject or creator or platform)):
             try:
                 live_hits = live_search(translated_q or query, limit)
             except ChannelError as e:
