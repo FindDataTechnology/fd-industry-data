@@ -159,3 +159,25 @@ def test_empty_results_raise_loudly():
     S._fetch = lambda url: json.dumps({"results": []}).encode()
     with pytest.raises(RuntimeError, match="no usable rows"):
         S.run_gutendex_catalog()
+
+
+def test_doab_later_page_oai_error_raises_not_partial(monkeypatch):
+    """分页中途 OAI 报错必须显式失败，不得把前页残行当成功产出。
+
+    回归：旧实现只在「尚未收到任何行」时抛错。第 1 页有行且带
+    resumptionToken、第 2 页返回 badResumptionToken 时，残行被当成功返回，
+    违背 education-content-catalog「源故障可见且不得伪装」。
+    """
+    page1 = _oai_page([
+        {"oai": "oai:doab:1", "handle": "h1", "title": "A", "rights": ""},
+    ], token="tok1")
+    err_page = (b'<?xml version="1.0"?>'
+                b'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+                b'<error code="badResumptionToken">expired token</error></OAI-PMH>')
+
+    def fake_fetch(url):
+        return page1 if "resumptionToken" not in url else err_page
+
+    monkeypatch.setattr(S, "_fetch", fake_fetch)
+    with pytest.raises(RuntimeError, match="DOAB OAI error"):
+        S.run_doab_oai_harvest(limit=10)

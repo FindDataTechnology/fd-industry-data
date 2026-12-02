@@ -226,7 +226,9 @@ def run_doab_oai_harvest(limit: int = 20, metadata_prefix: str = "oai_dc") -> li
         xml_bytes = _fetch(url)
         root = ET.fromstring(xml_bytes)
         err = root.find(".//{http://www.openarchives.org/OAI/2.0/}error")
-        if err is not None and len(rows) == 0:
+        # 分页中途的 OAI error（如 badResumptionToken 过期）也必须显式报错：
+        # 只在前页零行时才抛，会把残行当成功产出（源故障可见 spec MUST）。
+        if err is not None:
             raise RuntimeError(f"DOAB OAI error: {err.get('code')} {(err.text or '').strip()[:120]}")
         for rec in root.iter("{http://www.openarchives.org/OAI/2.0/}record"):
             if len(rows) >= limit:
