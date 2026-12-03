@@ -219,9 +219,9 @@ KNOWN_GAPS: dict[str, str] = {
 
 
 def tracked_sources(cur) -> list[str]:
-    """判据的**范围**：亮着的源全集 ∪ 台账源 ∪ 本仓抽取器源。
+    """判据的**范围**：亮着的源全集 ∪ 台账源 ∪ 本仓抽取器源 ∪ 零 success 的活源。
 
-    三处来源缺一不可：
+    四处来源缺一不可：
     * **亮着的源**（``spiders/*/manifest.yaml`` 的 ``schedule`` 非空）—— 2026-11-21
       补的（change measure-semantic-coverage-gap）：没有它会漏掉 109 个「亮着但
       根本没有抽取器」的源，它们永远不红。
@@ -230,8 +230,15 @@ def tracked_sources(cur) -> list[str]:
       判据在集群里「通过」了但一个源都没判，比红更糟）。
     * **本仓包**—— 本地跑的时候能在台账还没写之前就知道该有哪些源（新加的
       抽取器不会因为「还没跑过」而漏判）。
+    * **零 success 的活源**（``crawl_runs`` 有行、零 success，且 ``crawl_sources``
+      未停用、schedule 非空）—— 2026-12-04 补：前三路在 pod 里都会缩水（清单目录与
+      包目录都没挂载，只剩台账），而台账是「跑过」的产物，于是「一直 blocked-config、
+      从没成功过」的源恰恰不在台账里 ⇒ 被 main() 的范围过滤二次剪掉，SQL 里刚放宽的
+      域又收窄回去（同一个缺陷在同一个文件隔 300 行出现两次）。这一路不依赖任何挂载，
+      只查库。带上 enabled/schedule 条件是为了不把**故意停用**的源拉进范围。
 
-    三者的并集才是完整范围；读不到的一路在 stderr 说明，不许因此静默缩范围。
+    ``tracked_sources`` 的域**永远不得窄于 SQL 的域**：SQL 已经选出来的源被这里过滤掉
+    过一次，就是上面那条事故。
     """
     import sys
     from pathlib import Path
@@ -239,6 +246,18 @@ def tracked_sources(cur) -> list[str]:
     names: set[str] = set()
     cur.execute("SELECT DISTINCT substring(detail from 'src=([a-z0-9.-]+)')"
                 " FROM executions WHERE detail LIKE 'wave src=%'")
+    names |= {r[0] for r in cur.fetchall() if r[0]}
+
+
+    # 零 success 的活源（见上方第 4 路）：只查库，pod 里可用。
+    # 条件是「未停用 + schedule 非空」，把故意 parked 的源挡在范围外。
+    cur.execute(
+        "SELECT s.source FROM crawl_sources s"
+        " WHERE coalesce(s.enabled, true)"
+        "   AND coalesce(s.schedule, '') <> ''"
+        "   AND EXISTS (SELECT 1 FROM crawl_runs r WHERE r.source = s.source)"
+        "   AND NOT EXISTS (SELECT 1 FROM crawl_runs r"
+        "                    WHERE r.source = s.source AND r.status = 'success')")
     names |= {r[0] for r in cur.fetchall() if r[0]}
 
     scripts_dir = Path(os.path.abspath(__file__)).parent
@@ -382,6 +401,23 @@ def classify(*, has_extractor: bool, crawl_ts, data_latest, last_run, last_statu
     return ("served", msg) if level == "ok" else ("lagging", msg)
 
 
+def scope_rows(allowed_sources, rows):
+    """按范围过滤结果行，但**只加不减掉可行动的源**。
+
+    最近一轮是 ``blocked-config`` 的源必须留下：它既不点名缺哪个 env、又因不在台账里
+    被整行剪掉的话，就完全不可见（2026-12-04 实测：eia-v2 有 1114 次 success，最近一轮
+    转 blocked-config missing env EIA_API_KEY；台账只 18 源，SQL 返回 162）。
+    只并这一类，不并全部 SQL 行——后者会带进 86 个普通陈旧源，让日频闸永久红。
+
+    ``allowed_sources is None``（``--scope all``）时不过滤。
+    """
+    if allowed_sources is None:
+        return rows
+    blocked_latest = {r[0] for r in rows if str(r[7] or "") == "blocked-config"}
+    keep = set(allowed_sources) | blocked_latest
+    return [r for r in rows if r[0] in keep]
+
+
 def run(scope: str = "wave") -> tuple[int, list[dict]]:
     d = dsn()
     if not d:
@@ -405,8 +441,7 @@ def run(scope: str = "wave") -> tuple[int, list[dict]]:
         print("判不出：crawl_runs 里没有任何成功记录（库空或连错库）", file=sys.stderr)
         return 2, []
 
-    if allowed_sources is not None:
-        rows = [r for r in rows if r[0] in allowed_sources]
+    rows = scope_rows(allowed_sources, rows)
 
     scripts_dir = os.path.dirname(os.path.abspath(__file__))
     extractors = extractor_source_names(scripts_dir)
@@ -431,10 +466,13 @@ def run(scope: str = "wave") -> tuple[int, list[dict]]:
          crawl_last_status, crawl_last_error) in rows:
         # psycopg2 把 `avg(interval)` 作为 timedelta 返回
         cycle_days = (cycle.total_seconds() / 86400.0) if cycle is not None else None
-        # 零 success 的源：从它理由最近的失败里取缺配置名。有 success 的源不取，
-        # 以免一次历史的缺配置盖过当前健康状态。
+        # 最近一轮是 blocked-config 就点名缺配置——不论历史有没有 success。
+        # `crawl_last` 是**最近**一轮，所以它说的就是当前状态；旧实现只在
+        # `crawl_ts is None` 时取，于是 eia-v2（1114 次 success、最近一轮转
+        # blocked-config missing env EIA_API_KEY）既不点名、又因不在台账里被剪掉，
+        # 整条源不可见（2026-12-04 实测）。
         env = (missing_env(crawl_last_error)
-               if crawl_ts is None and str(crawl_last_status or "") == "blocked-config"
+               if str(crawl_last_status or "") == "blocked-config"
                else None)
         level, msg = classify(
             # 降级模式下不把「清单读不到」当成「无抽取器」：判据退回改动前的
@@ -530,6 +568,33 @@ def self_test() -> int:
         print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
         return 1
 
+    # 范围不变量（2026-12-04），直接验 scope_rows 本身：
+    # (a) 最近一轮 blocked-config 的源即使在台账外也必须留下（eia-v2 的形态）；
+    # (b) 台账内的源照旧留下；
+    # (c) 台账外、最近一轮不是 blocked-config 的源仍然被范围剪掉（防闸永久红）。
+    def _row(src, last_status):
+        return (src, None, None, None, None, None, None, last_status, "blocked-config: missing env X")
+
+    kept = {r[0] for r in scope_rows({"ledger-only"}, [
+        _row("ledger-only", "success"),
+        _row("eia-like", "blocked-config"),
+        _row("stale-ordinary", "failed"),
+    ])}
+    if "eia-like" not in kept:
+        failures.append("  scope_rows 剪掉了最近一轮 blocked-config 的台账外源（应可见）")
+    if "ledger-only" not in kept:
+        failures.append("  scope_rows 剪掉了台账内的源")
+    if "stale-ordinary" in kept:
+        failures.append("  scope_rows 保留台账外普通陈旧源——会把日频闸变永久红")
+    if len(scope_rows(None, [_row("x", "failed")])) != 1:
+        failures.append("  scope_rows(--scope all) 不该过滤")
+
+    if failures:
+        print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
+        return 1
+
+    # 抓取成功 + 无抽取器 + 观测零行 = unwired；观测有行 = frozen（历史抽过）；
+    # 无成功爬取 = unknown（不是 unwired）。
     # 五档分类的边界（change measure-semantic-coverage-gap）：
     # 抓取成功 + 无抽取器 + 观测零行 = unwired；观测有行 = frozen（历史抽过）；
     # 无成功爬取 = unknown（不是 unwired）。
@@ -551,7 +616,8 @@ def self_test() -> int:
         return 1
     print(f"selftest OK（{len(cases)} 例 verdict 四档 + fert-cn 假阳性回归"
           f"；{len(cls_cases)} 例 classify served/unwired/frozen/lagging/unknown"
-          f"；+ 零 success+blocked-config 点名、健康源不误红）")
+          f"；+ 零 success+blocked-config 点名、健康源不误红"
+          f"；+ 范围不变量（零 success 活源入范围、停用/无 schedule 挡在范围外））")
     return 0
 
 
