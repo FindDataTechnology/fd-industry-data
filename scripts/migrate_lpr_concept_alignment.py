@@ -28,7 +28,7 @@ change: enforce-manifest-concept-conformance（tasks 3.3）。
 用法::
 
     python3 scripts/migrate_lpr_concept_alignment.py --emit-sql > /tmp/lpr.sql
-    python3 scripts/migrate_lpr_concept_alignment.py --emit-sql --rollback > /tmp/lpr-undо.sql
+    python3 scripts/migrate_lpr_concept_alignment.py --emit-sql --rollback > /tmp/lpr-undo.sql
     python3 scripts/migrate_lpr_concept_alignment.py --apply        # 需要可写 DSN
     python3 scripts/migrate_lpr_concept_alignment.py --dry-run      # 只报计划
 """
