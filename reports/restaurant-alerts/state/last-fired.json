@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T09:27:21.443771+00:00",
+  "at": "2026-12-03T13:54:10.664878+00:00",
   "rules": {
     "catering_yoy_negative|retail.cn.catering.yoy": {
       "key": "catering_yoy_negative|retail.cn.catering.yoy",
@@ -35,7 +35,7 @@
       "concept": "price.coffee.icip.daily",
       "state": "stale",
       "verdict": "fired",
-      "latest_period": "2026-11-27",
+      "latest_period": "2026-12-01",
       "current_fired": false,
       "trigger_date": "2026-08-25",
       "trigger_value": 2.743015,
