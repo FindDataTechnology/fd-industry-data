@@ -57,9 +57,9 @@ def test_monthly_cadence_passes_the_45_day_threshold(mod):
     days = _monthly(24)
     rows = mod.build_rows(mod.collect(_payloads(days, ["LPR1Y"]))[0], [], skips := {})
     assert len(rows) == 24
-    assert set(skips) == {"rate.lpr.5y"}
-    assert "没有这条曲线" in skips["rate.lpr.5y"] and "让闸" not in skips["rate.lpr.5y"]
-    assert {c for c, _d, _v in rows} == {"rate.lpr.1y"}
+    assert set(skips) == {"LPR_5Y"}
+    assert "没有这条曲线" in skips["LPR_5Y"] and "让闸" not in skips["LPR_5Y"]
+    assert {c for c, _d, _v in rows} == {"LPR_1Y"}
 
 
 def test_daily_era_and_monthly_era_both_written(mod):
@@ -72,7 +72,7 @@ def test_daily_era_and_monthly_era_both_written(mod):
     days = daily + _monthly(24, start=(2019, 9, 20))
     rows = mod.build_rows(mod.collect(_payloads(days, ["LPR1Y"]))[0], [], skips := {})
     assert len(rows) == len(daily) + 24
-    assert set(skips) == {"rate.lpr.5y"}
+    assert set(skips) == {"LPR_5Y"}
 
 
 def test_long_gap_is_rejected(mod):
@@ -92,8 +92,8 @@ def test_short_window_is_held_back(mod):
     """<24 期 ⇒ 一条都不写。"""
     rows = mod.build_rows(mod.collect(_payloads(_monthly(12), ["LPR1Y"]))[0], [], skips := {})
     assert rows == []
-    assert "让闸按住" in skips["rate.lpr.1y"]
-    assert "没有这条曲线" in skips["rate.lpr.5y"]
+    assert "让闸按住" in skips["LPR_1Y"]
+    assert "没有这条曲线" in skips["LPR_5Y"]
 
 
 def test_each_curve_judged_independently(mod):
@@ -101,8 +101,8 @@ def test_each_curve_judged_independently(mod):
     data, _ = mod.collect(_payloads(_monthly(24), ["LPR1Y"]) +
                           _payloads(_monthly(12, start=(2025, 1, 20)), ["LPR5Y"]))
     rows = mod.build_rows(data, [], skips := {})
-    assert {c for c, _d, _v in rows} == {"rate.lpr.1y"}
-    assert "rate.lpr.5y" in skips
+    assert {c for c, _d, _v in rows} == {"LPR_1Y"}
+    assert "LPR_5Y" in skips
 
 
 def test_unknown_curve_goes_to_not_mapped(mod):

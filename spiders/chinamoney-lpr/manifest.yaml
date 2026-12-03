@@ -43,14 +43,20 @@ functions:
         description: ISO timestamp of the fetch
 concepts:
   - column: value
-    concept: money_market.lpr
-    entity_type: market
+    concept: LPR_1Y
+    entity_type: country
     measure: rate
-    unit: percent
+    unit: '%'
+    frequency: monthly
+  - column: value
+    concept: LPR_5Y
+    entity_type: country
+    measure: rate
+    unit: '%'
     frequency: monthly
 entities:
-  - entity_type: market
-    coverage: universe
+  - entity_type: country
+    coverage: CN
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

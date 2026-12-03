@@ -16,6 +16,11 @@ FATAL、写 `obs_month` 治理桶。
 曲线好看的把它截掉，就是把真实历史删掉（`2019-08-20` 那天 1Y 从 4.31 → 4.25 且 5Y
 首次出现）。断点在概念的中文名与本文档里写明，不靠数据形状暗示。
 
+**写入身份以消费者为准（conform: enforce-manifest-concept-conformance）**：概念是
+`LPR_1Y`/`LPR_5Y`（country / % / monthly，看板在读），观测落在 `source_used='akshare'`
+车道（看板按该键取数），`granularity='month'`。manifest 的 `concepts:` 与这里逐字段
+一致，否则一致性判据会红。
+
 **连续性阈值 45 天是有实测依据的**：两条曲线的最大间隔都是 **35 天**（1Y 中位 1 天＝
 日频时代、5Y 中位 31 天＝月频），留 10 天余量覆盖「20 日遇周末顺延」（实测
 `2026-06-22` 就是顺延日）。用日频的 5 天阈值会把整条月频序列判成不连续——这是
@@ -39,21 +44,53 @@ import sys
 import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _semextract import (ensure_concepts, fmt, latest_run_items,  # noqa: E402
-                         num, obs_month_of, parse_dsn, write_rows)
+from _semextract import (fmt, latest_run_items, num, parse_dsn,  # noqa: E402
+                         write_rows)
 
 SOURCE = "chinamoney-lpr"
+#: 消费者（`dashboards/build_macro_spec.py:91-94`）按 `source_used='akshare'`
+#: 读 LPR_1Y/5Y；观测必须落在这一条车道上，否则看板看不见新值。
+LANE = "akshare"
 MIN_PERIODS = 24                 # 下游趋势闸：≥24 连续期
 MAX_GAP_DAYS = 45                # 实测最大间隔 35 天（月频报价遇周末顺延），留 10 天余量
 ENTITY_CN = 1                    # entities: country / CN / 中国
 _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # payload 的 `curve` 标签 -> (concept code, 中文名, 英文名)
+# 这两个 code 是消费者已在读的身份（country / % / monthly），不是本抽取器的
+# 私有码——manifest 也在同一处声明它们（conform: enforce-manifest-concept-conformance）。
 SERIES = {
-    "LPR1Y": ("rate.lpr.1y", "贷款市场报价利率（LPR）1年期", "Loan Prime Rate (LPR), 1 year"),
-    "LPR5Y": ("rate.lpr.5y", "贷款市场报价利率（LPR）5年期以上",
+    "LPR1Y": ("LPR_1Y", "贷款市场报价利率（LPR）1年期", "Loan Prime Rate (LPR), 1 year"),
+    "LPR5Y": ("LPR_5Y", "贷款市场报价利率（LPR）5年期以上",
               "Loan Prime Rate (LPR), over 5 years"),
 }
+
+
+def ensure_lpr_concepts(cur, series: dict) -> dict[str, int]:
+    """按 code 复用既有的 LPR_1Y/5Y 概念行，返回 code -> id。
+
+    为什么不用 `_semextract.ensure_concepts`：它的缺省 `measure='value'`，与既有
+    LPR_1Y/5Y 行的契约（`measure='rate'`）不同；`uq_concept_identity` 会因此
+    再插一行同 code、随后「同 code 多行」直接 FATAL。这里先按 code 找、找不到才插，
+    天然幂等。
+    """
+    ids: dict[str, int] = {}
+    for code, zh, en in series.values():
+        cur.execute("SELECT id FROM concepts WHERE code = %s AND deprecated = false"
+                    " ORDER BY id", (code,))
+        rows = cur.fetchall()
+        if len(rows) > 1:
+            raise SystemExit(f"FATAL: concept {code} 册内多行，拒绝猜")
+        if rows:
+            ids[code] = rows[0][0]
+            continue
+        cur.execute(
+            "INSERT INTO concepts (code, name_en, name_zh, category, unit, measure,"
+            " frequency, entity_type, source, verified, deprecated, concept_code)"
+            " VALUES (%s,%s,%s,%s,%s,'rate',%s,%s,%s,false,false,NULL) RETURNING id",
+            (code, en, zh, "利率", "%", "monthly", "country", SOURCE))
+        ids[code] = cur.fetchone()[0]
+    return ids
 
 BOUNDS = (0.0, 20.0)             # 贷款利率的合理值域（%），越界说明列语义变了（% vs bp）
 
@@ -154,8 +191,7 @@ def main() -> int:
                 return 0
             data, others = collect(items)
             rows = build_rows(data, notes, skips)
-            ids = ensure_concepts(cur, SERIES, source=SOURCE, category="利率",
-                                  unit="%", frequency="daily", entity_type="country")
+            ids = ensure_lpr_concepts(cur, SERIES)
             if args.dry_run:
                 conn.rollback()
 
@@ -179,8 +215,9 @@ def main() -> int:
                 return 0
 
             payload = [(c, ENTITY_CN, d, v) for (c, d, v) in rows]
-            before, after = write_rows(conn, payload, ids=ids, source=SOURCE,
-                                       unit="%", entity_type="country")
+            before, after = write_rows(conn, payload, ids=ids, source=LANE,
+                                       unit="%", granularity="month",
+                                       entity_type="country")
             print(f"\nsemantic_observations: {before} -> {after} (inserted {after - before})")
     finally:
         conn.close()
