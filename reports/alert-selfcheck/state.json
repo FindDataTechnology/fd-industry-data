@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T12:01:14.970733+00:00",
+  "at": "2026-12-03T16:08:35.462048+00:00",
   "findings": [
     "silent:flower",
     "ticket_auth:route_moved"
