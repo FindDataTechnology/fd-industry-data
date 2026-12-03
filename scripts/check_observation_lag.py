@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 #: 观测水位落后爬取水位超过这个倍数 × 该源的爬取间隔，就报滞后。
@@ -75,6 +76,14 @@ crawl_latest AS (
      WHERE status = 'success'
      GROUP BY source
 ),
+-- 最近一轮爬取（不论成败）：只给「零 success 的源」用来看它为什么从没成功。
+-- 与 crawl/crawl_latest 分开：那两个 CTE 是成功水位，这一支是失败原因。
+crawl_last AS (
+    SELECT DISTINCT ON (source)
+           source, status, left(coalesce(error_head, ''), 200) AS error_head, started_at
+      FROM crawl_runs
+     ORDER BY source, started_at DESC
+),
 -- 存活台账：驱动往 detail 里写 `src=<source>`（executions 表没有 source 列，
 -- 且一个包含多个源，所以按源而不是按包记）。每个源取最近一行。
 exec AS (
@@ -91,13 +100,23 @@ obs AS (
      GROUP BY source_used
 )
 SELECT cl.source,
-       cl.crawl_ts,
+       (SELECT crawl_ts FROM crawl_latest l2 WHERE l2.source = cl.source) AS crawl_ts,
        c.cycle,
        o.data_latest,
        o.rows,
        e.started_at AS last_run,
-       e.status     AS last_status
-  FROM crawl_latest cl
+       e.status     AS last_status,
+       cr.status    AS crawl_last_status,
+       cr.error_head AS crawl_last_error
+  FROM (
+        -- 源并集（本 change 1.1）：成功水位 ∪ 「在 crawl_runs 里有行但零 success」。
+        -- 后者原先不在结果集里，于是「亮着却一直 blocked-config」的源一行都产不出。
+        SELECT source FROM crawl_latest
+        UNION
+        SELECT r.source FROM crawl_runs r
+         WHERE NOT EXISTS (SELECT 1 FROM crawl_latest l WHERE l.source = r.source)
+       ) cl
+  LEFT JOIN crawl_last cr ON cr.source = cl.source
   LEFT JOIN obs  o ON o.source = cl.source
   LEFT JOIN crawl c ON c.source = cl.source
   LEFT JOIN exec  e ON e.src = cl.source
@@ -105,10 +124,31 @@ SELECT cl.source,
 """
 
 
+#: 缺配置判据：`blocked-config` 的报文里带 `missing env <NAME>`（爬虫侧写进 error_head）。
+_MISSING_ENV_RE = re.compile(r"missing env\s+([A-Z0-9_]+)", re.IGNORECASE)
+
+
+def missing_env(*texts: str | None) -> str | None:
+    """从若干文本里找出第一个缺失的 env 名。
+
+    只认爬虫自己写的 `missing env X` 措辞——这是上游原生返回，不靠猜。
+    找不到返回 None（普通失败，不是缺配置）。
+    """
+    for t in texts:
+        if not t:
+            continue
+        m = _MISSING_ENV_RE.search(str(t))
+        if m:
+            return m.group(1).upper()
+    return None
+
+
 def verdict(crawl_ts, data_latest, last_run, last_status, cycle_days: float | None, *,
             lag_cycles: int = LAG_CYCLES,
             max_age_days: float = MAX_AGE_DAYS,
-            default_cycle_days: float = DEFAULT_CYCLE_DAYS) -> tuple[str, str]:
+            default_cycle_days: float = DEFAULT_CYCLE_DAYS,
+            blocked_env: str | None = None,
+            source: str | None = None) -> tuple[str, str]:
     """返回 ``(级别, 报文)``；级别 ∈ {"ok", "lag", "never", "died", "stale-data"}。
 
     四问分开答（合起来答过一次，把健康的源判成了滞后）：
@@ -122,6 +162,13 @@ def verdict(crawl_ts, data_latest, last_run, last_status, cycle_days: float | No
        挂一个永远清不掉的红（2026-11-19 实测：15 个源被判红，其中 14 个是
        月频/季频源的正常滞后）。
     """
+    # 缺配置优先于一切：它不是「抽取器死了」，而是「从未具备运行条件」。
+    # 归 lag（既有五档之一），只让报文点名 env——不新增第六档。
+    if blocked_env:
+        return "lag", (
+            f"缺配置 {blocked_env}（源 {source or '?'}）—— 爬取一直因缺少该 env "
+            f"而无法运行，补上它才会开始产数据")
+
     if data_latest is None and last_run is None:
         return "never", "爬取有成功记录，但观测层一条都没有，也没有任何抽取台账"
 
@@ -303,7 +350,7 @@ def extractor_source_names(scripts_dir=None) -> set[str]:
 
 
 def classify(*, has_extractor: bool, crawl_ts, data_latest, last_run, last_status,
-             cycle_days, obs_rows=None) -> tuple[str, str]:
+             cycle_days, obs_rows=None, blocked_env=None, source=None) -> tuple[str, str]:
     """五档判定（spec semantic-coverage-ledger）。
 
     ``served``    有抽取器，跟随
@@ -317,6 +364,12 @@ def classify(*, has_extractor: bool, crawl_ts, data_latest, last_run, last_statu
     vs 新建一个）。2026-11-21 实测这两档各 28 / 63 个源。
     """
     if crawl_ts is None:
+        # 零 success 的源：判词必须点名根因，不许并进「判不出」了事。
+        # 缺配置排在「抽取器死了」之前——前者修法是补 key，后者是修代码。
+        if blocked_env:
+            return "lagging", (
+                f"缺配置 {blocked_env}（源 {source or '?'}）—— 爬取一直因缺少该 env "
+                f"而无法运行，补上它才会开始产数据")
         return "unknown", "该源没有成功爬取记录（判不出是否在产）"
     if not has_extractor:
         if obs_rows:
@@ -324,7 +377,8 @@ def classify(*, has_extractor: bool, crawl_ts, data_latest, last_run, last_statu
                 f"观测层有 {obs_rows} 行，但仓内没有当前可跑的抽取器"
                 "（历史上抽过，现在没人刷新）")
         return "unwired", "亮着，但仓内没有把其产物归一进观测层的抽取器"
-    level, msg = verdict(crawl_ts, data_latest, last_run, last_status, cycle_days)
+    level, msg = verdict(crawl_ts, data_latest, last_run, last_status, cycle_days,
+                         blocked_env=blocked_env, source=source)
     return ("served", msg) if level == "ok" else ("lagging", msg)
 
 
@@ -373,16 +427,22 @@ def run(scope: str = "wave") -> tuple[int, list[dict]]:
     out = []
     bad = 0
     seen: set[str] = set()
-    for source, crawl_ts, cycle, data_latest, n_obs, last_run, last_status in rows:
+    for (source, crawl_ts, cycle, data_latest, n_obs, last_run, last_status,
+         crawl_last_status, crawl_last_error) in rows:
         # psycopg2 把 `avg(interval)` 作为 timedelta 返回
         cycle_days = (cycle.total_seconds() / 86400.0) if cycle is not None else None
+        # 零 success 的源：从它理由最近的失败里取缺配置名。有 success 的源不取，
+        # 以免一次历史的缺配置盖过当前健康状态。
+        env = (missing_env(crawl_last_error)
+               if crawl_ts is None and str(crawl_last_status or "") == "blocked-config"
+               else None)
         level, msg = classify(
             # 降级模式下不把「清单读不到」当成「无抽取器」：判据退回改动前的
             # served/lagging 两档（见上方 degraded 注释）。
             has_extractor=True if degraded else (source in extractors),
             crawl_ts=crawl_ts, data_latest=data_latest,
             last_run=last_run, last_status=last_status, cycle_days=cycle_days,
-            obs_rows=n_obs)
+            obs_rows=n_obs, blocked_env=env, source=source)
         seen.add(source)
         exempt = KNOWN_GAPS.get(source)
         # unwired / frozen 不计入退出码：63+28 个存量会让这条闸永久红
@@ -403,7 +463,7 @@ def run(scope: str = "wave") -> tuple[int, list[dict]]:
         for source in sorted(allowed_sources - seen):
             level, msg = classify(has_extractor=source in extractors, crawl_ts=None,
                                   data_latest=None, last_run=None, last_status=None,
-                                  cycle_days=None)
+                                  cycle_days=None, source=source)
             out.append({"source": source, "level": level, "message": msg,
                         "known_gap": KNOWN_GAPS.get(source), "crawl_ts": None,
                         "last_run": None, "last_status": None,
@@ -448,6 +508,28 @@ def self_test() -> int:
         print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
         return 1
 
+    # 零 success + blocked-config（change surface-blocked-config-sources 2.1）：
+    # 旧实现里该源连结果集都进不去；新实现必须产出一行、非通过、点名 env 与源。
+    level, msg = classify(has_extractor=True, crawl_ts=None, data_latest=None,
+                          last_run=None, last_status=None, cycle_days=None,
+                          blocked_env=missing_env("blocked-config: missing env EIA_API_KEY"),
+                          source="eia-v2")
+    if level == "served" or "EIA_API_KEY" not in msg or "eia-v2" not in msg:
+        failures.append(
+            f"  零 success + blocked-config → {level}: {msg}"
+            "（期望非 served、报文含 EIA_API_KEY 与源名）")
+
+    # 反向臂（2.2）：有 success 且跟得上的源不许被误红。
+    level, msg = classify(has_extractor=True, crawl_ts=now, data_latest="2026-11-18",
+                          last_run=now - timedelta(hours=18), last_status="success",
+                          cycle_days=1.0, obs_rows=42)
+    if level != "served":
+        failures.append(f"  健康源被误判 → {level}: {msg}（期望 served）")
+
+    if failures:
+        print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
+        return 1
+
     # 五档分类的边界（change measure-semantic-coverage-gap）：
     # 抓取成功 + 无抽取器 + 观测零行 = unwired；观测有行 = frozen（历史抽过）；
     # 无成功爬取 = unknown（不是 unwired）。
@@ -468,7 +550,8 @@ def self_test() -> int:
         print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
         return 1
     print(f"selftest OK（{len(cases)} 例 verdict 四档 + fert-cn 假阳性回归"
-          f"；{len(cls_cases)} 例 classify served/unwired/frozen/lagging/unknown）")
+          f"；{len(cls_cases)} 例 classify served/unwired/frozen/lagging/unknown"
+          f"；+ 零 success+blocked-config 点名、健康源不误红）")
     return 0
 
 
