@@ -46,7 +46,8 @@ from datetime import datetime
 
 from . import cancel_event
 from .health import watermark
-from .writer import cancel_requested, finish_run, open_run_for, report_run, start_run
+from .writer import (
+    _max_items, cancel_requested, finish_run, open_run_for, report_run, start_run)
 
 EXIT_OK = 0
 EXIT_SOURCE_MISSING = 2
@@ -655,6 +656,8 @@ def _run(argv: list[str] | None = None) -> int:
     status, rows, error_head, items = "success", 0, None, []
     extra, dropped = _split_params(fn, args.params)
     window = None
+    win_kwargs: dict[str, str] = {}
+    effective_limit = args.limit
     try:
         # Malformed window raises inside the try so the failed run is
         # recorded (error_head carries the reason) instead of silently
@@ -663,6 +666,7 @@ def _run(argv: list[str] | None = None) -> int:
         if args.window_auto and not (win_start or win_end):
             win_start, win_end = _auto_first_crawl_window(src)
         window = _parse_window(win_start, win_end)
+        win_kwargs = _window_kwargs(fn, window)
         if window:
             # Spider-readable context, platform-side: every spider sees the
             # window via env; only entries that explicitly name window_start/
@@ -673,13 +677,18 @@ def _run(argv: list[str] | None = None) -> int:
             # the writer landing cap for windowed runs only (fix-writer-item-
             # cap). An operator-set FD_WRITER_MAX_ITEMS always wins.
             os.environ.setdefault("FD_WRITER_MAX_ITEMS", "100000")
+            # ...and the FETCH cap must rise with it: passing the chart's
+            # default --limit 100 made window-aware spiders filter to the
+            # window, truncate to 100, and still report success — the clipped
+            # months never came back (fix-first-crawl-window-truncation).
+            effective_limit = max(args.limit, _max_items())
         if run_id is not None:
             _watch_cancel(run_id)
         # Merged (not **) so a window key that also arrived via --params
         # cannot raise "multiple values for keyword argument": the
         # platform-owned window wins.
-        call_kwargs = {**extra, **_window_kwargs(fn, window)}
-        items = fn(limit=args.limit, **call_kwargs) or []
+        call_kwargs = {**extra, **win_kwargs}
+        items = fn(limit=effective_limit, **call_kwargs) or []
         rows = len(items)
         if cancel_event.is_set():
             status = "cancelled"
@@ -711,7 +720,15 @@ def _run(argv: list[str] | None = None) -> int:
     # the pod (the dispatcher runs this as a subprocess and keeps no stderr).
     metrics = {"dropped_params": dropped} if dropped else None
     if window:
-        metrics = {**(metrics or {}), **window}
+        # `window_covered` is the only proof a windowed run fetched its whole
+        # window: rows below the (raised) fetch limit. An entry that ignores
+        # the window (env-only) can never prove it, so it is never covered —
+        # the source keeps re-running with the window rather than silently
+        # declaring a truncated history complete.
+        metrics = {**(metrics or {}), **window,
+                   "window_delivery": "kwargs" if win_kwargs else "env-only",
+                   "window_unsupported": not win_kwargs,
+                   "window_covered": bool(win_kwargs) and 0 < rows < effective_limit}
 
     # Two facts every run already has but never recorded: WHO ran it and WHAT it
     # read from. Without them a row says "something wrote 133 rows" and nothing
@@ -735,7 +752,7 @@ def _run(argv: list[str] | None = None) -> int:
     # run; comparing it against a deliberately truncated run is what makes a
     # threshold look wrong when it isn't. Recording the effective limit is the
     # enabling step for that comparison — no schema change, same jsonb.
-    metrics = {**(metrics or {}), "limit": args.limit}
+    metrics = {**(metrics or {}), "limit": effective_limit}
 
     # 数据期水位（harden-crawl-delivery 3.2）：行数会骗人——每天重写同一旧期的源
     # 行数漂亮、水位不动。字段名逐源声明（data_period_field），不猜通用键；

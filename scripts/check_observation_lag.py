@@ -418,28 +418,54 @@ def scope_rows(allowed_sources, rows):
     return [r for r in rows if r[0] in keep]
 
 
-def run(scope: str = "wave") -> tuple[int, list[dict]]:
+FIRST_CRAWL_INCOMPLETE_SQL = (
+    "SELECT DISTINCT ON (source)"
+    " source, metrics->>'window_start', metrics->>'window_end',"
+    " metrics->>'limit', metrics->>'window_unsupported'"
+    " FROM crawl_runs"
+    " WHERE status = 'success'"
+    "   AND metrics ? 'window_start'"
+    "   AND metrics ? 'window_covered'"
+    "   AND metrics->>'window_covered' <> 'true'"
+    " ORDER BY source, started_at DESC")
+
+
+def first_crawl_incomplete(cur) -> list[dict]:
+    """「首爬未取全」读数：带窗口、成功，但未证明覆盖整个窗口的源。
+
+    只认新行（带 ``window_covered`` 键）。改动前的历史带窗口行没有这个键，
+    属于存量，按「无窗口 success」处理，不在此点名（change
+    fix-first-crawl-window-truncation 2.5）。这类源下一轮仍会附加 12 个月
+    窗口重跑——这条读数就是它可见的地方，不另判红。
+    """
+    cur.execute(FIRST_CRAWL_INCOMPLETE_SQL)
+    cols = ("source", "window_start", "window_end", "limit", "window_unsupported")
+    return [dict(zip(cols, r)) for r in (cur.fetchall() or [])]
+
+
+def run(scope: str = "wave") -> tuple[int, list[dict], list[dict]]:
     d = dsn()
     if not d:
         print("判不出：没有 FD_OPEN_DATA_DSN / FD_OPEN_DATA_MCP_DATABASE_URL", file=sys.stderr)
-        return 2, []
+        return 2, [], []
     try:
         import psycopg2
         conn = psycopg2.connect(d)
     except Exception as exc:  # noqa: BLE001
         print(f"判不出：连不上库（{type(exc).__name__}: {exc}）", file=sys.stderr)
-        return 2, []
+        return 2, [], []
     try:
         with conn.cursor() as cur:
             cur.execute(SQL)
             rows = cur.fetchall()
             allowed_sources = (set(tracked_sources(cur))
                                if scope == "wave" else None)
+            first_crawl = first_crawl_incomplete(cur)
     finally:
         conn.close()
     if not rows:
         print("判不出：crawl_runs 里没有任何成功记录（库空或连错库）", file=sys.stderr)
-        return 2, []
+        return 2, [], []
 
     rows = scope_rows(allowed_sources, rows)
 
@@ -506,7 +532,7 @@ def run(scope: str = "wave") -> tuple[int, list[dict]]:
                         "known_gap": KNOWN_GAPS.get(source), "crawl_ts": None,
                         "last_run": None, "last_status": None,
                         "data_latest": None, "obs_rows": None})
-    return (1 if bad else 0), out
+    return (1 if bad else 0), out, first_crawl
 
 
 def self_test() -> int:
@@ -611,6 +637,14 @@ def self_test() -> int:
         if got != want:
             failures.append(f"  classify(has_extractor={has_ext}, obs={obs}) → {got}"
                             f"（期望 {want}）：{msg}")
+
+    # 「首爬未取全」读数的 SQL 必须真的按 window_covered 过滤，且必须有
+    # window_start/window_covered 两个键存在判定——否则它会退化成「列出所有
+    # 带窗口的成功行」，与判据要回答的问题相反。
+    for needle in ("metrics ? 'window_start'", "metrics ? 'window_covered'",
+                   "metrics->>'window_covered' <> 'true'"):
+        if needle not in FIRST_CRAWL_INCOMPLETE_SQL:
+            failures.append(f"  首爬未取全 SQL 缺谓词 {needle!r}")
     if failures:
         print("selftest FAILED:\n" + "\n".join(failures), file=sys.stderr)
         return 1
@@ -634,9 +668,11 @@ def main() -> int:
     if args.self_test:
         return self_test()
 
-    rc, rows = run(args.scope)
+    rc, rows, first_crawl = run(args.scope)
     if args.json:
-        print(json.dumps({"exit": rc, "sources": rows}, ensure_ascii=False, indent=2))
+        print(json.dumps({"exit": rc, "sources": rows,
+                          "first_crawl_incomplete": first_crawl},
+                         ensure_ascii=False, indent=2))
         return rc
 
     shown = [r for r in rows if not (args.quiet_ok and r["level"] == "served")]
@@ -653,6 +689,14 @@ def main() -> int:
     for r in rows:
         if r["level"] != "served" and r.get("known_gap"):
             print(f"  豁免 {r['source']}: {r['known_gap']}")
+    if first_crawl:
+        print(f"\n首爬未取全 {len(first_crawl)} 个源"
+              "（带窗口成功但未证明取全；下一轮仍附窗口重跑）：")
+        for r in first_crawl:
+            hint = ("——入口未接收窗口参数，需补窗口支持或明确豁免"
+                    if str(r["window_unsupported"]).lower() == "true" else "")
+            print(f"! {r['source']:<26} window {r['window_start']}..{r['window_end']}"
+                  f" limit={r['limit']} window_unsupported={r['window_unsupported']}{hint}")
     return rc
 
 

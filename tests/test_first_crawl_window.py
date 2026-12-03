@@ -118,12 +118,33 @@ class TestSuccessfulRunSources:
         assert conn.executed == []
 
     def test_returns_sources_with_success_rows(self):
-        conn = _QueuedConn(fetches=[[("bls",), ("inmetals",)]])
+        conn = _QueuedConn(fetches=[[("bls", True), ("inmetals", True)]])
         assert successful_run_sources(conn, ["bls", "inmetals", "fresh"]) == {
             "bls", "inmetals"}
         sql, params = conn.executed[0]
         assert "FROM crawl_runs" in sql and "status = 'success'" in sql
         assert params == (["bls", "fresh", "inmetals"],)  # sorted + deduped
+
+    def test_truncated_windowed_success_is_not_first_crawl_complete(self):
+        """负例臂（4.1/4.5）：窗口 + 行数顶到 limit ⇒ 仍记 success，但
+        ``window_covered=false``。该源 MUST NOT 被认作已首爬——否则被截掉的
+        月份永久不再抓。旧实现只取 ``r[0]``，会把 False 行的源名也收进来。"""
+        conn = _QueuedConn(fetches=[[("truncated", False)]])
+        assert successful_run_sources(conn, ["truncated"]) == set()
+
+    def test_covered_or_nowindow_success_completes(self):
+        """4.2：无窗口 success，或 window_covered=true 的 success，才算首爬完成。"""
+        conn = _QueuedConn(fetches=[[("covered", True), ("nowindow", True),
+                                     ("truncated", False)]])
+        assert successful_run_sources(
+            conn, ["covered", "nowindow", "truncated"]) == {"covered", "nowindow"}
+
+    def test_sql_encodes_coverage_predicate(self):
+        """判据必须读 metrics 才能区分「跑完」与「取全」，否则只是换名。"""
+        conn = _QueuedConn(fetches=[[]])
+        successful_run_sources(conn, ["x"])
+        sql, _ = conn.executed[0]
+        assert "window_covered" in sql and "bool_or" in sql
 
     def test_db_failure_degrades_to_already_crawled(self):
         """判据读失败不炸 tick：全部视为已产 → 走原路径（宁缺窗口，不误判存量）。"""
@@ -189,7 +210,7 @@ class TestEnqueueDueFirstCrawl:
     def test_mixed_fleet_only_first_crawl_gets_window(self, monkeypatch):
         conn = _QueuedConn(fetches=[
             [("fresh-src", self.SCHED, None), ("bls", self.SCHED, None)],
-            [], [], [("bls",)]])
+            [], [], [("bls", True)]])
         _, captured = _enqueue_due_with_fixed_now(monkeypatch, conn)
         params_by_src = {src: kw["params"] for src, kw in captured}
         assert params_by_src == {"fresh-src": WINDOW, "bls": None}
@@ -206,7 +227,7 @@ class TestEnqueueDueFirstCrawl:
     def test_success_lookup_failure_degrades_to_legacy_path(self, monkeypatch):
         # fail_on 精确锚定判据查询（tick 自身的 recent 查询也含 crawl_runs）
         conn = _QueuedConn(fetches=[[("fresh-src", self.SCHED, None)], [], []],
-                           fail_on="DISTINCT source")
+                           fail_on="bool_or")
         _, captured = _enqueue_due_with_fixed_now(monkeypatch, conn)
         # 判据不可得 → 不误发首爬窗口，走原路径
         assert captured == [("fresh-src",
@@ -371,6 +392,7 @@ def run_plaindemo(limit: int = 100):
 _METRICS_ALLOWED = {
     "owner", "upstreams", "limit", "dropped_params",
     "window_start", "window_end",
+    "window_delivery", "window_unsupported", "window_covered",
     "peak_rss_mb", "runner_seconds",
 }
 _METRICS_REQUIRED = {"owner", "upstreams", "limit"}
@@ -396,7 +418,7 @@ class TestRunnerEndToEnd:
         monkeypatch.setenv("WINDOWDEMO_OUT", str(out))
         monkeypatch.chdir(tmp_path)  # _load_entry 会 chdir 进源目录
         # runner 直接写 os.environ（非 monkeypatch），前后各清一次防跨测试泄漏
-        for key in ("FD_WINDOW_START", "FD_WINDOW_END"):
+        for key in ("FD_WINDOW_START", "FD_WINDOW_END", "FD_WRITER_MAX_ITEMS"):
             import os
             os.environ.pop(key, None)
 
@@ -418,7 +440,7 @@ class TestRunnerEndToEnd:
         monkeypatch.setattr("fd_industry_data.runner_cli.cancel_requested",
                             lambda run_id: False)
         yield tmp_path, out, reports
-        for key in ("FD_WINDOW_START", "FD_WINDOW_END"):
+        for key in ("FD_WINDOW_START", "FD_WINDOW_END", "FD_WRITER_MAX_ITEMS"):
             import os
             os.environ.pop(key, None)
 
@@ -514,7 +536,92 @@ class TestRunnerEndToEnd:
              "--window-start", "2025-11-01", "--window-end", "2026-11-06"])
         assert rc == 0
         assert reports[0]["status"] == "success"
-        assert self._read_records(out) == [{"limit": 4}]
+        # window runs raise the fetch limit; the spider ignores the window
+        # but still sees the (lifted) limit and does not fail on it.
+        assert self._read_records(out)[0]["limit"] > 100
+
+    # -- window fetch-limit lift + coverage semantics (change 1.x / 2.x) -----
+
+    def test_window_run_lifts_fetch_limit(self, runner_env):
+        """4.3：窗口生效 ⇒ 传给入口的 limit 与落库上限同源，远大于默认 100。"""
+        from fd_industry_data import runner_cli
+        import os
+
+        tmp_path, out, reports = runner_env
+        _write_windowdemo(tmp_path)
+        os.environ["FD_WRITER_MAX_ITEMS"] = "5000"
+        rc = runner_cli.main(
+            ["windowdemo", "--limit", "100",
+             "--window-start", "2025-11-01", "--window-end", "2026-11-06"])
+        assert rc == 0
+        assert self._read_records(out)[0]["limit"] == 5000
+        assert reports[0]["metrics"]["limit"] == 5000
+
+    def test_incremental_run_keeps_fetch_limit(self, runner_env):
+        """4.3 负半：无窗口 ⇒ limit 原样，不被回补上限污染。"""
+        from fd_industry_data import runner_cli
+        import os
+
+        tmp_path, out, reports = runner_env
+        _write_windowdemo(tmp_path)
+        os.environ["FD_WRITER_MAX_ITEMS"] = "5000"
+        rc = runner_cli.main(["windowdemo", "--limit", "7"])
+        assert rc == 0
+        assert self._read_records(out)[0]["limit"] == 7
+        metrics = reports[0]["metrics"]
+        assert metrics["limit"] == 7
+        assert "window_covered" not in metrics and "window_unsupported" not in metrics
+
+    def test_truncated_window_run_not_covered(self, runner_env):
+        """4.1：窗口 + 返回恰好 limit 行 ⇒ window_covered=false（不得冒充取全）。"""
+        from fd_industry_data import runner_cli
+        import os
+
+        tmp_path, out, reports = runner_env
+        _write_windowdemo(tmp_path)  # returns min(limit, 3)
+        os.environ["FD_WRITER_MAX_ITEMS"] = "3"
+        rc = runner_cli.main(
+            ["windowdemo", "--limit", "2",
+             "--window-start", "2025-11-01", "--window-end", "2026-11-06"])
+        assert rc == 0
+        metrics = reports[0]["metrics"]
+        assert metrics["limit"] == 3
+        assert metrics["window_delivery"] == "kwargs"
+        assert metrics["window_unsupported"] is False
+        assert metrics["window_covered"] is False
+        _assert_metrics_shape(metrics, extra_required={"window_start", "window_end",
+                                                       "window_covered",
+                                                       "window_unsupported",
+                                                       "window_delivery"})
+
+    def test_covered_window_run(self, runner_env):
+        """4.2：窗口 + 返回行数低于 limit ⇒ window_covered=true。"""
+        from fd_industry_data import runner_cli
+        import os
+
+        tmp_path, out, reports = runner_env
+        _write_windowdemo(tmp_path)  # 3 rows
+        os.environ["FD_WRITER_MAX_ITEMS"] = "10"
+        rc = runner_cli.main(
+            ["windowdemo", "--limit", "2",
+             "--window-start", "2025-11-01", "--window-end", "2026-11-06"])
+        assert rc == 0
+        assert reports[0]["metrics"]["window_covered"] is True
+
+    def test_env_only_window_is_unsupported_and_never_covered(self, runner_env):
+        """4.4：入口不接受窗口 kwargs（仅 env）⇒ unsupported，且不得判取全。"""
+        from fd_industry_data import runner_cli
+
+        tmp_path, out, reports = runner_env
+        _write_plaindemo(tmp_path)  # signature: run_plaindemo(limit)
+        rc = runner_cli.main(
+            ["plaindemo", "--limit", "4",
+             "--window-start", "2025-11-01", "--window-end", "2026-11-06"])
+        assert rc == 0
+        metrics = reports[0]["metrics"]
+        assert metrics["window_delivery"] == "env-only"
+        assert metrics["window_unsupported"] is True
+        assert metrics["window_covered"] is False
 
     def test_malformed_window_fails_loudly_and_records(self, runner_env):
         """坏窗口不静默：运行失败留痕（crawl_runs 记录原因），spider 未执行。"""

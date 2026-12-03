@@ -434,7 +434,17 @@ def first_crawl_window(today: date, *,
 
 
 def successful_run_sources(conn, sources: Iterable[str]) -> set[str]:
-    """Sources among ``sources`` with at least one successful crawl_runs row.
+    """Sources among ``sources`` whose first crawl is complete.
+
+    Complete = a success row that either carried no backfill window or proved
+    it covered its window (``metrics.window_covered = true``). A windowed
+    success with ``window_covered=false`` (the spider hit the fetch limit and
+    was truncated) does NOT complete the first crawl: the clipped months must
+    be fetched again, so the source keeps its window.
+
+    Historical windowed rows written before ``window_covered`` existed carry
+    no such key; they are treated as legacy no-window successes so established
+    sources are not re-backfilled (task 2.5).
 
     Batch read on the same central schema the writer reports to (dispatch
     owns no separate DB). An error here must not break the tick: callers
@@ -447,10 +457,19 @@ def successful_run_sources(conn, sources: Iterable[str]) -> set[str]:
         return set()
     try:
         with conn, conn.cursor() as cur:
+            # One row per source with a boolean: did ANY success row complete
+            # its first crawl? The NOT(...) predicate is the same one the
+            # daily reader lists its inverse of; keeping it in one place is
+            # what stops "truncated success" from counting as complete.
             cur.execute(
-                "SELECT DISTINCT source FROM crawl_runs "
-                "WHERE status = 'success' AND source = ANY(%s)", (names,))
-            return {r[0] for r in (cur.fetchall() or [])}
+                "SELECT source, bool_or(NOT ("
+                "  metrics ? 'window_start'"
+                "  AND metrics ? 'window_covered'"
+                "  AND metrics->>'window_covered' <> 'true')) "
+                "FROM crawl_runs "
+                "WHERE status = 'success' AND source = ANY(%s) "
+                "GROUP BY source", (names,))
+            return {r[0] for r in (cur.fetchall() or []) if r[1]}
     except Exception as e:  # noqa: BLE001 - degrade to legacy path, keep the tick alive
         logger.warning("first-crawl success lookup failed (%s); "
                        "treating all candidates as already-crawled", e)
