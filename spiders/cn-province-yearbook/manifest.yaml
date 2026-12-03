@@ -3,8 +3,8 @@ limit_kind: full_set        # 年鉴是固定全集：整本取回，每轮同�
 name: cn-province-yearbook  # = spiders/cn-province-yearbook/ 目录名，合入后不可改名
 label: 省级统计年鉴各市平均工资（年鉴网页书模板，按城市）
 source_url: https://oss.henan.gov.cn/sbgt-wztipt/attachment/hntjj/hntj/lib/tjnj/2025/zk/indexch.htm
-# 年更：各省年鉴通常在次年下半年发布；1 月 20 日 04:40 跑一轮（新版本由 CONFIG 增行接入）
-schedule: ""
+# 年更：各省年鉴通常在次年下半年发布（原 1 月 20 日 04:40 跑一轮）。2026-11-30 起
+# parked，故无 schedule——取消 parked 时再补回 `schedule: "40 4 20 1 *"`。
 backoff_limit: 3
 # 2026-11-30 停用（parked）：城市平均工资已改从已下载的 yearbook_catalog
 # （table_cells 重建）经 city_wage_read 服务，覆盖 13 省且零爬虫；本爬虫产出落在
