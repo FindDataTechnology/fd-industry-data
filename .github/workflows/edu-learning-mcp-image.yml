@@ -31,6 +31,15 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.TCR_USERNAME }}
           password: ${{ secrets.TCR_PASSWORD }}
+      - id: prev
+        name: Read current digest on main (content baseline)
+        run: |
+          set -euo pipefail
+          img="$REGISTRY/$NAMESPACE/$IMAGE_NAME"
+          cur=$(docker buildx imagetools inspect "$img:main" \
+                --format '{{.Manifest.Digest}}' 2>/dev/null || true)
+          echo "digest=$cur" >> "$GITHUB_OUTPUT"
+          echo "current main digest: ${cur:-<none, first build>}"
       - id: build
         uses: docker/build-push-action@v6
         with:
@@ -43,10 +52,15 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.NAMESPACE }}/${{ env.IMAGE_NAME }}:main
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Tag immutable sha
+      - name: Tag immutable sha (only when content changed)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
+          OLD: ${{ steps.prev.outputs.digest }}
         run: |
           set -euo pipefail
           img="$REGISTRY/$NAMESPACE/$IMAGE_NAME"
+          if [ "$DIGEST" = "$OLD" ]; then
+            echo "content unchanged: not minting a new tag"
+            exit 0
+          fi
           docker buildx imagetools create -t "$img:sha-${GITHUB_SHA::7}" "$img@$DIGEST"
