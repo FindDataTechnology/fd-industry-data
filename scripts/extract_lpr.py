@@ -119,6 +119,17 @@ def gap_note(dates: list[str], max_days: int = MAX_GAP_DAYS) -> str | None:
     return None
 
 
+def collapse_monthly(days: list[str]) -> list[str]:
+    """每月只留最接近 20 号的一天（同距取更早），让重跑不再插回日频历史。"""
+    by_month: dict[str, list[str]] = {}
+    for d in days:
+        by_month.setdefault(d[:7], []).append(d)
+    out = []
+    for month in sorted(by_month):
+        out.append(min(by_month[month], key=lambda d: (abs(int(d[8:10]) - 20), d)))
+    return out
+
+
 
 def collect(items: list[dict]) -> tuple[dict, set[str]]:
     """-> ({concept: {date: payload}}, 见到的其它 curve 标签集合)"""
@@ -145,15 +156,16 @@ def build_rows(data: dict, notes: list[str], skips: dict):
     rows: list[tuple] = []
     lo_b, hi_b = BOUNDS
     for curve, (code, zh, _en) in SERIES.items():
-        days = sorted(data[code])
-        if not days:
+        raw_days = sorted(data[code])
+        if not raw_days:
             # **「这一轮没有这条曲线」与「期数不够被闸按住」是两件事**（LPR5Y 在
             # 2019-08-20 之前根本不存在）：写成「仅 0 期、让闸按住」会让人以为在等数据
             # 攒够，而实际是口径里本来就没有。事实归档、不当闸的判定。
             skips[code] = "本轮 payload 里没有这条曲线（不是闸拦的）"
             continue
+        days = collapse_monthly(raw_days)
         if len(days) < MIN_PERIODS:
-            skips[code] = f"仅 {len(days)} 期（<{MIN_PERIODS}）—— 让闸按住，攒够自动开始写"
+            skips[code] = f"仅 {len(days)} 月（<{MIN_PERIODS}）—— 让闸按住，攒够自动开始写"
             continue
         gap = gap_note(days)
         if gap:
@@ -166,7 +178,7 @@ def build_rows(data: dict, notes: list[str], skips: dict):
                              f" —— 列语义可能变了（% vs bp）")
         for d in days:
             rows.append((code, d, fmt(num(data[code][d].get("value")))))
-        notes.append(f"{curve} {zh}: {len(days)} 期（{days[0]}..{days[-1]}），值 {lo}..{hi} → {code}")
+        notes.append(f"{curve} {zh}: {len(days)} 月（{days[0]}..{days[-1]}），值 {lo}..{hi} → {code}")
     return rows
 
 
