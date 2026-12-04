@@ -215,3 +215,8 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1280896", "at": "2026-12-03T16:30:32.061575+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281071", "at": "2026-12-03T16:30:32.061575+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281121", "at": "2026-12-03T16:30:32.061575+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281207", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281272", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281211", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281117", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281206", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
