@@ -1,12 +1,14 @@
 {
   "rules": {
     "dounan_rose_avg_wow_drop": {
-      "last_value": -19.7628,
-      "period": "2026-11-23",
-      "state": "firing",
+      "last_value": -5.7471,
+      "period": "2026-11-30",
+      "state": "cooldown",
       "since": "2026-11-28T08:51:17.792225+00:00",
-      "last_notified_at": "2026-11-28T08:51:17.792225+00:00",
-      "episode": 1
+      "last_notified_at": "2026-12-05T08:57:38.381670+00:00",
+      "episode": 1,
+      "recovered_at": "2026-12-05T08:57:38.381670+00:00",
+      "cooldown_until": "2026-12-06T08:57:38.381670+00:00"
     },
     "adjacent_operating_margin_below": {
       "state": "firing",
