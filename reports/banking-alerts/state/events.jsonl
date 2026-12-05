@@ -220,3 +220,12 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281211", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281117", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281206", "at": "2026-12-04T21:57:38.978678+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281426", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281395", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281425", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281448", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281352", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281397", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281172", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281414", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1280991", "at": "2026-12-05T21:51:28.485311+00:00", "value": null, "threshold": null, "detail": "新增事件"}
