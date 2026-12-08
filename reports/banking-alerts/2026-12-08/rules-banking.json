@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-08T03:28:45.779408+00:00",
+  "generated_at": "2026-12-08T04:27:12.680305+00:00",
   "today": "2026-12-08",
   "health": [
     {
       "source": "eastmoney-disclosure-plan",
       "healthy": true,
       "category": null,
-      "detail": "rule1:healthy last_success_age=1.23h<=60.00h tail_failed=0<3"
+      "detail": "rule1:healthy last_success_age=2.20h<=60.00h tail_failed=0<3"
     },
     {
       "source": "nfra-penalty",
       "healthy": true,
       "category": null,
-      "detail": "rule1:healthy last_success_age=22.23h<=60.00h tail_failed=0<3"
+      "detail": "rule1:healthy last_success_age=23.20h<=60.00h tail_failed=0<3"
     }
   ],
   "coverage": {
@@ -64824,86 +64824,7 @@
       "events": []
     }
   ],
-  "penalty": [
-    {
-      "rule_id": "bank-penalty-new",
-      "key": "1281454",
-      "office": "国家金融监督管理总局德阳监管分局",
-      "authority_level": "总局",
-      "penalty_no": "德金监罚决字〔2026〕25号",
-      "doc_date": "2026-12-07",
-      "content": "罚款人民币1万元",
-      "parties": [
-        {
-          "party": "中国平安财产保险股份有限公司德阳中心支公司",
-          "attribution": {
-            "status": "unattributed",
-            "reason": "not-a-bank",
-            "raw": "中国平安财产保险股份有限公司德阳中心支公司"
-          }
-        },
-        {
-          "party": "蒲强（时任中国平安财产保险股份有限公司德阳中心支公司总经理）",
-          "attribution": {
-            "status": "unattributed",
-            "reason": "not-a-bank",
-            "raw": "蒲强（时任中国平安财产保险股份有限公司德阳中心支公司总经理）"
-          }
-        }
-      ],
-      "verdict": "firing",
-      "events": [
-        {
-          "kind": "firing",
-          "rule_id": "bank-penalty-new",
-          "key": "1281454",
-          "at": "2026-12-08T03:28:45.779408+00:00",
-          "value": null,
-          "threshold": null,
-          "detail": "新增事件"
-        }
-      ]
-    },
-    {
-      "rule_id": "bank-penalty-new",
-      "key": "1281453",
-      "office": "国家金融监督管理总局德阳监管分局",
-      "authority_level": "总局",
-      "penalty_no": "德金监罚决字〔2026〕23号",
-      "doc_date": "2026-12-07",
-      "content": "罚款人民币1万元",
-      "parties": [
-        {
-          "party": "中国人民财产保险股份有限公司德阳市分公司",
-          "attribution": {
-            "status": "unattributed",
-            "reason": "not-a-bank",
-            "raw": "中国人民财产保险股份有限公司德阳市分公司"
-          }
-        },
-        {
-          "party": "王曹洪（时任中国人民财产保险股份有限公司德阳市分公司总经理助理）",
-          "attribution": {
-            "status": "unattributed",
-            "reason": "not-a-bank",
-            "raw": "王曹洪（时任中国人民财产保险股份有限公司德阳市分公司总经理助理）"
-          }
-        }
-      ],
-      "verdict": "firing",
-      "events": [
-        {
-          "kind": "firing",
-          "rule_id": "bank-penalty-new",
-          "key": "1281453",
-          "at": "2026-12-08T03:28:45.779408+00:00",
-          "value": null,
-          "threshold": null,
-          "detail": "新增事件"
-        }
-      ]
-    }
-  ],
+  "penalty": [],
   "counts": {
     "disclosure": {
       "total": 5400,
@@ -64914,14 +64835,15 @@
     "penalty": {
       "total": 7800,
       "documents": 233,
-      "new": 2
+      "new": 0
     },
-    "events_written": 2,
+    "events_written": 0,
     "notify": {
-      "sent": 2,
+      "sent": 0,
       "failed": 0,
       "failures": [],
-      "skipped": false
+      "skipped": false,
+      "channel": "webhook"
     }
   },
   "disabled_rules": [
