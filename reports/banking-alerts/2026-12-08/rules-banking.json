@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-08T04:27:12.680305+00:00",
+  "generated_at": "2026-12-08T04:29:34.972204+00:00",
   "today": "2026-12-08",
   "health": [
     {
       "source": "eastmoney-disclosure-plan",
       "healthy": true,
       "category": null,
-      "detail": "rule1:healthy last_success_age=2.20h<=60.00h tail_failed=0<3"
+      "detail": "rule1:healthy last_success_age=2.24h<=60.00h tail_failed=0<3"
     },
     {
       "source": "nfra-penalty",
       "healthy": true,
       "category": null,
-      "detail": "rule1:healthy last_success_age=23.20h<=60.00h tail_failed=0<3"
+      "detail": "rule1:healthy last_success_age=23.24h<=60.00h tail_failed=0<3"
     }
   ],
   "coverage": {
