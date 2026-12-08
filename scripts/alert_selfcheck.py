@@ -234,13 +234,19 @@ def deliver(report: dict, *, state_path: Path, dry_run: bool,
     from fd_industry_data.alerts_core import notify  # noqa: PLC0415
     from fd_industry_data.alerts_core.delivery import smtp_from_env  # noqa: PLC0415
 
-    recipients = [x.strip() for x in (os.environ.get("FD_ALERT_SMTP_TO") or "").split(",")
-                  if x.strip()]
-    smtp = smtp_from_env(recipients=recipients)
-    if smtp is None:
-        receipt["skipped"] = 1
-        receipt["reason"] = "no-smtp-config"
-        return receipt
+    # 通道：2026-12-08 起优先 Mattermost webhook（邮件按量计费）。没有 URL 才退回
+    # SMTP——保留这条是为了让既有单测继续用 smtp_factory 注入断言；生产工作流已注入
+    # FD_ALERT_WEBHOOK_URL，走的是上面一条。
+    webhook_url = notify.webhook_url_from_env()
+    smtp = None
+    if not webhook_url:
+        recipients = [x.strip() for x in (os.environ.get("FD_ALERT_SMTP_TO") or "").split(",")
+                      if x.strip()]
+        smtp = smtp_from_env(recipients=recipients)
+        if smtp is None:
+            receipt["skipped"] = 1
+            receipt["reason"] = "no-webhook-url 且 no-smtp-config"
+            return receipt
 
     subject_bits = []
     if added:
@@ -278,7 +284,10 @@ def deliver(report: dict, *, state_path: Path, dry_run: bool,
             if reason:
                 body_lines.append(f"  - 已知状态（不视为新问题）：{reason}")
     try:
-        notify.send_email(smtp, subject, "\n".join(body_lines), smtp_factory=smtp_factory)
+        if webhook_url:
+            notify.send_webhook(webhook_url, subject, "\n".join(body_lines))
+        else:
+            notify.send_email(smtp, subject, "\n".join(body_lines), smtp_factory=smtp_factory)
         receipt["sent"] = 1
     except Exception as exc:  # noqa: BLE001 — 自检自身的投递失败要可见
         receipt["failed"] = 1

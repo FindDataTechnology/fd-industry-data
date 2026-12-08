@@ -51,6 +51,7 @@ jobs:
       - name: Check (沉默 / 工单链鉴权)
         working-directory: src
         env:
+          FD_ALERT_WEBHOOK_URL: ${{ secrets.FD_ALERT_WEBHOOK_URL }}
           FD_ALERT_SMTP_HOST: ${{ secrets.FD_ALERT_SMTP_HOST }}
           FD_ALERT_SMTP_PORT: ${{ secrets.FD_ALERT_SMTP_PORT }}
           FD_ALERT_SMTP_USER: ${{ secrets.FD_ALERT_SMTP_USER }}

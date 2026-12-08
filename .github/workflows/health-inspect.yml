@@ -343,6 +343,7 @@ jobs:
         if: failure() || cancelled()
         working-directory: src
         env:
+          FD_ALERT_WEBHOOK_URL: ${{ secrets.FD_ALERT_WEBHOOK_URL }}
           FD_ALERT_SMTP_HOST: ${{ secrets.FD_ALERT_SMTP_HOST }}
           FD_ALERT_SMTP_PORT: ${{ secrets.FD_ALERT_SMTP_PORT }}
           FD_ALERT_SMTP_USER: ${{ secrets.FD_ALERT_SMTP_USER }}
@@ -392,17 +393,22 @@ jobs:
                         "401/403=端点在（查 endpoints，别加放行）、404=端点没实现、000=上游不可达。"]
           lines += ["", "判据：python3 scripts/check_workflow_health.py"]
 
-          cfg = notify.smtp_config_from_env()
-          if cfg is None:
-              print("::error::没有 SMTP 配置（FD_ALERT_SMTP_*），这轮失败无法外发——"
+          # 2026-12-08：优先 Mattermost webhook（邮件按量计费），缺 URL 才退回 SMTP。
+          url = notify.webhook_url_from_env()
+          cfg = None if url else notify.smtp_config_from_env()
+          if url is None and cfg is None:
+              print("::error::既无 FD_ALERT_WEBHOOK_URL 也无 SMTP 配置，这轮失败无法外发——"
                     "通道缺失本身要处置", file=sys.stderr)
               sys.exit(1)
           subject = "[fd-health] 每日巡检" + ("被取消" if state == "cancelled" else "失败") + (
               f" · 通道 {lane.get('status')}" if lane.get("status") else "")
           try:
-              notify.send_email(cfg, subject, "\n".join(lines))
+              if url:
+                  notify.send_webhook(url, subject, "\n".join(lines))
+              else:
+                  notify.send_email(cfg, subject, "\n".join(lines))
           except Exception as exc:  # noqa: BLE001
-              print(f"::error::告警邮件未送出：{exc}", file=sys.stderr)
+              print(f"::error::告警未送出：{exc}", file=sys.stderr)
               sys.exit(1)
           print(f"已发出：{subject}")
           PYEOF

@@ -308,6 +308,28 @@ def test_repo_config_declares_notify_recipients():
     assert rec and all("@" in r for r in rec)
 
 
+def test_notify_channel_is_webhook_not_email():
+    """2026-12-08 停邮件（阿里云直邮按量计费）：本线必须声明 webhook。
+
+    踩过：八条告警线 11-28 切 Mattermost 时漏了本线。它硬编码 SMTP、从不读
+    channel，于是每天 22:05 有判定就发一封「[银行预警]」，用户持续收到且每次计费。
+    """
+    cfg = ba.load_config()
+    channel = str((cfg.get("notify") or {}).get("channel") or "").strip().lower()
+    assert channel == "webhook"
+
+
+def test_webhook_channel_is_dispatched_before_smtp():
+    """声明 webhook 时必须真的走 dispatch_webhook，且这条分支排在 SMTP 之前。
+
+    只看配置不看代码，就会重演「声明写了 webhook、实际发邮件」——那正是本条的由来。
+    """
+    import inspect
+    src = inspect.getsource(ba.main)
+    assert "dispatch_webhook(msgs, webhook_url_from_env())" in src
+    assert src.index('declared == "webhook"') < src.index("smtp_config_from_env(smtp_env)")
+
+
 # --- 配置纪律 -----------------------------------------------------------------
 
 def _write_cfg(tmp_path, **override):

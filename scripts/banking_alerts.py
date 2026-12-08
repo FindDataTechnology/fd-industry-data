@@ -597,12 +597,22 @@ def main(argv: list[str] | None = None) -> int:
     # **必须在构造 SmtpConfig 之前注入**：smtp_config_from_env() 缺收件人会直接返回
     # None，事后再改 cfg.recipients 是徒劳——踩过，配置里的收件人在流水线里形同虚设。
     # 收件人是配置不是机密（可版本化），凭据仍只走 env/Secrets。
-    smtp_env = dict(os.environ)
-    configured_to = (cfg.get("notify") or {}).get("recipients") or []
-    if configured_to and not smtp_env.get("FD_ALERT_SMTP_TO"):
-        smtp_env["FD_ALERT_SMTP_TO"] = ",".join(configured_to)
-    cfg_smtp: SmtpConfig | None = smtp_config_from_env(smtp_env)
-    result = dispatch(msgs, cfg_smtp)
+    # 通道：2026-12-08 起与其它数据线同一口径——配置里声明 webhook 才走 Mattermost，
+    # 只有显式写 smtp 才发邮件。为什么必须能走 webhook：本线原先硬编码 SMTP，
+    # 邮件按量计费，而本文件每天 22:05 一跑、有判定就发一封，是账单里最隐形的一条。
+    # 声明了 webhook 而缺 URL 时记 skipped（不是成功），绝不悄悄退回邮件。
+    declared = str(((cfg.get("notify") or {}).get("channel")) or "smtp").strip().lower()
+    if declared == "webhook":
+        from fd_industry_data.alerts_core.notify import (  # noqa: PLC0415
+            dispatch_webhook, webhook_url_from_env)
+        result = dispatch_webhook(msgs, webhook_url_from_env())
+    else:
+        smtp_env = dict(os.environ)
+        configured_to = (cfg.get("notify") or {}).get("recipients") or []
+        if configured_to and not smtp_env.get("FD_ALERT_SMTP_TO"):
+            smtp_env["FD_ALERT_SMTP_TO"] = ",".join(configured_to)
+        cfg_smtp: SmtpConfig | None = smtp_config_from_env(smtp_env)
+        result = dispatch(msgs, cfg_smtp)
     if result.get("failed"):
         append_events(EVENTS, [{"rule_id": f["rule_id"], "kind": "notify_failed",
                                 "key": now.isoformat(), "at": now.isoformat(),
