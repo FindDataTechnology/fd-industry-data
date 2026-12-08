@@ -344,14 +344,7 @@ jobs:
         working-directory: src
         env:
           FD_ALERT_WEBHOOK_URL: ${{ secrets.FD_ALERT_WEBHOOK_URL }}
-          FD_ALERT_SMTP_HOST: ${{ secrets.FD_ALERT_SMTP_HOST }}
-          FD_ALERT_SMTP_PORT: ${{ secrets.FD_ALERT_SMTP_PORT }}
-          FD_ALERT_SMTP_USER: ${{ secrets.FD_ALERT_SMTP_USER }}
-          FD_ALERT_SMTP_PASS: ${{ secrets.FD_ALERT_SMTP_PASS }}
-          FD_ALERT_SMTP_FROM: ${{ secrets.FD_ALERT_SMTP_FROM }}
-          FD_ALERT_SMTP_TO: ${{ secrets.FD_ALERT_SMTP_TO }}
-          FD_ALERT_SMTP_SSL: "1"
-          FD_ALERT_SMTP_TLS: "0"
+          # 2026-12-08：SMTP 通道已停（阿里云直邮按量计费），secrets 已删；投递只走 Mattermost。
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RUN_STATE: ${{ job.status }}
         run: |

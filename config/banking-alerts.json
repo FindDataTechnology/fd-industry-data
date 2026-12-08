@@ -219,7 +219,7 @@
       "aloadtree@gmail.com"
     ],
     "channel": "webhook",
-    "_note": "2026-12-08 由阿里云 DirectMail 切到 Mattermost incoming webhook（邮件按量计费）：channel=webhook 时收件人只是标签，真实目标在 Secret FD_ALERT_WEBHOOK_URL。要回滚邮件：channel 改回 smtp、recipients 填邮箱，FD_ALERT_SMTP_* 仍在。缺 URL 记 skipped（不是成功），绝不假装发过。"
+    "_note": "2026-12-08 由阿里云 DirectMail 切到 Mattermost incoming webhook（邮件按量计费）：channel=webhook 时收件人只是标签，真实目标在 Secret FD_ALERT_WEBHOOK_URL。要回滚邮件：channel 改回 smtp、recipients 填邮箱，FD_ALERT_SMTP_* secrets 需重新添加（2026-12-08 已删除；本机 ~/.finddata/hygiene-mail.json 有同一套值）。缺 URL 记 skipped（不是成功），绝不假装发过。"
   },
   "_coverage_note": "覆盖分层：资本充足率/一级资本充足率 由东财 F10 供数（42 家，无滞后）；核心一级/杠杆率/LCR/NSFR 仍靠 cn-report 报告抽取（5 家试点）。拨备覆盖率/贷款拨备率 数据虽由 F10 覆盖，但规则因「区间+分档条件」仍停用——有数据不等于可以单侧判违规。",
   "thresholds": {
