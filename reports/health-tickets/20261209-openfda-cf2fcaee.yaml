@@ -1,0 +1,33 @@
+ticket_id: 20261209-openfda-cf2fcaee
+source: openfda
+unit: spiders/openfda/
+kind: repair
+created_at: '2026-12-09T04:08:20.269264+00:00'
+category: null
+needs_human: true
+suspected_anti_bot: false
+suggested_action: 先分辨上游是否真的停发：取该源最新发布期与抓取窗口（若为滚动窗，核对窗口是否覆盖当期）；上游确有新期 ⇒ 修抓取窗口/增量判据，上游确实停发
+  ⇒ 按退役评估，不要改 parser 硬凑
+evidence:
+  window:
+    from: '2026-11-26 01:21:39.909549+00'
+    to: '2026-11-26 01:21:39.909549+00'
+  failing_runs: []
+  last_success:
+    started_at: '2026-11-26 01:21:39.909549+00'
+    rows: 100
+  watermark:
+    latest: 2026-09
+    basis: run telemetry watermark
+  notes: rule1d:success-but-frozen-watermark watermark='2026-09' 2.3 个 month 周期未前进（判据
+    =2，窗口内推进率 =不可测） last_success_age=314.78h<=840.00h tail_failed=0
+verify:
+  commands:
+  - python3 scripts/health_verify.py --ticket reports/health-tickets/20261209-openfda-cf2fcaee.yaml
+golden:
+- spiders/openfda/golden/001-openfda.json
+lifecycle:
+- at: '2026-12-09T04:08:20.269264+00:00'
+  event: created
+terminal: null
+evidence_signature: 98c4b7d37a4c

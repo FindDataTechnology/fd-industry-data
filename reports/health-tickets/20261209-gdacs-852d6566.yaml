@@ -1,0 +1,91 @@
+ticket_id: 20261209-gdacs-852d6566
+source: gdacs
+unit: spiders/gdacs/
+kind: repair
+created_at: '2026-12-09T04:08:20.269264+00:00'
+category: structure
+needs_human: false
+suspected_anti_bot: false
+suggested_action: 核对解析是否只读到表头/空表：最近的成功运行写入行数低于该源声明的 min_rows_per_run（成功但没数据，不是「没有新数据」，也不是
+  0 值）
+evidence:
+  window:
+    from: '2026-11-09 21:34:23.619405+00'
+    to: '2026-12-08 21:34:32.242524+00'
+  failing_runs:
+  - started_at: '2026-12-04 21:34:07.339739+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-04..2026-12-04
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-04 21:34:28.439845+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-04..2026-12-04
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-05 21:34:07.74684+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-05..2026-12-05
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-05 21:34:27.966583+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-05..2026-12-05
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-06 21:34:10.706723+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-06..2026-12-06
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-06 21:34:32.029436+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-06..2026-12-06
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-07 21:34:11.672231+00'
+    status: failed
+    rows: 0
+    error_summary: 'TimeoutError: The read operation timed out'
+    http_status: null
+  - started_at: '2026-12-07 21:35:30.738373+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-07..2026-12-07
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-08 21:34:09.926887+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: gdacs: 0 in-window rows for 2026-11-08..2026-12-08
+      (raw features: 4)'
+    http_status: null
+  - started_at: '2026-12-08 21:34:32.242524+00'
+    status: failed
+    rows: 0
+    error_summary: 'TimeoutError: The read operation timed out'
+    http_status: null
+  last_success:
+    started_at: '2026-12-01 21:34:11.118647+00'
+    rows: 1
+  watermark:
+    latest: null
+    basis: unknown（遥测未提供数据期；最近成功时间见 evidence.last_success）
+  notes: rule1c:success-but-too-few-rows 最近一次可比成功 rows=1 < min_rows_per_run=3（2026-12-01
+    21:34:11.118647+00）；窗口内另有 8 次低于下限
+verify:
+  commands:
+  - python3 scripts/health_verify.py --ticket reports/health-tickets/20261209-gdacs-852d6566.yaml
+golden:
+- spiders/gdacs/golden/001-gdacs.json
+lifecycle:
+- at: '2026-12-09T04:08:20.269264+00:00'
+  event: created
+terminal: null
+evidence_signature: 1548d9895db0
