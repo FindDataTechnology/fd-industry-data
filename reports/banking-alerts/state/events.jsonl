@@ -239,3 +239,8 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281572", "at": "2026-12-09T00:39:29.775013+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281747", "at": "2026-12-09T00:39:29.775013+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"rule_id": "bank-penalty-new", "kind": "notify_failed", "key": "2026-12-09T00:39:29.775013+00:00", "at": "2026-12-09T00:39:29.775013+00:00", "detail": "HTTP Error 502: Bad Gateway"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281858", "at": "2026-12-10T05:00:29.774119+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281916", "at": "2026-12-10T05:00:29.774119+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281865", "at": "2026-12-10T05:00:29.774119+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281864", "at": "2026-12-10T05:00:29.774119+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"rule_id": "bank-penalty-new", "kind": "notify_failed", "key": "2026-12-10T05:00:29.774119+00:00", "at": "2026-12-10T05:00:29.774119+00:00", "detail": "HTTP Error 502: Bad Gateway"}
