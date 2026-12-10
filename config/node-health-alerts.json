@@ -1,11 +1,12 @@
 {
   "_note": "集群节点告警的投递声明（两条规则：Ready 失联 + DiskPressure 盘压前兆）。规则本身在 scripts/node_health_alerts.py 里，JSON 只承载投递；盘压规则是 2026-11-13 补的，起因是 Ready=True 掩盖了 DiskPressure=True、facet 被驱逐而全程零告警。收件人属配置（可版本化、非机密）；SMTP 凭据走 Secrets/env。通道未配置时记 not_configured(exit 3)，绝不假装发过。",
   "delivery": {
-    "channel": "webhook",
+    "channel": "smtp",
     "to": [
-      "alerts-infra"
+      "1253774197@qq.com",
+      "aloadtree@gmail.com"
     ],
     "min_severity": "warning",
-    "_note": "webhook 通道（add-mattermost-infrastructure 组 4）——落到 Mattermost 的 alerts 频道，接收端在 Secret mattermost-alert-webhook。`to` 在这个通道里只作标签（真实目标是 env 里的 URL）。切回邮件：channel 改 smtp、to 填回邮箱，SMTP 那套 env 仍在。"
+    "_note": "2026-12-10 切回 smtp：webhook 出口的命运共享实锤——Mattermost 的 PG/Redis/Web 全部钉在 cheap-5，2026-12-08~10 cheap-5 死 40 小时，节点告警每 30 分钟正确判出 firing、却每条都 HTTP 502 dead_letter，监控与被监控对象同命。SMTP 直投不依赖集群内任何服务（wire-mail-secrets + QQ 企业邮）。webhook 其余告警线不受影响；Mattermost 恢复可用后如需切回，改 channel 即可（env 两条通道都还在）。"
   }
 }
