@@ -1,0 +1,55 @@
+ticket_id: 20261212-statcan-bulk-7c3c1619
+source: statcan-bulk
+unit: spiders/statcan-bulk/
+kind: repair
+created_at: '2026-12-12T11:06:35.470805+00:00'
+category: contract
+needs_human: false
+suspected_anti_bot: true
+suggested_action: 更换数据表面（官方 API/替代入口）或退役；禁止逆向
+evidence:
+  window:
+    from: '2026-11-26 18:46:10.493574+00'
+    to: '2026-11-26 18:47:43.821307+00'
+  failing_runs:
+  - started_at: '2026-11-26 18:46:10.493574+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: statcan-bulk: bulk ZIP 取数/解包失败 https://www150.statcan.gc.ca/n1/tbl/csv/18100205-eng.zip:
+      HTTPError: HTTP Error 403: Forbidden'
+    http_status: null
+  - started_at: '2026-11-26 18:46:29.565814+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: statcan-bulk: bulk ZIP 取数/解包失败 https://www150.statcan.gc.ca/n1/tbl/csv/18100205-eng.zip:
+      HTTPError: HTTP Error 403: Forbidden'
+    http_status: null
+  - started_at: '2026-11-26 18:46:56.626934+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: statcan-bulk: bulk ZIP 取数/解包失败 https://www150.statcan.gc.ca/n1/tbl/csv/18100205-eng.zip:
+      HTTPError: HTTP Error 403: Forbidden'
+    http_status: null
+  - started_at: '2026-11-26 18:47:43.821307+00'
+    status: failed
+    rows: 0
+    error_summary: 'RuntimeError: statcan-bulk: bulk ZIP 取数/解包失败 https://www150.statcan.gc.ca/n1/tbl/csv/18100205-eng.zip:
+      HTTPError: HTTP Error 403: Forbidden'
+    http_status: null
+  last_success: null
+  watermark:
+    latest: null
+    basis: unknown（遥测未提供数据期；无成功运行记录）
+  notes: 'rule3:anti-bot run#1/4 http_status=None error=''RuntimeError: statcan-bulk:
+    bulk ZIP 取数/解包失败 https://www150.statcan.gc.ca/n1/tbl/csv/18100205-eng.zip: HTTPError:
+    HTTP …'''
+verify:
+  commands:
+  - python3 scripts/health_verify.py --ticket reports/health-tickets/20261212-statcan-bulk-7c3c1619.yaml
+golden:
+- spiders/statcan-bulk/golden/001-statcan-bulk.json
+lifecycle:
+- at: '2026-12-12T11:06:35.470805+00:00'
+  event: created
+terminal: null
+evidence_signature: 3459d21d3428
