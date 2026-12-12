@@ -257,3 +257,13 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281979", "at": "2026-12-11T07:05:29.365730+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281978", "at": "2026-12-11T07:05:29.365730+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281677", "at": "2026-12-11T07:05:29.365730+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282541", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282345", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282551", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282442", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282438", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282434", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1281804", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282361", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282312", "at": "2026-12-12T11:03:15.161716+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"rule_id": "bank-penalty-new", "kind": "notify_failed", "key": "2026-12-12T11:03:15.161716+00:00", "at": "2026-12-12T11:03:15.161716+00:00", "detail": "HTTP Error 502: Bad Gateway"}
