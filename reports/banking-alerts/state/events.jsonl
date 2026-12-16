@@ -275,3 +275,9 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282772", "at": "2026-12-15T11:22:59.275780+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282770", "at": "2026-12-15T11:22:59.275780+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"rule_id": "bank-penalty-new", "kind": "notify_failed", "key": "2026-12-15T11:22:59.275780+00:00", "at": "2026-12-15T11:22:59.275780+00:00", "detail": "<urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282950", "at": "2026-12-16T06:57:34.480515+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282907", "at": "2026-12-16T06:57:34.480515+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282888", "at": "2026-12-16T06:57:34.480515+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282833", "at": "2026-12-16T06:57:34.480515+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1282782", "at": "2026-12-16T06:57:34.480515+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"rule_id": "bank-penalty-new", "kind": "notify_failed", "key": "2026-12-16T06:57:34.480515+00:00", "at": "2026-12-16T06:57:34.480515+00:00", "detail": "HTTP Error 502: Bad Gateway"}
