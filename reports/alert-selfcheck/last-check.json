@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-22T21:33:18.311682+00:00",
+  "at": "2026-12-22T22:06:58.425033+00:00",
   "silent": [
     {
       "line": "agriculture",
@@ -53,9 +53,9 @@
     "ticket_auth:route_moved"
   ],
   "notify": {
-    "sent": 1,
+    "sent": 0,
     "failed": 0,
     "skipped": 0,
-    "reason": null
+    "reason": "无变化"
   }
 }
