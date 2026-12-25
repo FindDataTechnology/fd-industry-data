@@ -1,0 +1,12 @@
+version: '1'
+source_id: pboc-credit-funds
+bindings:
+- column: value
+  concept: banking.credit_funds_balance
+  entity_type: institution_category
+  measure: value
+  unit: 亿元
+  frequency: monthly
+entities:
+- entity_type: institution_category
+  coverage: universe

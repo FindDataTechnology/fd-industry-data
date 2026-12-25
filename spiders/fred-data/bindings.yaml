@@ -1,0 +1,12 @@
+version: '1'
+source_id: fred-data
+bindings:
+- column: title
+  concept: economic.series_title
+  entity_type: country
+  measure: value
+  unit: string
+  frequency: quarterly
+entities:
+- entity_type: country
+  coverage: universe

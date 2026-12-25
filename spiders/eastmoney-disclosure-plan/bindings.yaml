@@ -1,0 +1,6 @@
+version: '1'
+source_id: eastmoney-disclosure-plan
+bindings: []
+entities:
+- entity_type: organization
+  coverage: universe

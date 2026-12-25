@@ -1,0 +1,56 @@
+version: '1'
+source_id: aiph-stats
+datasets:
+- command: run_aiph_stats
+  dataset_id: aiph-stats.main
+  columns:
+  - name: product
+    type: str
+    description: Normalized flower product key (rose / carnation / orchid / chrysanthemum
+      / lily / christmas_tree / cut_foliage / flowering_plant / green_foliage_plant)
+      — from an explicit sheet-name map, never name matching
+  - name: product_label
+    type: str
+    description: Display label of the product section as published (e.g. Roses, Green
+      and foliage plants)
+  - name: country
+    type: str
+    description: Country name with the footnote superscript stripped (e.g. 'Netherlands'
+      from 'Netherlands 3')
+  - name: country_raw
+    type: str
+    description: Country cell exactly as published, including footnote markers
+  - name: area_ha
+    type: float
+    description: Total planted area in hectares (the "Total" column, which includes
+      unspecified area per upstream footnote 2); None when omitted — never 0-filled
+  - name: area_open_ha
+    type: float
+    description: Area in the open, ha; None when the sheet has no such column or the
+      cell is empty
+  - name: area_protected_ha
+    type: float
+    description: Area under protection, ha; None likewise. Upstream is self-inconsistent
+      for Orchids/Netherlands (total 80 vs protected 90) — recorded as published,
+      never reconciled
+  - name: ref_year
+    type: int
+    description: Reference year of THIS row's figure (not the edition year). Differs
+      per country — 2005–2024 inside the 2025 edition. Downstream charts must label
+      by this field
+  - name: yearbook
+    type: int
+    description: Yearbook edition year the row came from (e.g. 2025)
+  - name: source_sheet
+    type: str
+    description: Exact worksheet name the row was parsed from (e.g. 'Roses Production
+      ', 'Chysanthemum Prod.' — the latter is an upstream typo)
+  - name: workbook_url
+    type: str
+    description: Direct XLSX URL of the edition's product-chapters workbook
+  - name: source
+    type: str
+    description: 固定 aiph-stats
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

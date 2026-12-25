@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinabond-yield-curve
+bindings:
+- column: yield_pct
+  concept: bond.capital_instrument_yield_curve
+  entity_type: bond_rating_bucket
+  measure: rate
+  unit: percent
+  frequency: daily
+entities:
+- entity_type: bond_rating_bucket
+  coverage: universe

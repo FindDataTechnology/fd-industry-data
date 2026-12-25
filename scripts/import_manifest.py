@@ -15,6 +15,9 @@ from pathlib import Path
 # Add fd-open-data-mcp to path
 mcp_path = Path(__file__).parent.parent.parent / "fd-open-data-mcp"
 sys.path.insert(0, str(mcp_path))
+# repo root for fd_industry_data.manifest_layers（L1/L2 分文件，数据分层契约 v0 §4）
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fd_industry_data import manifest_layers as ml
 
 from fd_open_data_mcp.db import get_database
 from fd_open_data_mcp.models import Source, Function, FunctionColumn
@@ -25,6 +28,7 @@ def import_manifest(manifest_path: str) -> None:
     
     with open(manifest_path, 'r') as f:
         manifest = yaml.safe_load(f)
+    unit = Path(manifest_path).parent
     
     print(f"Importing manifest: {manifest['name']}")
     
@@ -76,8 +80,8 @@ def import_manifest(manifest_path: str) -> None:
                 session.flush()
                 print(f"  Created function: {func.command} (id={func.id})")
             
-            # Create columns
-            for col_data in func_data['columns']:
+            # Create columns（L2：dataset.yaml 的 columns，缺省回退旧 manifest 内联）
+            for col_data in ml.columns_for_command(unit, func_data.get('command'), manifest=manifest):
                 existing_col = session.query(FunctionColumn).filter_by(
                     function_id=func.id,
                     name=col_data['name']

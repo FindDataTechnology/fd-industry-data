@@ -1,0 +1,12 @@
+version: '1'
+source_id: agri-casde
+bindings:
+- column: value
+  concept: agriculture.supply_demand_balance
+  entity_type: industry
+  measure: value
+  unit: mixed
+  frequency: month
+entities:
+- entity_type: industry
+  coverage: universe

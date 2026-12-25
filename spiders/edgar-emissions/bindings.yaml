@@ -1,0 +1,12 @@
+version: '1'
+source_id: edgar-emissions
+bindings:
+- column: emissions
+  concept: emission.co2
+  entity_type: country
+  measure: value
+  unit: gigagram
+  frequency: yearly
+entities:
+- entity_type: country
+  coverage: universe

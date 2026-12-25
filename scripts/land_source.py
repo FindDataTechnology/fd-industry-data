@@ -25,6 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from fd_industry_data import manifest_layers as ml  # noqa: E402
+
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
@@ -74,8 +76,16 @@ def load_and_align(manifest_path: Path, spider_path: Path) -> tuple[str, dict, s
 SMOKE_LIMIT = 5
 
 
-def declared_columns(manifest: dict) -> list[str]:
-    """Column names the manifest promises for its first function."""
+def declared_columns(manifest: dict, unit: Path | None = None) -> list[str]:
+    """Column names the manifest promises for its first function.
+
+    数据分层契约 v0 §4：columns 属于 L2，落在 spiders/<src>/dataset.yaml。
+    给了 ``unit``（源目录）就走 manifest_layers 读 dataset.yaml（读不到时回退
+    旧式 manifest 的内联 columns）；没给 unit 时只看内联 columns（旧调用方）。
+    """
+    if unit is not None:
+        cols = ml.columns_for_command(unit, None, manifest=manifest)
+        return [str(c.get("name")) for c in cols if c.get("name")]
     funcs = manifest.get("functions") or []
     if not funcs or not isinstance(funcs[0], dict):
         return []
@@ -130,7 +140,7 @@ def smoke_fetch(unit: Path, src: str, manifest: dict,
         return [f"[smoke] {entry_name(src)}(limit={limit}) returned no rows — "
                 "a source that cannot produce data must not land"]
 
-    missing = [c for c in declared_columns(manifest)
+    missing = [c for c in declared_columns(manifest, unit)
                if not all(c in (r or {}) for r in rows if isinstance(r, dict))]
     if missing:
         return [f"[smoke] declared column(s) absent from every row: {missing}"]
@@ -192,8 +202,17 @@ def land(manifest_path: Path, spider_path: Path, repo_root: Path,
     unit.mkdir(parents=True)
     dirty = False
     try:
+        # L1/L2 分文件（数据分层契约 v0 §4）：harness 生成的 manifest 可能还带
+        # columns/concepts/entities；落盘前拆开，manifest 只留 L1 采集字段。
+        l1_manifest, dataset_doc, bindings_doc = ml.split_document(data, src)
         (unit / "manifest.yaml").write_text(
-            yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
+            yaml.safe_dump(l1_manifest, allow_unicode=True, sort_keys=False))
+        if dataset_doc is not None:
+            (unit / ml.DATASET_FILE).write_text(
+                yaml.safe_dump(dataset_doc, allow_unicode=True, sort_keys=False))
+        if bindings_doc is not None:
+            (unit / ml.BINDINGS_FILE).write_text(
+                yaml.safe_dump(bindings_doc, allow_unicode=True, sort_keys=False))
         (unit / "spider.py").write_text(spider_code)
         py_compile.compile(str(unit / "spider.py"), doraise=True)
         dirty = True

@@ -1,0 +1,12 @@
+version: '1'
+source_id: uk-hpi
+bindings:
+- column: average_price
+  concept: property.average_price
+  entity_type: region
+  measure: value
+  unit: gbp
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

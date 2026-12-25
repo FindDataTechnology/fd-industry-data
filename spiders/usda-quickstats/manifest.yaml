@@ -49,65 +49,6 @@ functions:
         type: string
         required: false
         description: Optional unit_desc value (e.g. ACRES to exclude PCT BY TYPE rows)
-    columns:
-      - name: commodity
-        type: string
-        description: commodity_desc (e.g. CORN)
-      - name: year
-        type: int
-        description: Survey year (year field)
-      - name: state
-        type: string
-        description: state_name (US TOTAL for national aggregates)
-      - name: state_alpha
-        type: string
-        description: state_alpha (US for national aggregates, else 2-letter code)
-      - name: agg_level
-        type: string
-        description: agg_level_desc (NATIONAL/STATE/COUNTY)
-      - name: statisticcat
-        type: string
-        description: statisticcat_desc (AREA PLANTED / YIELD / PRODUCTION ...)
-      - name: unit
-        type: string
-        description: unit_desc (ACRES / PCT BY TYPE / BU / ACRE ...)
-      - name: value
-        type: float
-        description: Parsed Value (commas stripped; null for withheld markers D/Z/S/NA)
-      - name: value_raw
-        type: string
-        description: Raw Value string as served (e.g. "90,432,000")
-      - name: reference_period
-        type: string
-        description: reference_period_desc (YEAR / YEAR - JUN ACREAGE / ...)
-      - name: short_desc
-        type: string
-        description: Full human-readable series description
-      - name: source_desc
-        type: string
-        description: NASS programme the row came from (SURVEY / CENSUS)
-      - name: load_time
-        type: string
-        description: NASS database load timestamp of the row
-      - name: url
-        type: string
-        description: Source request URL for the row (API key stripped)
-      - name: source
-        type: string
-        description: Data source identifier
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: agriculture.crop_area
-    entity_type: region
-    measure: value
-    unit: acre
-    frequency: yearly
-entities:
-  - entity_type: region
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

@@ -1,0 +1,42 @@
+version: '1'
+source_id: jp-tdnet
+datasets:
+- command: run_jp_tdnet
+  dataset_id: jp-tdnet.main
+  period_field: trade_date
+  columns:
+  - name: trade_date
+    type: string
+    description: Listing date of the page the row came from (YYYY-MM-DD)
+  - name: disclose_time
+    type: string
+    description: 時刻 cell, HH:MM as published
+  - name: tdnet_code
+    type: string
+    description: コード cell verbatim — 5 digits (4-digit TSE code + 1 check digit)
+  - name: ticker
+    type: string
+    description: First four digits of tdnet_code, i.e. the TSE code joined to the
+      universe (7550 etc.)
+  - name: company
+    type: string
+    description: 会社名 cell, whitespace-normalised
+  - name: title
+    type: string
+    description: 表題 cell (anchor text), whitespace-normalised — e.g. 決算短信 / 業績予想の修正
+  - name: exchange
+    type: string
+    description: 上場取引所 cell (東 = Tokyo)
+  - name: doc_url
+    type: string
+    description: Absolute PDF url resolved from the anchor href against the listing
+      page
+  - name: source
+    type: string
+    description: Data source identifier (jp-tdnet)
+  - name: source_url
+    type: string
+    description: The listing page URL the row was parsed from
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,21 @@
+version: '1'
+source_id: datacenter
+datasets:
+- command: run_datacenter
+  dataset_id: datacenter.main
+  columns:
+  - name: title
+    type: str
+    description: Dataset or page title
+  - name: description
+    type: str
+    description: Dataset or page description
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source name
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

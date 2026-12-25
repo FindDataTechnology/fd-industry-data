@@ -1,0 +1,12 @@
+version: '1'
+source_id: customs-xborder-retail
+bindings:
+- column: indicator_name
+  concept: trade.customs_xborder_retail
+  entity_type: country
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: china

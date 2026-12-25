@@ -1,0 +1,36 @@
+version: '1'
+source_id: gb-standards
+datasets:
+- command: run_gb_standards
+  dataset_id: gb-standards.main
+  columns:
+  - name: std_code
+    type: string
+    description: Standard number (C_STD_CODE, e.g. GB/T 1.1-2020)
+  - name: title
+    type: string
+    description: Standard Chinese title (C_C_NAME)
+  - name: std_nature
+    type: string
+    description: Nature of the standard (STD_NATURE, e.g. 推荐性/强制性)
+  - name: issue_date
+    type: string
+    description: Issue/publication date (ISSUE_DATE, YYYY-MM-DD)
+  - name: act_date
+    type: string
+    description: Implementation date (ACT_DATE, YYYY-MM-DD)
+  - name: state
+    type: string
+    description: Status (STATE, e.g. 现行/即将实施/废止)
+  - name: record_id
+    type: string
+    description: Upstream record id for traceability
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

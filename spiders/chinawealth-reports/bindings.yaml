@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinawealth-reports
+bindings:
+- column: title
+  concept: industry.report_title
+  entity_type: industry
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: industry
+  coverage: universe

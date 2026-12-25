@@ -1,0 +1,24 @@
+version: '1'
+source_id: sec-edgar-facts
+bindings:
+- column: value
+  concept: financials.revenue
+  entity_type: stock
+  measure: value
+  unit: usd
+  frequency: quarterly
+- column: value
+  concept: financials.operating_profit
+  entity_type: stock
+  measure: value
+  unit: usd
+  frequency: quarterly
+- column: value
+  concept: financials.net_income
+  entity_type: stock
+  measure: value
+  unit: usd
+  frequency: quarterly
+entities:
+- entity_type: stock
+  coverage: universe

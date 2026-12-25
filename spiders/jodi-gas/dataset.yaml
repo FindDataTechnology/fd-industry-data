@@ -1,0 +1,41 @@
+version: '1'
+source_id: jodi-gas
+datasets:
+- command: run_jodi_gas
+  dataset_id: jodi-gas.main
+  columns:
+  - name: year
+    type: int
+    description: Reporting year
+  - name: month
+    type: string
+    description: Reporting month (01-12) from TIME_PERIOD
+  - name: country
+    type: string
+    description: Reporting economy code (REF_AREA, e.g. US, RU, CN)
+  - name: flow
+    type: string
+    description: Flow code (FLOW_BREAKDOWN, e.g. INDPROD production, TOTIMPSB/TOTEXPSB
+      total imports/exports, TOTDEMC/TOTDEMO demand calculated/observed, STATDIFF)
+  - name: product
+    type: string
+    description: Product code (ENERGY_PRODUCT, constant NATGAS in the gas database)
+  - name: value
+    type: float
+    description: Observed value in the stated unit (missing placeholders never emitted)
+  - name: unit
+    type: string
+    description: Unit code (UNIT_MEASURE, TJ energy / M3 volume / KTONS mass; never
+      mix when aggregating)
+  - name: assessment
+    type: string
+    description: Upstream quality assessment flag (ASSESSMENT_CODE)
+  - name: url
+    type: string
+    description: Source download URL for the rows
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

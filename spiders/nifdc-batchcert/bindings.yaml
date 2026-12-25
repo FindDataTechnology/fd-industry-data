@@ -1,0 +1,12 @@
+version: '1'
+source_id: nifdc-batchcert
+bindings:
+- column: product_name
+  concept: biologic.batch_release
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: organization
+  coverage: universe

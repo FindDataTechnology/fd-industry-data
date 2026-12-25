@@ -1,0 +1,12 @@
+version: '1'
+source_id: jodi-oil
+bindings:
+- column: value
+  concept: oil.supply_demand
+  entity_type: region
+  measure: value
+  unit: variable
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

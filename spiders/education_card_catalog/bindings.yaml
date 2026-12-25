@@ -1,0 +1,9 @@
+version: '1'
+source_id: education_card_catalog
+bindings: []
+entities:
+- entity_type: resource
+  coverage: explicit
+  codes: []
+- entity_type: platform
+  coverage: universe

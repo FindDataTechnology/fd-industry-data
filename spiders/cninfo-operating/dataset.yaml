@@ -1,0 +1,49 @@
+version: '1'
+source_id: cninfo-operating
+datasets:
+- command: run_cninfo_operating
+  dataset_id: cninfo-operating.main
+  period_field: period
+  columns:
+  - name: sec_code
+    type: string
+    description: 股票代码 (cninfo secCode; A-share 6-digit, HK codes may appear in discovery
+      but are skipped downstream)
+  - name: sec_name
+    type: string
+    description: 股票简称 (cninfo secName)
+  - name: announcement_title
+    type: string
+    description: 公告标题 after stripping cninfo <em> highlight tags
+  - name: announcement_id
+    type: string
+    description: 巨潮公告 announcementId (stable row identity at source)
+  - name: art_code
+    type: string
+    description: Eastmoney art_code used to fetch the full text (bridged by title
+      match, never guessed)
+  - name: announce_date
+    type: string
+    description: Announcement publish date (ISO YYYY-MM-DD, from announcementTime
+      ms timestamp)
+  - name: period
+    type: string
+    description: Data period as YYYY-MM inferred from the announcement title (falls
+      back to the month before publish date)
+  - name: category
+    type: string
+    description: Disclosure category — 产销快报 / 销售简报 / 发电量 / 主要运营数据 / 经营简报
+  - name: content
+    type: string
+    description: Announcement body plain text (Eastmoney notice_content, whitespace-collapsed,
+      truncated at 4000 chars)
+  - name: adjunct_url
+    type: string
+    description: Source PDF direct link (http://static.cninfo.com.cn/ + adjunctUrl)
+      — tracing only, NEVER used as a parsing input
+  - name: source
+    type: string
+    description: Data source identifier (cninfo-operating)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch (UTC)

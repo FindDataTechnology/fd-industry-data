@@ -1,0 +1,24 @@
+version: '1'
+source_id: hsgt-northbound
+bindings:
+- column: total_turnover
+  concept: market.hsgt_turnover
+  entity_type: market
+  measure: amount
+  unit: currency_cny
+  frequency: daily
+- column: buy_turnover
+  concept: market.hsgt_buy_turnover
+  entity_type: market
+  measure: amount
+  unit: currency_cny
+  frequency: daily
+- column: sell_turnover
+  concept: market.hsgt_sell_turnover
+  entity_type: market
+  measure: amount
+  unit: currency_cny
+  frequency: daily
+entities:
+- entity_type: market
+  coverage: universe

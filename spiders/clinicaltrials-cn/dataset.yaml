@@ -1,0 +1,43 @@
+version: '1'
+source_id: clinicaltrials-cn
+datasets:
+- command: run_clinicaltrials_cn
+  dataset_id: clinicaltrials-cn.main
+  period_field: month
+  columns:
+  - name: month
+    type: str
+    description: 试验起始月 (StartDate 归一到 yyyy-mm)，本单元的水位字段
+  - name: nct_id
+    type: str
+    description: ClinicalTrials.gov 注册号 (NCT########)，事实的稳定地址
+  - name: brief_title
+    type: str
+    description: 官方简短标题，原样保留
+  - name: overall_status
+    type: str
+    description: 官方整体状态 (RECRUITING/COMPLETED/UNKNOWN/...)，作为状态事实原样落库
+  - name: start_date
+    type: str
+    description: 试验起始日期 (StartDate 原始 ISO 日期)
+  - name: first_post_date
+    type: str
+    description: 首次登记日期 (StudyFirstPostDate)；与 start_date 不同，用于区分登记月与起始月
+  - name: phase
+    type: str
+    description: 试验分期，多值以逗号连接 (PHASE1/PHASE2/PHASE3/PHASE4/NA)
+  - name: lead_sponsor
+    type: str
+    description: 申办者名称 (leadSponsor)，对应 company 实体，原样保留
+  - name: enrollment_count
+    type: int
+    description: 计划入组人数 (enrollmentInfo.count)；缺失为 null
+  - name: url
+    type: str
+    description: 该行来源请求 URL（可回溯到具体 API 调用）
+  - name: source
+    type: str
+    description: 数据源标识，恒为 clinicaltrials-cn
+  - name: scraped_at
+    type: str
+    description: 采集时刻 (UTC ISO8601)

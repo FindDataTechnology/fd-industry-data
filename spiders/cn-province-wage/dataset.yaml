@@ -1,0 +1,37 @@
+version: '1'
+source_id: cn-province-wage
+datasets:
+- command: run_cn_province_wage
+  dataset_id: cn-province-wage.main
+  period_field: year
+  columns:
+  - name: region_code
+    type: string
+    description: NBS 12-digit province code
+  - name: region_name
+    type: string
+    description: Province name (zh)
+  - name: year
+    type: string
+    description: Data year YYYY
+  - name: caliber
+    type: string
+    description: urban_unit | urban_on_post
+  - name: caliber_name_zh
+    type: string
+    description: Caliber Chinese name
+  - name: value
+    type: float
+    description: Average annual wage in yuan
+  - name: unit
+    type: string
+    description: 元
+  - name: source
+    type: string
+    description: Constant cn-province-wage
+  - name: source_url
+    type: string
+    description: Request URL
+  - name: scraped_at
+    type: string
+    description: ISO timestamp

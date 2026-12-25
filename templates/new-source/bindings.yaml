@@ -1,0 +1,14 @@
+# L2 语义面：ConceptBinding（concept → dataset 列）+ entities（实体覆盖面）。
+# 只有 review 过的绑定才进 L3 查询面；概念注册走统一指标注册目录治理。
+version: "1"
+source_id: my-source
+bindings:
+  - column: title
+    concept: organization.name
+    entity_type: organization
+    measure: value
+    unit: string
+    frequency: on_demand
+entities:
+  - entity_type: organization
+    coverage: universe

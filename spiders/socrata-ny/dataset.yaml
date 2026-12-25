@@ -1,0 +1,31 @@
+version: '1'
+source_id: socrata-ny
+datasets:
+- command: run_socrata_ny
+  dataset_id: socrata-ny.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Observation date (ISO yyyy-mm-dd, weekly series)
+  - name: ny_gasoline_spot_usd_gal
+    type: float
+    description: NY conventional gasoline spot price (USD per gallon)
+  - name: ny_diesel_spot_usd_gal
+    type: float
+    description: NY ultra-low-sulfur diesel spot price (USD per gallon)
+  - name: wti_crude_spot_usd_bbl
+    type: float
+    description: WTI crude oil spot price (USD per barrel)
+  - name: brent_crude_spot_usd_bbl
+    type: float
+    description: Brent crude oil spot price (USD per barrel)
+  - name: url
+    type: string
+    description: Request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

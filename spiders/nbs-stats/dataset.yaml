@@ -1,0 +1,37 @@
+version: '1'
+source_id: nbs-stats
+datasets:
+- command: get_circulation_prices
+  dataset_id: nbs-stats.main
+  period_field: period
+  columns:
+  - name: period
+    type: str
+    description: 旬区间（如 2026-09-11~2026-09-20）
+  - name: category
+    type: str
+    description: 品类分组（取自文章表内分类行）
+  - name: product_name
+    type: str
+    description: 产品名称（含规格型号）
+  - name: price
+    type: float
+    description: 本期价格（元）；「—」/空记 null
+  - name: price_unit
+    type: str
+    description: 计价单位（吨、千克等，取自「单位」列）
+  - name: price_change
+    type: float
+    description: 比上期价格涨跌（元）；「—」/空记 null
+  - name: mom_pct
+    type: str
+    description: 涨跌幅（%，比上期）；「—」/空记 null
+  - name: yoy_pct
+    type: str
+    description: 同比涨幅（%，当前表头无此列，恒为 null，留作表头扩展）
+  - name: scraped_at
+    type: str
+    description: 抓取时间（ISO格式）
+  - name: source_url
+    type: str
+    description: 文章 URL（www.stats.gov.cn/sj/zxfb/…）

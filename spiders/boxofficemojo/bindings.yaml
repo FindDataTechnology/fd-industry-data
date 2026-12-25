@@ -1,0 +1,12 @@
+version: '1'
+source_id: boxofficemojo
+bindings:
+- column: gross
+  concept: entertainment.box_office_gross
+  entity_type: movie
+  measure: value
+  unit: usd
+  frequency: weekly
+entities:
+- entity_type: movie
+  coverage: universe

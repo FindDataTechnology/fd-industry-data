@@ -1,0 +1,7 @@
+version: '1'
+source_id: education_oa_fulltext
+bindings: []
+entities:
+- entity_type: work
+  coverage: explicit
+  codes: []

@@ -1,0 +1,20 @@
+version: '1'
+source_id: wfp-food-price
+bindings:
+- column: price
+  concept: market.food_price
+  entity_type: region
+  measure: value
+  unit: local_currency
+  frequency: monthly
+- column: usd_price
+  concept: market.food_price
+  entity_type: region
+  measure: value
+  unit: usd
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe
+- entity_type: product
+  coverage: universe

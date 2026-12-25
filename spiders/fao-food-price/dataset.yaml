@@ -1,0 +1,27 @@
+version: '1'
+source_id: fao-food-price
+datasets:
+- command: run_fao_food_price
+  dataset_id: fao-food-price.main
+  columns:
+  - name: month
+    type: string
+    description: Index period — YYYY-MM for monthly rows (1990-01 onward), YYYY for
+      annual rows (1961 onward)
+  - name: index_name
+    type: string
+    description: Index series name — monthly (Food Price Index, Meat, Dairy, Cereals,
+      Oils, Sugar) or annual (Food Price Index (nominal) / Food Price Index (real))
+  - name: value
+    type: float
+    description: Index value (2014-2016=100 base); annual rows carry both nominal
+      and real (deflated) series
+  - name: url
+    type: string
+    description: Source CSV URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

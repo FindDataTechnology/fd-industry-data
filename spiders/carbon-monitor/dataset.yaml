@@ -1,0 +1,31 @@
+version: '1'
+source_id: carbon-monitor
+datasets:
+- command: run_carbon_monitor
+  dataset_id: carbon-monitor.main
+  period_field: date
+  columns:
+  - name: date
+    type: str
+    description: Observation date YYYY-MM-DD (upstream CSV is DD/MM/YYYY, normalized)
+  - name: country
+    type: str
+    description: Country name as published by Carbon Monitor (e.g. China, Austria)
+  - name: sector
+    type: str
+    description: Emission sector (Power, Industry, Residential, Ground Transport,
+      Domestic Aviation, International Aviation); for energy_global a fuel sector
+      (Coal, Gas, Oil, Nuclear, Hydroelectricity, Solar, Wind, Other sources)
+  - name: value
+    type: float
+    description: Daily value; carbon_global is Mt CO2/day (upstream-documented), energy_global
+      unit is not declared in the CSV
+  - name: dataset
+    type: str
+    description: Upstream source slug of the row (carbon_global or energy_global)
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact download URL the row was parsed from

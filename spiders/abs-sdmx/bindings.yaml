@@ -1,0 +1,12 @@
+version: '1'
+source_id: abs-sdmx
+bindings:
+- column: value
+  concept: economic.indicator_value
+  entity_type: region
+  measure: value
+  unit: units
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

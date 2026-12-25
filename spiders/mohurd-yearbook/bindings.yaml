@@ -1,0 +1,12 @@
+version: '1'
+source_id: mohurd-yearbook
+bindings:
+- column: value
+  concept: infrastructure.urban_rural_construction
+  entity_type: region
+  measure: value
+  unit: string
+  frequency: yearly
+entities:
+- entity_type: region
+  coverage: country

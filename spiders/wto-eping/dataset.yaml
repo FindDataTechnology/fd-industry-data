@@ -1,0 +1,37 @@
+version: '1'
+source_id: wto-eping
+datasets:
+- command: run_wto_eping
+  dataset_id: wto-eping.main
+  period_field: date
+  columns:
+  - name: notification_id
+    type: string
+    description: WTO document symbol (e.g. G/SPS/N/KHM/3), whitespace-stripped
+  - name: type
+    type: string
+    description: Notification series derived from the document symbol (SPS or TBT)
+  - name: member
+    type: string
+    description: Notifying WTO member (e.g. Cambodia)
+  - name: date
+    type: string
+    description: Distribution date normalized to ISO YYYY-MM-DD
+  - name: date_raw
+    type: string
+    description: Upstream distribution date as dd/mm/yyyy
+  - name: title
+    type: string
+    description: Notification title, HTML stripped to plain text
+  - name: products
+    type: string
+    description: Products covered, HTML stripped to plain text
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

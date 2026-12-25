@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fd_industry_data import manifest_layers as ml  # noqa: E402
 from fd_industry_data.sites import load_sites  # noqa: E402
 
 QUANTITY_RE = re.compile(r"^\d+(?:\.\d+)?(?:m|k|M|G|Ki|Mi|Gi)?$")
@@ -239,7 +240,186 @@ def validate(manifest_path: Path) -> list[str]:
                         f"(expected UPPER_SNAKE, e.g. CENSUS_API_KEY)"
                     )
 
+    # ── L1/L2 分层（数据分层契约 v0 §4）────────────────────────────────
+    # L1 manifest 只留采集字段：columns / concepts / entities / data_period_field
+    # 属于 L2 数据面，拆在同目录的 dataset.yaml（DatasetSpec）与 bindings.yaml
+    # （ConceptBinding + entities）。残留即违规，迁移跑 scripts/split_manifest_layers.py。
+    leaks = ml.l2_leaks(data)
+    if leaks:
+        errs.append(
+            f"{manifest_path}: L1 manifest must not carry L2 field(s) {', '.join(leaks)} — "
+            f"move them to {ml.DATASET_FILE} / {ml.BINDINGS_FILE} "
+            "(run scripts/split_manifest_layers.py)")
+
+    errs.extend(validate_l2(manifest_path.parent, manifest=data))
     return errs
+
+
+def _load_l2(path: Path, label: str) -> tuple[dict | None, list[str]]:
+    if not path.is_file():
+        return None, []
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as e:
+        return None, [f"{path}: {label} unparseable YAML: {e}"]
+    if not isinstance(doc, dict):
+        return None, [f"{path}: {label} is not a mapping"]
+    return doc, []
+
+
+def _is_nonempty_str(v: object) -> bool:
+    return isinstance(v, str) and bool(v.strip())
+
+
+def validate_dataset_spec(spider_dir: Path, manifest: dict | None = None) -> list[str]:
+    """Validate spiders/<src>/dataset.yaml (L2 DatasetSpec declarations)."""
+    path = ml.dataset_path(spider_dir)
+    doc, errs = _load_l2(path, ml.DATASET_FILE)
+    if doc is None:
+        return errs
+    src = spider_dir.name
+    if (sid := doc.get("source_id")) is not None and sid != src:
+        errs.append(f"{path}: source_id {sid!r} != directory name {src!r}")
+    if (ver := doc.get("version")) is not None and not _is_nonempty_str(ver):
+        errs.append(f"{path}: version must be a non-empty string")
+    datasets = doc.get("datasets")
+    if not isinstance(datasets, list) or not datasets:
+        errs.append(f"{path}: datasets must be a non-empty list")
+        return errs
+
+    if manifest is None:
+        manifest = ml.load_manifest(spider_dir)
+    declared_commands: set[str] = set()
+    if isinstance(manifest, dict) and isinstance(manifest.get("functions"), list):
+        declared_commands = {str(f.get("command")) for f in manifest["functions"]
+                             if isinstance(f, dict) and f.get("command")}
+
+    seen_ids: set[str] = set()
+    seen_commands: set[str] = set()
+    for i, ds in enumerate(datasets):
+        where = f"{path}: datasets[{i}]"
+        if not isinstance(ds, dict):
+            errs.append(f"{where} is not a mapping")
+            continue
+        command = ds.get("command")
+        if not _is_nonempty_str(command):
+            errs.append(f"{where}.command must be a non-empty string")
+        else:
+            if command in seen_commands:
+                errs.append(f"{where}.command {command!r} is declared twice")
+            seen_commands.add(command)
+            if declared_commands and command not in declared_commands:
+                errs.append(f"{where}.command {command!r} is not declared in manifest functions[]")
+        ds_id = ds.get("dataset_id")
+        if not _is_nonempty_str(ds_id) or any(ch.isspace() for ch in str(ds_id)):
+            errs.append(f"{where}.dataset_id must be a non-empty id without whitespace")
+        elif ds_id in seen_ids:
+            errs.append(f"{where}.dataset_id {ds_id!r} is declared twice")
+        else:
+            seen_ids.add(ds_id)
+        if (field := ds.get("period_field")) is not None:
+            if not _is_nonempty_str(field):
+                errs.append(f"{where}.period_field must be a non-empty key name")
+            elif "." in field:
+                errs.append(f"{where}.period_field {field!r} must be a top-level key "
+                            "(nested paths are not supported)")
+        cols = ds.get("columns")
+        if not isinstance(cols, list) or not cols:
+            errs.append(f"{where}.columns must be a non-empty list")
+            cols = []
+        names: set[str] = set()
+        for j, col in enumerate(cols):
+            cwhere = f"{where}.columns[{j}]"
+            if not isinstance(col, dict):
+                errs.append(f"{cwhere} must be a mapping")
+                continue
+            if not _is_nonempty_str(col.get("name")):
+                errs.append(f"{cwhere}.name must be a non-empty string")
+            elif col["name"] in names:
+                errs.append(f"{cwhere}.name {col['name']!r} is declared twice")
+            else:
+                names.add(col["name"])
+            if not _is_nonempty_str(col.get("type")):
+                errs.append(f"{cwhere}.type must be a non-empty string")
+        if (grain := ds.get("grain")) is not None:
+            if not isinstance(grain, list) or not grain:
+                errs.append(f"{where}.grain must be a non-empty list of column names")
+            else:
+                for g in grain:
+                    if not isinstance(g, str) or g not in names:
+                        errs.append(f"{where}.grain names {g!r} which is not a declared column")
+        if (quality := ds.get("quality")) is not None:
+            if not isinstance(quality, list):
+                errs.append(f"{where}.quality must be a list")
+            else:
+                for j, q in enumerate(quality):
+                    if not isinstance(q, dict) or not _is_nonempty_str(q.get("kind")):
+                        errs.append(f"{where}.quality[{j}] must be a mapping with a 'kind'")
+    return errs
+
+
+def validate_bindings(spider_dir: Path) -> list[str]:
+    """Validate spiders/<src>/bindings.yaml (L2 ConceptBinding + entities)."""
+    path = ml.bindings_path(spider_dir)
+    doc, errs = _load_l2(path, ml.BINDINGS_FILE)
+    if doc is None:
+        return errs
+    src = spider_dir.name
+    if (sid := doc.get("source_id")) is not None and sid != src:
+        errs.append(f"{path}: source_id {sid!r} != directory name {src!r}")
+    if (ver := doc.get("version")) is not None and not _is_nonempty_str(ver):
+        errs.append(f"{path}: version must be a non-empty string")
+
+    known_cols: set[str] = set()
+    for d in ml.datasets_for(spider_dir):
+        for c in d.get("columns") or []:
+            if isinstance(c, dict) and c.get("name"):
+                known_cols.add(str(c["name"]))
+    if not known_cols:  # 过渡期：dataset.yaml 还没拆出来时按旧 manifest 的列校验
+        man = ml.load_manifest(spider_dir)
+        for fn in (man or {}).get("functions") or []:
+            if isinstance(fn, dict):
+                for c in fn.get("columns") or []:
+                    if isinstance(c, dict) and c.get("name"):
+                        known_cols.add(str(c["name"]))
+
+    bindings = doc.get("bindings")
+    if bindings is not None:
+        if not isinstance(bindings, list):
+            errs.append(f"{path}: bindings must be a list")
+        else:
+            seen: set[tuple[str, str]] = set()
+            for i, b in enumerate(bindings):
+                where = f"{path}: bindings[{i}]"
+                if not isinstance(b, dict):
+                    errs.append(f"{where} is not a mapping")
+                    continue
+                if not _is_nonempty_str(b.get("concept")):
+                    errs.append(f"{where}.concept must be a non-empty string")
+                col = b.get("column")
+                if not _is_nonempty_str(col):
+                    errs.append(f"{where}.column must be a non-empty string")
+                elif known_cols and col not in known_cols:
+                    errs.append(f"{where}.column {col!r} is not declared in any dataset")
+                if _is_nonempty_str(b.get("concept")) and _is_nonempty_str(col):
+                    key = (b["concept"], col)
+                    if key in seen:
+                        errs.append(f"{where}: duplicate binding {b['concept']!r} -> {col!r}")
+                    seen.add(key)
+    entities = doc.get("entities")
+    if entities is not None:
+        if not isinstance(entities, list):
+            errs.append(f"{path}: entities must be a list")
+        else:
+            for i, e in enumerate(entities):
+                if not isinstance(e, dict) or not _is_nonempty_str(e.get("entity_type")):
+                    errs.append(f"{path}: entities[{i}] must be a mapping with 'entity_type'")
+    return errs
+
+
+def validate_l2(spider_dir: Path, manifest: dict | None = None) -> list[str]:
+    """Validate the unit's L2 files (dataset.yaml / bindings.yaml) if present."""
+    return validate_dataset_spec(spider_dir, manifest=manifest) + validate_bindings(spider_dir)
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,18 @@
+version: '1'
+source_id: chinamoney-lpr
+bindings:
+- column: value
+  concept: LPR_1Y
+  entity_type: country
+  measure: rate
+  unit: '%'
+  frequency: monthly
+- column: value
+  concept: LPR_5Y
+  entity_type: country
+  measure: rate
+  unit: '%'
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: CN

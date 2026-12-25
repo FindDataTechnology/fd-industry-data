@@ -1,0 +1,36 @@
+version: '1'
+source_id: pboc-loan-usage
+datasets:
+- command: run_pboc_loan_usage
+  dataset_id: pboc-loan-usage.main
+  columns:
+  - name: indicator
+    type: string
+    description: Indicator name, e.g. 人民币各项贷款余额 / 普惠小微贷款余额 / 涉农贷款余额 / 房地产贷款同比增速
+  - name: period
+    type: string
+    description: Observation period as YYYYQn, YYYYH1 or YYYY (parsed from the report
+      title)
+  - name: value
+    type: float
+    description: Published value — balances in 万亿元, growth rates in percent (下降 negative,
+      持平 zero)
+  - name: unit
+    type: string
+    description: Unit as published (万亿元 / %)
+  - name: report_title
+    type: string
+    description: Source report title as published
+  - name: report_url
+    type: string
+    description: Source report URL
+  - name: published_at
+    type: string
+    description: Publication date from the page meta PubDate (YYYY-MM-DD); never parsed
+      from the URL
+  - name: source
+    type: string
+    description: Data source identifier (constant "pboc-loan-usage")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

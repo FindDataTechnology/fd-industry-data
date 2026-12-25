@@ -23,41 +23,6 @@ functions:
         type: string
         required: false
         description: "StatCan productId (8 digits, e.g. 18100205; hyphens tolerated)"
-    columns:
-      - name: ref_date
-        type: string
-        description: Reference period as YYYY-MM (REF_DATE column)
-      - name: geography
-        type: string
-        description: Geography label (GEO column, e.g. Canada)
-      - name: series
-        type: string
-        description: Series member of the table dimension (e.g. Total (house and land))
-      - name: uom
-        type: string
-        description: Unit of measure (UOM column, e.g. Index, 201612=100)
-      - name: value
-        type: float
-        description: Observed value (VALUE column, null when missing)
-      - name: url
-        type: string
-        description: Source ZIP URL for the row
-      - name: source
-        type: string
-        description: Data source identifier
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: economic.index_value
-    entity_type: region
-    measure: value
-    unit: index
-    frequency: monthly
-entities:
-  - entity_type: region
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

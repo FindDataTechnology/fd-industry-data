@@ -1,0 +1,24 @@
+version: '1'
+source_id: education_openalex
+bindings:
+- column: cited_by_count
+  concept: research.citations
+  entity_type: work
+  measure: count
+  unit: count
+  frequency: yearly
+- column: publication_year
+  concept: research.publications
+  entity_type: work
+  measure: count
+  unit: count
+  frequency: yearly
+entities:
+- entity_type: work
+  coverage: universe
+- entity_type: author
+  coverage: universe
+- entity_type: institution
+  coverage: universe
+- entity_type: topic
+  coverage: universe

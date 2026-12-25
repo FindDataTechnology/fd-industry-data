@@ -1,0 +1,12 @@
+version: '1'
+source_id: tpex-monthly-revenue
+bindings:
+- column: revenue_current
+  concept: industry.monthly_operation_metric
+  entity_type: stock
+  measure: value
+  unit: twd_thousand
+  frequency: monthly
+entities:
+- entity_type: stock
+  coverage: universe

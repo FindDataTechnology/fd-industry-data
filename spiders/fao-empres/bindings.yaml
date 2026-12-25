@@ -1,0 +1,12 @@
+version: '1'
+source_id: fao-empres
+bindings:
+- column: outbreaks
+  concept: animal_disease.outbreaks
+  entity_type: region
+  measure: value
+  unit: count
+  frequency: weekly
+entities:
+- entity_type: region
+  coverage: universe

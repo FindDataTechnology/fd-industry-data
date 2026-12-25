@@ -41,52 +41,6 @@ functions:
         type: string
         required: false
         description: "Window end (YYYY-MM-DD or YYYY-MM), paired with window_start"
-    columns:
-      - name: award_type
-        type: string
-        description: "Requested contract award_type_codes class of the batch (A/B/C/D raw code, no interpretation)"
-      - name: naics_code
-        type: string
-        description: "NAICS industry code of the awards in the group (empty string if unclassified)"
-      - name: agency_name
-        type: string
-        description: "Top-level awarding department (Awarding Agency)"
-      - name: obligated_amount
-        type: float
-        description: "Sum of Award Amount (USD) over awards in the (award_type, NAICS, agency) group, rounded to 2 decimals; partial sum over top pages only (max 3 pages x 100 per type-month, amount desc)"
-      - name: award_count
-        type: int
-        description: "Number of distinct awards (by Award ID) aggregated into the group"
-      - name: page_cap_reached
-        type: bool
-        description: "True when this (award_type, month) batch was TRUNCATED by the page cap: the last fetched page still reported hasNext, so obligated_amount is a head sample (top awards by amount) rather than the group's full total. Consumers MUST read obligated_amount as a sample sum when this is true — it is a lower bound, never a total. Precedent: spiders/hf-datasets declares sampled_total for the same reason."
-      - name: batch_total_awards
-        type: int
-        description: "Full award count for the (award_type, month) batch, from /search/spending_by_award_count/ — the DENOMINATOR for coverage: sum(award_count) over rows of that batch / batch_total_awards = count coverage. null = unknown (the count call failed); null is NOT zero and must not be rendered as 0. Measured example (2026-10, type A): 297 sampled of 35,031 = 0.85% count coverage — the sample is amount-sorted, so AMOUNT coverage is higher but is deliberately not claimed because it was never measured."
-      - name: period
-        type: string
-        description: "Aggregation month (YYYY-MM), the requested window month rather than any single award start date"
-      - name: url
-        type: string
-        description: "Source request URL for the row"
-      - name: source
-        type: string
-        description: "Data source identifier"
-      - name: scraped_at
-        type: string
-        description: "ISO timestamp of the fetch"
-concepts:
-  # 新命名空间 government.*：统一指标注册目录治理另走（templates/new-source/CHECKLIST.md 末条），
-  # 不阻塞取数本身
-  - column: obligated_amount
-    concept: government.obligated_amount
-    entity_type: industry
-    measure: value
-    unit: USD
-    frequency: monthly
-entities:
-  - entity_type: industry
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明

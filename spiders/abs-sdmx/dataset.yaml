@@ -1,0 +1,31 @@
+version: '1'
+source_id: abs-sdmx
+datasets:
+- command: run_abs_sdmx
+  dataset_id: abs-sdmx.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Observation period as YYYY-MM (TIME_PERIOD column)
+  - name: region
+    type: string
+    description: Region code (REGION column, e.g. 1GSYD = Greater Sydney)
+  - name: measure
+    type: string
+    description: Measure code (MEASURE column, 1 = Number of dwelling units)
+  - name: unit
+    type: string
+    description: Unit of measure (UNIT_MEASURE column, e.g. NUM)
+  - name: value
+    type: float
+    description: Observed value (OBS_VALUE column, null when missing)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

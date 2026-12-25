@@ -1,0 +1,12 @@
+version: '1'
+source_id: fao-food-price
+bindings:
+- column: value
+  concept: food_price.index
+  entity_type: region
+  measure: value
+  unit: index
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

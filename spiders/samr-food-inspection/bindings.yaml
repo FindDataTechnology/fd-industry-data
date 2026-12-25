@@ -1,0 +1,12 @@
+version: '1'
+source_id: samr-food-inspection
+bindings:
+- column: title
+  concept: food.safety_notice
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: weekly
+entities:
+- entity_type: organization
+  coverage: universe

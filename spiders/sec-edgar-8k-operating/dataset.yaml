@@ -1,0 +1,62 @@
+version: '1'
+source_id: sec-edgar-8k-operating
+datasets:
+- command: run_sec_edgar_8k_operating
+  dataset_id: sec-edgar-8k-operating.main
+  columns:
+  - name: ticker
+    type: string
+    description: US ticker of the hotel company (e.g. MAR)
+  - name: cik
+    type: string
+    description: SEC CIK zero-padded to 10 digits (submissions/Archives require this
+      form)
+  - name: accession
+    type: string
+    description: SEC accession number of the 8-K (dashes kept) — with cik it addresses
+      the filing directory
+  - name: filed
+    type: string
+    description: Filing date YYYY-MM-DD
+  - name: period_end
+    type: string
+    description: Fiscal quarter end the release covers, parsed from the 8-K body ("quarter
+      ended September 30, 2026"); null when the body does not state it — never taken
+      from submissions.reportDate, which is the earliest event date (measured 2026-11-02
+      for MAR's 2026Q3 filing)
+  - name: event_date
+    type: string
+    description: submissions.reportDate of the 8-K (earliest event date; usually the
+      filing date, NOT the fiscal period end)
+  - name: items
+    type: string
+    description: 8-K item codes as filed (always contains 2.02 for a row of this unit)
+  - name: primary_doc_url
+    type: string
+    description: Full https://www.sec.gov/Archives/... URL of the 8-K body (the exhibit
+      index lives here)
+  - name: exhibit_filename
+    type: string
+    description: File name of the selected earnings press release inside the filing
+      directory; null when no unique candidate exists
+  - name: exhibit_url
+    type: string
+    description: Full URL of the selected exhibit 99.1; null when status is not ok
+  - name: exhibit_bytes
+    type: int
+    description: Size of the exhibit as listed in the filing index (null when not
+      selected)
+  - name: status
+    type: string
+    description: Exhibit selection outcome — ok / no-exhibit-link / ambiguous-exhibit-link
+      / ambiguous-explicit-99.1 / exhibit-missing-from-index / no-primary-document
+  - name: pick_evidence
+    type: string
+    description: Which rule selected the exhibit (explicit-exhibit-99.1 / press-release-context
+      / no-candidates / ...) — auditable, never a filename guess
+  - name: source
+    type: string
+    description: Constant "sec-edgar-8k-operating"
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

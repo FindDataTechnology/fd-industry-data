@@ -1,0 +1,58 @@
+version: '1'
+source_id: education_card_catalog
+datasets:
+- command: run_card_curated_import
+  dataset_id: education_card_catalog.main
+  columns:
+  - name: resource_id
+    type: string
+    description: Catalog id (edu.card.<platform>.<n>)
+  - name: title
+    type: string
+    description: Course/book title as curated
+  - name: platform
+    type: string
+    description: Hosting platform (Coursera/edX/B站/学堂在线/豆瓣...)
+  - name: org
+    type: string
+    description: Offering institution if known
+  - name: creators
+    type: string
+    description: Instructors/authors if known
+  - name: license_status
+    type: string
+    description: platform-content (authorization per platform terms, not catalog-granted)
+  - name: license
+    type: string
+    description: metadata-only (fixed for card layer)
+  - name: license_layer
+    type: string
+    description: metadata_only (design D3 enum)
+  - name: commercial_ok
+    type: boolean
+    description: False by default (commercial platform content licensing unknown ->
+      refuse commercial use at gate)
+  - name: body_state
+    type: string
+    description: link_only — fixed; card layer has no body channel
+  - name: fulltext_acquired
+    type: boolean
+    description: False, field-level assertion「本目录未取正文」
+  - name: acquisition
+    type: string
+    description: curated | partner (no crawler value exists — D8)
+  - name: education_source
+    type: string
+    description: card_curated
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: source_url
+    type: string
+    description: Original-site external link (traceability)
+  - name: notes
+    type: string
+    description: Curation notes
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of registration

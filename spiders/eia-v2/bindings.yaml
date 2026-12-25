@@ -1,0 +1,12 @@
+version: '1'
+source_id: eia-v2
+bindings:
+- column: value
+  concept: energy.electricity_grid_mwh
+  entity_type: region
+  measure: value
+  unit: megawatt_hour
+  frequency: hourly
+entities:
+- entity_type: region
+  coverage: universe

@@ -12,7 +12,6 @@ schedule: 10 6 3 * *
 # 低频源：一次抖动就是整窗空档（月/季/年），故给 3 次重试。
 backoff_limit: 3
 data_period: month
-data_period_field: period   # 水位字段（harden-crawl-delivery 3.3）：逐源声明并已在最近一次成功运行上验证可归一
 scanner_mode: upstream-curated
 ranking_seed: [0.5, 0.5]
 functions:
@@ -43,53 +42,6 @@ functions:
         type: str
         required: false
         description: Backfill window end (YYYY-MM or YYYY-MM-DD, platform-owned); must be paired with window_start
-    columns:
-      - name: casde_no
-        type: int
-        description: CASDE issue number (期次主键), e.g. 124
-      - name: period
-        type: str
-        description: Issue month YYYY-MM (No.124 = 2026-10); from the list title, falling back to the issue-number sequence
-      - name: commodity
-        type: str
-        description: Table identity — corn / soybean / cotton / edible_oil / sugar
-      - name: item
-        type: str
-        description: Row label as published (播种面积 / 产量 / 进口量 / 消费量 / 期末库存 / 价格区间 …)
-      - name: value
-        type: float
-        description: Numeric value in the unit of the same row; unparsable cells are skipped and counted, never written as 0
-      - name: unit
-        type: str
-        description: Unit inherited from the preceding unit row — 千公顷 / 万吨 / 元/吨 / 公斤/公顷 / 吨/公顷 / 美分/磅
-      - name: forecast_kind
-        type: str
-        description: actual (historical season, no forecast month) / current (header month == issue month) / previous (other forecast month)
-      - name: season
-        type: str
-        description: Marketing/season column label as published, e.g. 2026/27
-      - name: forecast_month
-        type: str
-        description: Forecast month parsed out of the column header YYYY-MM, null for actual seasons
-      - name: basis
-        type: str
-        description: Published basis word — forecast / estimate — null when the header carries neither
-      - name: source_url
-        type: str
-        description: Article page URL
-      - name: scraped_at
-        type: str
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: agriculture.supply_demand_balance
-    entity_type: industry
-    measure: value
-    unit: mixed
-    frequency: month
-entities:
-  - entity_type: industry
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

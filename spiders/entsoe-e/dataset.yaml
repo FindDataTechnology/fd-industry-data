@@ -1,0 +1,40 @@
+version: '1'
+source_id: entsoe-e
+datasets:
+- command: run_entsoe_e
+  dataset_id: entsoe-e.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: UTC interval-bucket start of the point (ISO yyyy-mm-ddThh:mmZ), stepped
+      by resolution
+  - name: position
+    type: int
+    description: Point position within the Period (1-based)
+  - name: quantity_mw
+    type: float
+    description: Value in MW (quantity_Measure_Unit.name = MAW for A75/A65)
+  - name: psr_type
+    type: string
+    description: Production type code for A75 (B01 biomass, B02 lignite, B03 gas,
+      B04 hard coal, B05 oil, B06 hydro, B10 pumped storage, B11 wind, B12 solar,
+      B14 nuclear, ...); null for A65
+  - name: business_type
+    type: string
+    description: Business type code (A01 = actual generation, A04 = actual load)
+  - name: zone
+    type: string
+    description: Bidding zone EIC code from the TimeSeries domain element
+  - name: resolution
+    type: string
+    description: ISO 8601 duration of the series (PT15M / PT30M / PT60M / P1D)
+  - name: url
+    type: string
+    description: Request URL for the run (securityToken redacted)
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

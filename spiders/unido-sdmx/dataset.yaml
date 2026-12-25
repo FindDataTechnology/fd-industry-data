@@ -1,0 +1,40 @@
+version: '1'
+source_id: unido-sdmx
+datasets:
+- command: run_unido_sdmx
+  dataset_id: unido-sdmx.main
+  columns:
+  - name: country
+    type: string
+    description: ISO numeric country code as sent in the SDMX key (e.g. 156 = China)
+  - name: country_name
+    type: string
+    description: Country name resolved from the IIP datastructure enumeration (null
+      when the structure lookup fails)
+  - name: indicator
+    type: string
+    description: IIP indicator code (52 = Original index, 53 = Seasonally adjusted
+      index)
+  - name: classification
+    type: string
+    description: ISIC classification code of the series (C = Total manufacturing)
+  - name: classification_name
+    type: string
+    description: Classification name resolved from the IIP datastructure enumeration
+      (null when the structure lookup fails)
+  - name: period
+    type: string
+    description: Monthly SDMX time period (YYYY MXX, e.g. 2020 M01); annual/quarterly
+      periods are filtered out
+  - name: value
+    type: float
+    description: Industrial production index value (indicator 52 original index)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

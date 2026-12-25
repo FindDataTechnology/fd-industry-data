@@ -1,0 +1,37 @@
+version: '1'
+source_id: dce
+datasets:
+- command: run_dce
+  dataset_id: dce.main
+  period_field: date
+  columns:
+  - name: symbol
+    type: str
+    description: Sina futures symbol of the row (M0 = soybean meal main-continuous,
+      C0 = corn main-continuous)
+  - name: contract_desc
+    type: str
+    description: Human contract description (豆粕主力连续/玉米主力连续 for main-continuous; the
+      raw symbol for specific contracts)
+  - name: date
+    type: str
+    description: Trading day, YYYY-MM-DD
+  - name: settle
+    type: float
+    description: Settlement price (结算价) in CNY per ton; 0.0 = not relayed for that
+      day (sentinel, extractor skips)
+  - name: close
+    type: float
+    description: Closing price in CNY per ton
+  - name: volume
+    type: float
+    description: Trading volume (lots)
+  - name: open_interest
+    type: float
+    description: Open interest / hold (持仓量, lots)
+  - name: source_url
+    type: str
+    description: Source API URL carrying the symbol parameter
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of the fetch

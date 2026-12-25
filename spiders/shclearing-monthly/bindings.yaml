@@ -1,0 +1,12 @@
+version: '1'
+source_id: shclearing-monthly
+bindings:
+- column: value
+  concept: bond.custody_and_investor_holdings
+  entity_type: bond_aggregate
+  measure: amount
+  unit: hundred_million_cny
+  frequency: monthly
+entities:
+- entity_type: bond_aggregate
+  coverage: universe

@@ -1,0 +1,62 @@
+version: '1'
+source_id: xsj-ratings
+datasets:
+- command: run_xsj_ratings
+  dataset_id: xsj-ratings.main
+  columns:
+  - name: doc_id
+    type: int
+    description: Upstream article id (stable primary key of the announcement)
+  - name: cid
+    type: string
+    description: Leaf column id (67 金融债券 for bank financial bonds)
+  - name: category
+    type: string
+    description: Leaf column name as published (金融债券 / 二级资本债券 …)
+  - name: nav_path
+    type: string
+    description: Navigation breadcrumb joined with "/" (评级公告/跟踪评级/金融债券)
+  - name: rank_type
+    type: string
+    description: Rating type as published (跟踪评级 / 首次评级 / 主动评级 / --)
+  - name: bank_name
+    type: string
+    description: Bank name parsed from the issuer string prefix after stripping a
+      leading YYYY年 (e.g. 2023年浙江义乌农村商业银行… → 浙江义乌农村商业银行)
+  - name: issuer
+    type: string
+    description: Issuer / bond full name as published (project.issuer)
+  - name: issuer_rating
+    type: string
+    description: Issuer credit rating (project.main_type, e.g. AA+); upstream "--"
+      kept as-is
+  - name: bond_rating
+    type: string
+    description: Bond credit rating (project.bound_type, e.g. AA+/A+); upstream "--"
+      kept as-is
+  - name: outlook
+    type: string
+    description: Rating outlook (project.rank_level, e.g. 稳定)
+  - name: rating_date
+    type: string
+    description: Rating date YYYY-MM-DD (project.rank_time)
+  - name: published_at
+    type: string
+    description: Announcement publish date YYYY-MM-DD (add_time)
+  - name: pdf_name
+    type: string
+    description: Attachment label (跟踪评级报告 / 信用评级报告 / PDF查看)
+  - name: pdf_url
+    type: string
+    description: Absolute PDF URL (http://www.shxsj.com + /uploadfile/…); path segments
+      are percent-encoded upstream
+  - name: pdf_subject
+    type: string
+    description: First-page issuer name from pdftotext after inter-character space
+      cleanup; empty unless pdf_text=true
+  - name: source
+    type: string
+    description: Data source identifier (constant "xsj-ratings")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

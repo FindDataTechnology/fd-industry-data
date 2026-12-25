@@ -1,0 +1,12 @@
+version: '1'
+source_id: usda-psd
+bindings:
+- column: value
+  concept: agriculture.supply_demand_balance
+  entity_type: country
+  measure: value
+  unit: varies_by_attribute
+  frequency: yearly
+entities:
+- entity_type: country
+  coverage: universe

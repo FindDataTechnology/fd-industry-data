@@ -1,0 +1,22 @@
+version: '1'
+source_id: socrata-chicago
+datasets:
+- command: run_socrata_chicago
+  dataset_id: socrata-chicago.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Observation month (ISO yyyy-mm)
+  - name: bus_rides_total
+    type: int
+    description: Total CTA bus rides in the month, all routes aggregated (count)
+  - name: url
+    type: string
+    description: Request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,24 @@
+version: '1'
+source_id: fert-cn
+bindings:
+- column: volume_wan_t
+  concept: commodity.volume
+  entity_type: product
+  measure: volume
+  unit: 万吨
+  frequency: monthly
+- column: amount_usd
+  concept: trade.flow_value
+  entity_type: product
+  measure: value
+  unit: usd
+  frequency: monthly
+- column: avg_price_usd_t
+  concept: commodity.avg_price
+  entity_type: product
+  measure: price
+  unit: usd/tonne
+  frequency: monthly
+entities:
+- entity_type: product
+  coverage: universe

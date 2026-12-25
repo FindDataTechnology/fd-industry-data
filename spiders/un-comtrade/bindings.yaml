@@ -1,0 +1,12 @@
+version: '1'
+source_id: un-comtrade
+bindings:
+- column: primary_value
+  concept: trade.flow_value
+  entity_type: country
+  measure: value
+  unit: usd
+  frequency: annual
+entities:
+- entity_type: country
+  coverage: universe

@@ -1,0 +1,12 @@
+version: '1'
+source_id: fangchan-market
+bindings:
+- column: content
+  concept: industry.real_estate_market_analysis
+  entity_type: industry
+  measure: text
+  unit: string
+  frequency: daily
+entities:
+- entity_type: industry
+  coverage: domain

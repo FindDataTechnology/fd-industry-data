@@ -1,0 +1,25 @@
+version: '1'
+source_id: openfda
+datasets:
+- command: run_openfda
+  dataset_id: openfda.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Calendar month of receivedate (ISO yyyy-mm)
+  - name: event_count
+    type: float
+    description: Adverse event reports received in the month (meta.results.total)
+  - name: sample_report_id
+    type: string
+    description: safetyreportid of the sampled detail record (limit=1 result)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,18 @@
+version: '1'
+source_id: hkex-disclosure
+bindings:
+- column: title
+  concept: document.title
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: daily
+- column: stock_name
+  concept: organization.name
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: daily
+entities:
+- entity_type: organization
+  coverage: universe

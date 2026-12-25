@@ -1,0 +1,12 @@
+version: '1'
+source_id: hf-datasets
+bindings:
+- column: new_datasets
+  concept: industry.monthly_operation_metric
+  entity_type: region
+  measure: value
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

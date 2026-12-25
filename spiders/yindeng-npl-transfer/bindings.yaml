@@ -1,0 +1,18 @@
+version: '1'
+source_id: yindeng-npl-transfer
+bindings:
+- column: overdue_days
+  concept: npl_transfer.weighted_overdue_days
+  entity_type: npl_transfer
+  measure: days
+  unit: day
+  frequency: daily
+- column: unpaid_principal
+  concept: npl_transfer.unpaid_principal
+  entity_type: npl_transfer
+  measure: amount
+  unit: cny
+  frequency: daily
+entities:
+- entity_type: npl_transfer
+  coverage: universe

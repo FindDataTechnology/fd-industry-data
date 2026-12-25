@@ -1,0 +1,73 @@
+version: '1'
+source_id: un-comtrade
+datasets:
+- command: run_un_comtrade
+  dataset_id: un-comtrade.main
+  columns:
+  - name: period
+    type: string
+    description: Reference period label ("2023" for annual)
+  - name: ref_year
+    type: int
+    description: Reference year (2023)
+  - name: ref_month
+    type: int
+    description: Upstream internal month marker (52 = annual)
+  - name: reporter_code
+    type: int
+    description: Reporter country code (156 = China)
+  - name: flow_code
+    type: string
+    description: Trade flow code (X export, M import)
+  - name: partner_code
+    type: int
+    description: Partner code (0 = world)
+  - name: partner2_code
+    type: int
+    description: Second partner code (0 = n/a)
+  - name: classification_code
+    type: string
+    description: Upstream classification revision actually used (e.g. H6 = HS2022)
+  - name: cmd_code
+    type: string
+    description: HS6 commodity code (854142 = lithium-ion accumulators)
+  - name: customs_code
+    type: string
+    description: Customs procedure code (C00 = general)
+  - name: mos_code
+    type: string
+    description: Mode of transport code ("0" = n/a for aggregates)
+  - name: qty
+    type: float
+    description: Quantity in the upstream qty unit (null when absent, never fabricated)
+  - name: net_wgt
+    type: float
+    description: Net weight in kg (null when absent)
+  - name: gross_wgt
+    type: float
+    description: Gross weight in kg (null when absent)
+  - name: fob_value
+    type: float
+    description: FOB value in USD (null when absent)
+  - name: cif_value
+    type: float
+    description: CIF value in USD (null when absent)
+  - name: primary_value
+    type: float
+    description: Primary trade value in USD (golden-anchored frozen 2023 figure)
+  - name: is_reported
+    type: bool
+    description: Whether the record was directly reported by the country
+  - name: is_aggregate
+    type: bool
+    description: Whether the record is an aggregate
+  - name: source
+    type: string
+    description: Data source identifier (un-comtrade)
+  - name: source_url
+    type: string
+    description: Exact API request URL (key travels in a header, so the URL carries
+      no credential)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,21 @@
+version: '1'
+source_id: digitimes
+datasets:
+- command: run_digitimes
+  dataset_id: digitimes.main
+  columns:
+  - name: title
+    type: str
+    description: Article or report title
+  - name: description
+    type: str
+    description: Article or report description
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source name
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

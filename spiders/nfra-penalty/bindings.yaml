@@ -1,0 +1,12 @@
+version: '1'
+source_id: nfra-penalty
+bindings:
+- column: amount
+  concept: banking.penalty_amount
+  entity_type: organization
+  measure: amount
+  unit: 万元
+  frequency: daily
+entities:
+- entity_type: organization
+  coverage: universe

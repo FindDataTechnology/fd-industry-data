@@ -1,0 +1,18 @@
+version: '1'
+source_id: stock-zygc
+bindings:
+- column: main_income
+  concept: financials.main_business_income
+  entity_type: stock
+  measure: amount
+  unit: currency_cny
+  frequency: quarterly
+- column: income_ratio
+  concept: financials.main_income_ratio
+  entity_type: stock
+  measure: ratio
+  unit: percent
+  frequency: quarterly
+entities:
+- entity_type: stock
+  coverage: universe

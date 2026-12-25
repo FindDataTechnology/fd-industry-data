@@ -1,0 +1,6 @@
+version: '1'
+source_id: mct-star-hotel
+bindings: []
+entities:
+- entity_type: region
+  coverage: universe

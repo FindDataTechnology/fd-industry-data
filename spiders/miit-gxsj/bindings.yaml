@@ -1,0 +1,12 @@
+version: '1'
+source_id: miit-gxsj
+bindings:
+- column: value
+  concept: industry.monthly_operation_metric
+  entity_type: country
+  measure: value
+  unit: mixed
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

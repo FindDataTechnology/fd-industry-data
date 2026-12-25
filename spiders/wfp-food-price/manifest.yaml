@@ -16,7 +16,6 @@ authority: intergovernmental
 # 所以这一行现在只对手动/派发跑生效；点亮排期时不必再改。
 limit: 2000
 data_period: month
-data_period_field: month   # 水位字段（harden-crawl-delivery 3.3）：逐源声明并已在最近一次成功运行上验证可归一
 scanner_mode: upstream-curated
 ranking_seed: [0.5, 0.5]
 functions:
@@ -56,73 +55,6 @@ functions:
         type: bool
         required: false
         description: Keep rows whose category is "non-food" (exchange rate, fuel, non-qualified wage). Default false
-    columns:
-      - name: country_iso3
-        type: str
-        description: ISO-3 country code as published (the new schema carries no country name)
-      - name: month
-        type: str
-        description: Observation month YYYY-MM derived from date
-      - name: date
-        type: str
-        description: Observation date YYYY-MM-DD as published (survey day, usually the 15th)
-      - name: category
-        type: str
-        description: WFP food category — cereals and tubers / pulses and nuts / oil and fats / vegetables and fruits / meat, fish and eggs / miscellaneous food (plus non-food when requested)
-      - name: commodity
-        type: str
-        description: Commodity name as published (e.g. Bread, Maize, Rice (high quality))
-      - name: market
-        type: str
-        description: Market name as published
-      - name: admin1
-        type: str
-        description: First-level administrative unit as published
-      - name: price_type
-        type: str
-        description: Retail or Wholesale
-      - name: price_flag
-        type: str
-        description: actual (direct observation) or aggregate (market/month aggregate)
-      - name: price
-        type: float
-        description: Price in local currency
-      - name: usd_price
-        type: float
-        description: USD equivalent as published by WFP
-      - name: currency
-        type: str
-        description: ISO currency code (e.g. AFN)
-      - name: unit
-        type: str
-        description: Price unit as published (KG, L, 8 pcs, 240 G, 2.1 KG, 46 KG …)
-      - name: url
-        type: str
-        description: Year-shard download URL the row was streamed from
-      - name: source
-        type: str
-        description: Data source identifier
-      - name: scraped_at
-        type: str
-        description: ISO timestamp of the fetch
-concepts:
-  - column: price
-    concept: market.food_price
-    entity_type: region
-    measure: value
-    unit: local_currency
-    frequency: monthly
-  - column: usd_price
-    concept: market.food_price
-    entity_type: region
-    measure: value
-    unit: usd
-    frequency: monthly
-entities:
-  - entity_type: region
-    coverage: universe
-  - entity_type: product
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 parked: true

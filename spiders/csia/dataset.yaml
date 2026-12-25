@@ -1,0 +1,21 @@
+version: '1'
+source_id: csia
+datasets:
+- command: run_csia
+  dataset_id: csia.main
+  columns:
+  - name: title
+    type: str
+    description: Page or article title
+  - name: description
+    type: str
+    description: Page or article description
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source name
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

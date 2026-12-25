@@ -1,0 +1,21 @@
+version: '1'
+source_id: kitco
+datasets:
+- command: run_kitco
+  dataset_id: kitco.main
+  columns:
+  - name: title
+    type: str
+    description: Metal price title
+  - name: description
+    type: str
+    description: Description text
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source identifier
+  - name: scraped_at
+    type: str
+    description: Scrape timestamp

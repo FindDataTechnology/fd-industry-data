@@ -1,0 +1,8 @@
+version: '1'
+source_id: moa-variety-approval
+bindings: []
+entities:
+- entity_type: organization
+  coverage: subset
+- entity_type: crop_variety
+  coverage: subset

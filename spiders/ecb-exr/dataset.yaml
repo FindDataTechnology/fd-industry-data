@@ -1,0 +1,40 @@
+version: '1'
+source_id: ecb-exr
+datasets:
+- command: run_ecb_exr
+  dataset_id: ecb-exr.main
+  columns:
+  - name: period
+    type: string
+    description: Observation period (e.g. 2020-01 for monthly series)
+  - name: value
+    type: float
+    description: Exchange rate (currency units per EUR, rounded to 6 decimals; null
+      when missing)
+  - name: series_key
+    type: string
+    description: Full EXR series key (e.g. M.CNY.EUR.SP00.A)
+  - name: freq
+    type: string
+    description: Frequency code (M = monthly, D = daily)
+  - name: currency
+    type: string
+    description: Quoted currency code (e.g. CNY)
+  - name: currency_denom
+    type: string
+    description: Denominator currency code (EUR)
+  - name: exr_type
+    type: string
+    description: Exchange rate type code (SP00 = spot)
+  - name: exr_suffix
+    type: string
+    description: Series suffix code (A = average)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

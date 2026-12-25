@@ -1,0 +1,30 @@
+version: '1'
+source_id: boxofficemojo
+datasets:
+- command: run_boxofficemojo
+  dataset_id: boxofficemojo.main
+  columns:
+  - name: year
+    type: int
+    description: Year of the ranking page
+  - name: week
+    type: int
+    description: ISO week number (reserved for weekly pages; null on yearly rows)
+  - name: rank
+    type: int
+    description: Rank on the yearly ranking (1 = highest gross)
+  - name: title
+    type: string
+    description: Release title
+  - name: gross
+    type: int
+    description: Yearly gross in USD as shown on the page
+  - name: url
+    type: string
+    description: Source year-page URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

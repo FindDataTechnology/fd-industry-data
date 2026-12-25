@@ -1,0 +1,34 @@
+version: '1'
+source_id: noaa-ncei
+datasets:
+- command: run_noaa_ncei
+  dataset_id: noaa-ncei.main
+  period_field: date
+  columns:
+  - name: station
+    type: string
+    description: GHCN station identifier (e.g. USW00023174)
+  - name: date
+    type: string
+    description: Observation date YYYY-MM-DD
+  - name: tmax
+    type: float
+    description: Daily maximum temperature in Celsius (converted from GHCN 0.1-degree
+      units; null when missing)
+  - name: tmin
+    type: float
+    description: Daily minimum temperature in Celsius (converted from GHCN 0.1-degree
+      units; null when missing)
+  - name: prcp
+    type: float
+    description: Daily precipitation in mm (converted from GHCN 0.1-mm units; null
+      when missing)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

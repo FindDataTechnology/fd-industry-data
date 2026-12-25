@@ -1,0 +1,12 @@
+version: '1'
+source_id: cncotton
+bindings:
+- column: value
+  concept: agriculture.cotton_market_report
+  entity_type: product
+  measure: value
+  unit: mixed
+  frequency: month
+entities:
+- entity_type: product
+  coverage: subset

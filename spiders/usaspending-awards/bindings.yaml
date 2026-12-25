@@ -1,0 +1,12 @@
+version: '1'
+source_id: usaspending-awards
+bindings:
+- column: obligated_amount
+  concept: government.obligated_amount
+  entity_type: industry
+  measure: value
+  unit: USD
+  frequency: monthly
+entities:
+- entity_type: industry
+  coverage: universe

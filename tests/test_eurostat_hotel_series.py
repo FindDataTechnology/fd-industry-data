@@ -212,7 +212,11 @@ def test_manifest_declares_each_command_with_a_limit_param(manifest, command):
     assert len(entries) == 1, f"{command} must be declared exactly once"
     entry = entries[0]
     assert [p["name"] for p in entry["parameters"]] == ["limit"]
-    assert [c["name"] for c in entry["columns"]] == list(COLUMNS)
+    # 列声明在 L2 dataset.yaml（数据分层契约 v0 §4），不在 L1 manifest
+    from fd_industry_data import manifest_layers as ml
+
+    cols = ml.columns_for_command(UNIT, command, manifest=manifest)
+    assert [c["name"] for c in cols] == list(COLUMNS)
 
 
 def test_hotel_commands_stay_out_of_the_scheduled_name():

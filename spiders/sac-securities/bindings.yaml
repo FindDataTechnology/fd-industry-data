@@ -1,0 +1,18 @@
+version: '1'
+source_id: sac-securities
+bindings:
+- column: value
+  concept: securities_industry.operating_revenue
+  entity_type: industry
+  measure: amount
+  unit: currency_cny
+  frequency: monthly
+- column: value
+  concept: securities_industry.net_profit
+  entity_type: industry
+  measure: amount
+  unit: currency_cny
+  frequency: monthly
+entities:
+- entity_type: industry
+  coverage: universe

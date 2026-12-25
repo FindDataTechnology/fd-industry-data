@@ -1,0 +1,37 @@
+version: '1'
+source_id: spb-express
+datasets:
+- command: run_spb_express
+  dataset_id: spb-express.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: 期号 YYYY-MM（累计口径截止月）
+  - name: title
+    type: string
+    description: 文章标题
+  - name: url
+    type: string
+    description: 文章页 URL（https）
+  - name: expr_volume
+    type: float
+    description: 快递业务量累计完成（亿件）
+  - name: revenue
+    type: float
+    description: 快递业务收入累计完成（亿元）
+  - name: cr8
+    type: float
+    description: 快递品牌集中度指数 CR8（优先业务量口径；旧版为单一集中度指数）
+  - name: growth_yoy
+    type: string
+    description: 累计同比增速摘要（业务量/收入）
+  - name: channel
+    type: string
+    description: 栏目（运行情况 / 发展指数）
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: string
+    description: 数据来源文章页 URL（https）

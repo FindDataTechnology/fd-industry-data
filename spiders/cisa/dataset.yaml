@@ -1,0 +1,51 @@
+version: '1'
+source_id: cisa
+datasets:
+- command: run_cisa
+  dataset_id: cisa.run_cisa
+  columns:
+  - name: id
+    type: integer
+    description: Primary key
+  - name: title
+    type: string
+    description: Page title
+  - name: description
+    type: string
+    description: Page description
+  - name: url
+    type: string
+    description: Source URL
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp
+- command: get_chinaisa_data
+  dataset_id: cisa.get_chinaisa_data
+  columns:
+  - name: report_type
+    type: string
+    description: 稿件类型（旬报 / 周价格指数 / 统计发布）
+  - name: title
+    type: string
+    description: 稿件标题
+  - name: publish_date
+    type: string
+    description: 发布日期 (YYYY-MM-DD)
+  - name: url
+    type: string
+    description: 稿件详情/附件链接
+  - name: value
+    type: float
+    description: 数值（列表层不可解析，为空）
+  - name: unit
+    type: string
+    description: 单位（列表层不可解析，为空）
+  - name: scraped_at
+    type: string
+    description: ISO timestamp
+  - name: source_url
+    type: string
+    description: 栏目列表页 URL

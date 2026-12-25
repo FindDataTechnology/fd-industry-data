@@ -1,0 +1,12 @@
+version: '1'
+source_id: gb-standards
+bindings:
+- column: state
+  concept: standard.status
+  entity_type: standard
+  measure: value
+  unit: string
+  frequency: weekly
+entities:
+- entity_type: standard
+  coverage: universe

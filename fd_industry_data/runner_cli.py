@@ -44,7 +44,7 @@ import time
 import traceback
 from datetime import datetime
 
-from . import cancel_event
+from . import cancel_event, manifest_layers
 from .health import watermark
 from .writer import (
     _max_items, cancel_requested, finish_run, open_run_for, report_run, start_run)
@@ -757,7 +757,9 @@ def _run(argv: list[str] | None = None) -> int:
     # 数据期水位（harden-crawl-delivery 3.2）：行数会骗人——每天重写同一旧期的源
     # 行数漂亮、水位不动。字段名逐源声明（data_period_field），不猜通用键；
     # 声明了但取不到/不可归一，如实记 unavailable/unknown，不当作「没新数据」。
-    data_period_field = _manifest_field(src, content_dir, "data_period_field")
+    # L2 分层（数据分层契约 v0 §4）：period_field 声明在 dataset.yaml；
+    # 旧式 manifest 内联的 data_period_field 由 period_field_for 回退读取。
+    data_period_field = manifest_layers.period_field_for(Path(content_dir) / src)
     if data_period_field:
         wm = watermark.max_period(items, data_period_field)
         metrics = {**(metrics or {}), "watermark": {

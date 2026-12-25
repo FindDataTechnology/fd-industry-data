@@ -1,0 +1,37 @@
+version: '1'
+source_id: chinawuliu-logistics
+datasets:
+- command: run_chinawuliu_logistics
+  dataset_id: chinawuliu-logistics.main
+  period_field: period
+  columns:
+  - name: period
+    type: str
+    description: 期号（周指数 YYYY-MM-DD 报告日，月度指数 YYYY-MM）
+  - name: channel
+    type: str
+    description: 口径：weekly-freight / lpi / e-commerce
+  - name: index_name
+    type: str
+    description: 指数名称（中国公路物流运价指数 / 中国物流业景气指数 / 中国电商物流指数）
+  - name: value
+    type: float
+    description: 指数值
+  - name: yoy
+    type: str
+    description: 同比变化（带符号字符串，缺失为 null）
+  - name: mom
+    type: str
+    description: 环比变化（带符号字符串：周指数 %、LPI pp、电商指数 点；缺失为 null）
+  - name: title
+    type: str
+    description: 文章标题
+  - name: url
+    type: str
+    description: 文章 URL
+  - name: scraped_at
+    type: str
+    description: ISO8601 抓取时间
+  - name: source_url
+    type: str
+    description: 栏目入口 URL

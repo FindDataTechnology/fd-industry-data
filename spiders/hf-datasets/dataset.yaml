@@ -1,0 +1,33 @@
+version: '1'
+source_id: hf-datasets
+datasets:
+- command: run_hf_datasets
+  dataset_id: hf-datasets.main
+  columns:
+  - name: period
+    type: string
+    description: Calendar month of dataset createdAt (ISO yyyy-mm, UTC)
+  - name: new_datasets
+    type: int
+    description: Datasets created in the month within the sample (sample-scope count,
+      not hub-wide)
+  - name: sampled_total
+    type: int
+    description: Total datasets sampled in this run (row-level constant for reconciliation)
+  - name: malformed_skipped
+    type: int
+    description: Sampled entries dropped for missing/invalid createdAt (row-level
+      constant)
+  - name: endpoint_host
+    type: string
+    description: Host that actually served the sample (huggingface.co or hf-mirror.com
+      fallback)
+  - name: url
+    type: string
+    description: First listing-page request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

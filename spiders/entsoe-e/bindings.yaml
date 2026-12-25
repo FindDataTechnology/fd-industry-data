@@ -1,0 +1,12 @@
+version: '1'
+source_id: entsoe-e
+bindings:
+- column: quantity_mw
+  concept: energy.electricity_actual
+  entity_type: region
+  measure: value
+  unit: MW
+  frequency: hourly
+entities:
+- entity_type: region
+  coverage: universe

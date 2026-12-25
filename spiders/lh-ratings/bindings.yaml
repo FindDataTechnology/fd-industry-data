@@ -1,0 +1,11 @@
+version: '1'
+source_id: lh-ratings
+bindings:
+- column: entity_rating
+  concept: banking.issuer_credit_rating
+  entity_type: organization
+  measure: rating
+  frequency: irregular
+entities:
+- entity_type: organization
+  coverage: universe

@@ -1,0 +1,31 @@
+version: '1'
+source_id: dbnomics-api
+datasets:
+- command: run_dbnomics_api
+  dataset_id: dbnomics-api.main
+  period_field: period
+  columns:
+  - name: provider
+    type: str
+    description: Provider code (ECB, IMF, OECD, ESTAT)
+  - name: dataset
+    type: str
+    description: Dataset code (e.g. EXR exchange rates)
+  - name: series_code
+    type: str
+    description: Dot-separated series code (e.g. D.CNY.EUR.SP00.A)
+  - name: series_name
+    type: str
+    description: Human-readable series name from DBnomics
+  - name: period
+    type: str
+    description: Observation period start day (YYYY-MM-DD)
+  - name: value
+    type: float
+    description: Observation value; upstream 'NA' cells are omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from

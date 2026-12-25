@@ -1,0 +1,32 @@
+version: '1'
+source_id: fred-cpi
+datasets:
+- command: run_fred_cpi
+  dataset_id: fred-cpi.main
+  period_field: date
+  columns:
+  - name: series_id
+    type: string
+    description: FRED/BLS series id (CUSR0000SEFV = food away from home SA, CUSR0000SAF11
+      = food at home SA)
+  - name: series_name
+    type: string
+    description: Human-readable series label (e.g. CPI-U Food Away From Home (seasonally
+      adjusted))
+  - name: date
+    type: string
+    description: Observation date as published by FRED (YYYY-MM-DD; first day of the
+      month for these monthly series)
+  - name: value
+    type: float
+    description: CPI index level (1982-84=100, seasonally adjusted); upstream "."
+      missing cells produce no row
+  - name: source
+    type: string
+    description: Data source identifier (fred-cpi)
+  - name: url
+    type: string
+    description: Exact FRED CSV URL the series was fetched from
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

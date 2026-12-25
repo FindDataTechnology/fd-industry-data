@@ -11,7 +11,6 @@ schedule: "20 3 15 1 *"
 backoff_limit: 3
 limit: 1000
 data_period: year
-data_period_field: year
 scanner_mode: upstream-curated
 ranking_seed: [0.5, 0.5]
 functions:
@@ -26,34 +25,3 @@ functions:
         type: int
         required: false
         description: "Maximum rows returned (deterministic province order, then year desc)"
-    columns:
-      - name: region_code
-        type: string
-        description: NBS 12-digit province code
-      - name: region_name
-        type: string
-        description: Province name (zh)
-      - name: year
-        type: string
-        description: Data year YYYY
-      - name: caliber
-        type: string
-        description: urban | rural
-      - name: caliber_name_zh
-        type: string
-        description: Caliber Chinese name
-      - name: value
-        type: float
-        description: Per-capita annual consumption expenditure in yuan
-      - name: unit
-        type: string
-        description: 元
-      - name: source
-        type: string
-        description: Constant cn-province-consumption
-      - name: source_url
-        type: string
-        description: Request URL
-      - name: scraped_at
-        type: string
-        description: ISO timestamp

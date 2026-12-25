@@ -1,0 +1,12 @@
+version: '1'
+source_id: socrata-chicago
+bindings:
+- column: bus_rides_total
+  concept: transport.monthly_ridership
+  entity_type: region
+  measure: value
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

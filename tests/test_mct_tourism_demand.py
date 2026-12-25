@@ -323,9 +323,12 @@ def test_bulletin_before_min_year_is_skipped(monkeypatch):
 def test_manifest_declares_every_emitted_column():
     import yaml
 
-    manifest = yaml.safe_load(
-        (ROOT / "spiders" / "mct-tourism-demand" / "manifest.yaml").read_text("utf-8"))
-    declared = {c["name"] for c in manifest["functions"][0]["columns"]}
+    from fd_industry_data import manifest_layers as ml
+
+    unit = ROOT / "spiders" / "mct-tourism-demand"
+    manifest = yaml.safe_load((unit / "manifest.yaml").read_text("utf-8"))
+    # 列声明在 L2 dataset.yaml（数据分层契约 v0 §4），不在 L1 manifest
+    declared = {c["name"] for c in ml.columns_for_command(unit)}
     emitted = set(_parse(D2026_Q3)[0])
     assert emitted <= declared
     assert manifest["functions"][0]["command"] == "run_mct_tourism_demand"

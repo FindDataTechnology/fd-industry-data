@@ -1,0 +1,12 @@
+version: '1'
+source_id: clinicaltrials
+bindings:
+- column: total_count
+  concept: industry.monthly_operation_metric
+  entity_type: region
+  measure: value
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

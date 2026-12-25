@@ -1,0 +1,12 @@
+version: '1'
+source_id: data
+bindings:
+- column: title
+  concept: document.title
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: on_demand
+entities:
+- entity_type: organization
+  coverage: universe

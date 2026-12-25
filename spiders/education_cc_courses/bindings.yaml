@@ -1,0 +1,11 @@
+version: '1'
+source_id: education_cc_courses
+bindings: []
+entities:
+- entity_type: resource
+  coverage: universe
+- entity_type: platform
+  coverage: explicit
+  codes:
+  - edu.platform.ocw-mit
+  - edu.platform.openedx-ol-library

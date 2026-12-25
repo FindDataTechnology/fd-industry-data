@@ -1,0 +1,12 @@
+version: '1'
+source_id: jp-estat
+bindings:
+- column: value
+  concept: demographics.population
+  entity_type: country
+  measure: value
+  unit: person
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

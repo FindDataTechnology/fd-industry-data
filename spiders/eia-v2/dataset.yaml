@@ -1,0 +1,41 @@
+version: '1'
+source_id: eia-v2
+datasets:
+- command: run_eia_v2
+  dataset_id: eia-v2.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Hour in YYYY-MM-DDTHH (UTC, EIA dateFormat YYYY-MM-DD"T"HH24)
+  - name: respondent
+    type: string
+    description: EIA balancing-authority code (e.g. CISO)
+  - name: respondent_name
+    type: string
+    description: Balancing-authority display name (e.g. California Independent System
+      Operator)
+  - name: series_type
+    type: string
+    description: Series code - D demand / DF day-ahead demand forecast / NG net generation
+      / TI total interchange
+  - name: series_type_name
+    type: string
+    description: Series code display name
+  - name: value
+    type: float
+    description: Series value in megawatthours (upstream string parsed to float; null
+      when unparsable)
+  - name: unit
+    type: string
+    description: Unit as reported by EIA (megawatthours)
+  - name: url
+    type: string
+    description: Source request URL with the api_key masked as *** (no credentials
+      in row data)
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

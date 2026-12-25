@@ -1,0 +1,6 @@
+version: '1'
+source_id: jp-yahoo-events
+bindings: []
+entities:
+- entity_type: stock
+  coverage: universe

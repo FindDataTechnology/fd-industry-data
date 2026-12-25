@@ -1,0 +1,18 @@
+version: '1'
+source_id: open-meteo
+bindings:
+- column: temperature_2m_mean
+  concept: weather.temperature
+  entity_type: region
+  measure: value
+  unit: celsius
+  frequency: daily
+- column: precipitation_sum
+  concept: weather.precipitation
+  entity_type: region
+  measure: value
+  unit: mm
+  frequency: daily
+entities:
+- entity_type: region
+  coverage: universe

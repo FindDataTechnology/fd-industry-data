@@ -8,8 +8,6 @@ ranking_seed:
 - 0.5
 - 0.5
 functions: []
-concepts: []
-entities: []
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 parked: true

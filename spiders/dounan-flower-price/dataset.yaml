@@ -1,0 +1,42 @@
+version: '1'
+source_id: dounan-flower-price
+datasets:
+- command: run_dounan_flower_price
+  dataset_id: dounan-flower-price.quotes
+  title: 昆明斗南花卉市场日价
+  period_field: price_date
+  columns:
+  - name: price_date
+    type: str
+    description: 价格日期 (ISO, from the report title — NOT the publish date; the source
+      publishes T+1)
+  - name: publish_date
+    type: str
+    description: 发布日期 (from the list page span, YYYY-MM-DD)
+  - name: item
+    type: str
+    description: 品种品名 (e.g. 红玫瑰（单头）, 金鱼草, 绣球)
+  - name: unit
+    type: str
+    description: 计量单位 (元/枝 / 元/把 / 元/扎 / 元/盆 …), as published and not normalized
+  - name: price_high
+    type: float
+    description: 最高价; None when the source omits it — never 0-filled
+  - name: price_low
+    type: float
+    description: 最低价; None when the source omits it — never 0-filled
+  - name: price_avg
+    type: float
+    description: 均价 (as published; never derived from high/low); None when omitted
+  - name: report_title
+    type: str
+    description: 文章标题 (云南昆明斗南花卉市场YYYY年M月D日花卉价格信息)
+  - name: report_url
+    type: str
+    description: 正文页 URL the row was parsed from
+  - name: source
+    type: str
+    description: 固定 dounan-flower-price
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

@@ -65,6 +65,8 @@ CANDIDATE_KEYS = ("period", "month", "year", "trade_date", "price_date", "date")
 def manifest_meta() -> dict[str, dict]:
     import yaml
 
+    from fd_industry_data import manifest_layers as ml
+
     out: dict[str, dict] = {}
     for m in sorted((REPO / "spiders").glob("*/manifest.yaml")):
         try:
@@ -74,7 +76,8 @@ def manifest_meta() -> dict[str, dict]:
         out[m.parent.name] = {
             "path": m,
             "data_period": str(data.get("data_period") or "").strip().lower(),
-            "declared": data.get("data_period_field"),
+            # L2：period_field 在 dataset.yaml（回退旧 manifest 的 data_period_field）
+            "declared": ml.period_field_for(m.parent, manifest=data),
         }
     return out
 
@@ -126,7 +129,24 @@ def choose(source: str, meta: dict, items: list) -> tuple[str | None, str]:
 
 
 def apply(meta: dict, field: str) -> bool:
+    import yaml
+
+    from fd_industry_data import manifest_layers as ml
+
     path: Path = meta["path"]
+    # L2 分层（数据分层契约 v0 §4）：已拆的源把 period_field 写进 dataset.yaml
+    # 第一份 dataset；没有 dataset.yaml 的旧式源仍写 manifest 内联字段。
+    spec_path = ml.dataset_path(path.parent)
+    if spec_path.is_file():
+        doc = yaml.safe_load(spec_path.read_text()) or {}
+        datasets = doc.get("datasets") or []
+        if not datasets or not isinstance(datasets[0], dict):
+            return False
+        if datasets[0].get("period_field"):
+            return False
+        datasets[0]["period_field"] = field
+        spec_path.write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False))
+        return True
     text = path.read_text()
     if re.search(r"^data_period_field:", text, re.M):
         return False

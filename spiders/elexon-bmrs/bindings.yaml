@@ -1,0 +1,12 @@
+version: '1'
+source_id: elexon-bmrs
+bindings:
+- column: temperature
+  concept: energy.temperature_outturn
+  entity_type: region
+  measure: value
+  unit: celsius
+  frequency: daily
+entities:
+- entity_type: region
+  coverage: universe

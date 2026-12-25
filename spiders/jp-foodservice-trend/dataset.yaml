@@ -1,0 +1,45 @@
+version: '1'
+source_id: jp-foodservice-trend
+datasets:
+- command: run_jp_foodservice_trend
+  dataset_id: jp-foodservice-trend.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Data month (YYYY-MM), read from the workbook's 月 column labels on
+      the 全店 sheet
+  - name: segment
+    type: string
+    description: 业态 (upstream 全店 row label, whitespace-normalised) — 全体 / ファーストフード
+      / ファミリーレストラン / パブレストラン/居酒屋 / ディナーレストラン / 喫茶 / その他
+  - name: sales_yoy
+    type: float
+    description: ａ．売上高前年同月比 — sales in the data month ÷ sales in the same month of
+      the previous year (ratio, 1.0 = flat; not converted to percent)
+  - name: store_count_yoy
+    type: float
+    description: ｂ．店舗数前年同月比 — store count ratio to the same month of the previous
+      year (全店 basis, includes new openings)
+  - name: customer_count_yoy
+    type: float
+    description: ｃ．利用客数前年同月比 — customer count ratio to the same month of the previous
+      year
+  - name: spend_per_customer_yoy
+    type: float
+    description: ｄ．客単価前年同月比 — spend per customer ratio to the same month of the previous
+      year
+  - name: edition
+    type: string
+    description: Report edition that supplied the row (YYYY-MM, e.g. 2026-09). Overlapping
+      months are deduped to the newest edition; lets a row be traced to the workbook
+      revision that won
+  - name: url
+    type: string
+    description: Source monthly Excel URL the row was parsed from
+  - name: source
+    type: string
+    description: Data source identifier (fixed jp-foodservice-trend)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch (UTC)

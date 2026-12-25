@@ -1,0 +1,12 @@
+version: '1'
+source_id: xsj-ratings
+bindings:
+- column: issuer_rating
+  concept: banking.credit_rating
+  entity_type: bank
+  measure: rating
+  unit: rating_grade
+  frequency: irregular
+entities:
+- entity_type: bank
+  coverage: bank_issuers_in_scope

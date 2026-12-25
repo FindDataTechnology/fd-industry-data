@@ -1,0 +1,12 @@
+version: '1'
+source_id: tariff-hs-rates
+bindings:
+- column: rate
+  concept: trade.tariff_rate
+  entity_type: product
+  measure: rate
+  unit: percent
+  frequency: annual
+entities:
+- entity_type: product
+  coverage: hs_china

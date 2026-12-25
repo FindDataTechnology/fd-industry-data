@@ -1,0 +1,18 @@
+version: '1'
+source_id: sc-gd-stats
+bindings:
+- column: indicator
+  concept: economic.indicator_name
+  entity_type: region
+  measure: value
+  unit: string
+  frequency: monthly
+- column: value
+  concept: economic.indicator_value
+  entity_type: region
+  measure: value
+  unit: mixed
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

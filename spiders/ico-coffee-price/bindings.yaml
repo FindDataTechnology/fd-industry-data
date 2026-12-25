@@ -1,0 +1,12 @@
+version: '1'
+source_id: ico-coffee-price
+bindings:
+- column: icip
+  concept: price.coffee.ico.daily
+  entity_type: country
+  measure: value
+  unit: us_cents_per_lb
+  frequency: daily
+entities:
+- entity_type: country
+  coverage: universe

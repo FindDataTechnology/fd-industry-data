@@ -1,0 +1,24 @@
+version: '1'
+source_id: fred-data
+datasets:
+- command: run_fred_data
+  dataset_id: fred-data.main
+  columns:
+  - name: series_id
+    type: str
+    description: FRED series identifier
+  - name: title
+    type: str
+    description: Series title
+  - name: description
+    type: str
+    description: Series description
+  - name: url
+    type: str
+    description: Series URL on FRED
+  - name: frequency
+    type: str
+    description: Data frequency (Quarterly, Monthly, etc.)
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

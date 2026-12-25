@@ -29,41 +29,6 @@ functions:
         type: int
         required: false
         description: Maximum number of ranking rows to return (latest year first)
-    columns:
-      - name: year
-        type: int
-        description: Year of the ranking page
-      - name: week
-        type: int
-        description: ISO week number (reserved for weekly pages; null on yearly rows)
-      - name: rank
-        type: int
-        description: Rank on the yearly ranking (1 = highest gross)
-      - name: title
-        type: string
-        description: Release title
-      - name: gross
-        type: int
-        description: Yearly gross in USD as shown on the page
-      - name: url
-        type: string
-        description: Source year-page URL for the row
-      - name: source
-        type: string
-        description: Data source identifier
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: gross
-    concept: entertainment.box_office_gross
-    entity_type: movie
-    measure: value
-    unit: usd
-    frequency: weekly
-entities:
-  - entity_type: movie
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

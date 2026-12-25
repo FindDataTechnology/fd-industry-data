@@ -10,10 +10,4 @@ functions:
 - command: run_tencent_smoke
   description: Return one row with hostname and timestamp (no network)
   frequency: on_demand
-  columns:
-  - name: host
-    type: str
-    description: Hostname of the executing site
-concepts: []
-entities: []
 parked: true

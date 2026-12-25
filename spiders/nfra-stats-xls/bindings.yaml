@@ -1,0 +1,12 @@
+version: '1'
+source_id: nfra-stats-xls
+bindings:
+- column: value
+  concept: banking.regulatory_indicator
+  entity_type: organization_category
+  measure: value
+  unit: mixed
+  frequency: quarterly
+entities:
+- entity_type: organization_category
+  coverage: universe

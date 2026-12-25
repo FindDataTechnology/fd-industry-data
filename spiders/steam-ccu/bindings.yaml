@@ -1,0 +1,12 @@
+version: '1'
+source_id: steam-ccu
+bindings:
+- column: ccu
+  concept: entertainment.game_online_population
+  entity_type: product
+  measure: ccu
+  unit: players
+  frequency: daily
+entities:
+- entity_type: product
+  coverage: universe

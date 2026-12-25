@@ -1,0 +1,18 @@
+version: '1'
+source_id: noaa-swpc
+bindings:
+- column: daily_max_kp
+  concept: space.planetary_k_index
+  entity_type: world
+  measure: max
+  unit: kp_index
+  frequency: daily
+- column: daily_avg_kp
+  concept: space.planetary_k_index
+  entity_type: world
+  measure: value
+  unit: kp_index
+  frequency: daily
+entities:
+- entity_type: world
+  coverage: universe

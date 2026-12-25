@@ -1,0 +1,21 @@
+version: '1'
+source_id: wire-finddatatech-cloud
+datasets:
+- command: run_wire_finddatatech_cloud
+  dataset_id: wire-finddatatech-cloud.main
+  columns:
+  - name: service
+    type: string
+    description: Service identifier as reported by the endpoint
+  - name: status
+    type: string
+    description: Health status as reported by the endpoint
+  - name: version
+    type: string
+    description: Service version as reported by the endpoint
+  - name: url
+    type: string
+    description: Endpoint URL the row was read from
+  - name: scraped_at
+    type: string
+    description: Scrape timestamp (UTC ISO8601)

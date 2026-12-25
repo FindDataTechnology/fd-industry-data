@@ -1,0 +1,12 @@
+version: '1'
+source_id: dbnomics-api
+bindings:
+- column: value
+  concept: economic.exchange_rate
+  entity_type: country
+  measure: value
+  unit: rate
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

@@ -1,0 +1,45 @@
+version: '1'
+source_id: stock-zygc
+datasets:
+- command: run_stock_zygc
+  dataset_id: stock-zygc.main
+  columns:
+  - name: source
+    type: string
+    description: Data source identifier ("stock-zygc")
+  - name: symbol
+    type: string
+    description: Stock code as requested (SH600000/SZ000001 form)
+  - name: report_date
+    type: string
+    description: Report period date YYYY-MM-DD (upstream REPORT_DATE "2026-06-30 00:00:00"
+      date part)
+  - name: segment_type
+    type: string
+    description: Segment classification (industry|product|region; upstream MAINOP_TYPE
+      1/2/3, mapping evidence in README §2)
+  - name: segment_name
+    type: string
+    description: Segment name as upstream ITEM_NAME verbatim (e.g. 茅台酒 / 国内 / 酒类)
+  - name: main_income
+    type: float
+    description: Main business income in CNY (upstream MAIN_BUSINESS_INCOME; null
+      when undisclosed)
+  - name: income_ratio
+    type: float
+    description: Income share in percent 0-100 (upstream MBI_RATIO decimal fraction
+      x100; null when undisclosed)
+  - name: main_profit
+    type: float
+    description: Main business profit in CNY (upstream MAIN_BUSINESS_RPOFIT — upstream
+      typo preserved; null when undisclosed)
+  - name: gross_margin
+    type: float
+    description: Gross profit margin in percent 0-100 (upstream GROSS_RPOFIT_RATIO
+      — upstream typo preserved — decimal fraction x100; null when undisclosed)
+  - name: source_url
+    type: string
+    description: Source request URL for the rows (per-symbol PageAjax endpoint)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

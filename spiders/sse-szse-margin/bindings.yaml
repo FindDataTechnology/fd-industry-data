@@ -1,0 +1,24 @@
+version: '1'
+source_id: sse-szse-margin
+bindings:
+- column: rzye
+  concept: market.margin_rz_balance
+  entity_type: market
+  measure: balance
+  unit: currency_cny
+  frequency: daily
+- column: rqye
+  concept: market.margin_rq_balance
+  entity_type: market
+  measure: balance
+  unit: currency_cny
+  frequency: daily
+- column: rzrqye
+  concept: market.margin_total
+  entity_type: market
+  measure: balance
+  unit: currency_cny
+  frequency: daily
+entities:
+- entity_type: market
+  coverage: universe

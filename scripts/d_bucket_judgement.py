@@ -35,6 +35,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
+from fd_industry_data import manifest_layers as ml  # noqa: E402
 from fd_industry_data.health.watermark import judge, max_period  # noqa: E402
 
 MIN_OK_RUNS = 5
@@ -79,7 +80,7 @@ def manifests(repo: Path = REPO) -> dict[str, dict]:
             continue
         out[path.parent.name] = {
             "data_period": str(data.get("data_period") or "").strip().lower() or None,
-            "field": (data.get("data_period_field") or None),
+            "field": ml.period_field_for(path.parent, manifest=data),
             "schedule": str(data.get("schedule") or "").strip() or None,
         }
     return out

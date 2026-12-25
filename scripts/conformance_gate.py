@@ -29,6 +29,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 import triage_audit  # noqa: E402
 import validate_manifests  # noqa: E402
+from fd_industry_data import manifest_layers as ml  # noqa: E402
 
 MANIFEST_PROTOCOL = "output/manifest-drafts/MANIFEST-PROTOCOL.md"
 
@@ -337,6 +338,19 @@ def _declared_command_units(root: Path) -> list[str]:
     return hits
 
 
+def _l2_columns_for(spider_dir: Path, command: str) -> list | None:
+    """L2 dataset.yaml 里该 command 的列声明；没有对应 dataset 时返回 None。
+
+    数据分层契约 v0 §4：columns 属于 L2 DatasetSpec，拆在 dataset.yaml；这里仍做
+    与 manifest 内联 columns 相同的形状校验（协议 schema 要求 list of {name, ...}）。
+    """
+    for ds in ml.datasets_for(spider_dir):
+        if ds.get("command") == command:
+            cols = ds.get("columns")
+            return cols if isinstance(cols, list) else []
+    return None
+
+
 def _declared_param_units(root: Path) -> list[str]:
     """Units whose manifest declares parameters the entry point cannot receive."""
     import yaml
@@ -363,11 +377,18 @@ def _declared_param_units(root: Path) -> list[str]:
                             f"{command} {shape_err}")
                 continue
             # columns is also list-typed in the protocol schema; dict-form there
-            # breaks load_catalog the same way.
+            # breaks load_catalog the same way. 声明在 L2 dataset.yaml（契约 v0 §4），
+            # 仍留在 manifest 里的内联 columns 用同一形状规则一起查。
             _, cols_err = _declared_names(entry, "columns")
             if cols_err:
                 hits.append(f"{root.name}/spiders/{manifest.parent.name}: "
                             f"{command} {cols_err}")
+            spec_cols = _l2_columns_for(manifest.parent, command)
+            if spec_cols is not None:
+                _, l2_err = _declared_names({"columns": spec_cols}, "columns")
+                if l2_err:
+                    hits.append(f"{root.name}/spiders/{manifest.parent.name}: "
+                                f"{command} dataset.yaml {l2_err}")
             if not names:
                 continue
             if command not in by_def:

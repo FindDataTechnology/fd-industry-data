@@ -1,0 +1,36 @@
+version: '1'
+source_id: chinabond-yield-curve
+datasets:
+- command: run_chinabond_yield_curve
+  dataset_id: chinabond-yield-curve.main
+  period_field: date
+  columns:
+  - name: date
+    type: string
+    description: Curve date (YYYY-MM-DD; upstream 日期 normalized from YYYY/MM/DD)
+  - name: curve_id
+    type: string
+    description: ChinaBond curve definition id (upstream ycDefId from queryTree)
+  - name: curve_name
+    type: string
+    description: Curve name — 二级资本债(AAA-/AA＋/AA/AA-/A＋/A) or 总损失吸收能力非资本债(AAA-); rating
+      brackets kept as published
+  - name: tenor_label
+    type: string
+    description: Standard tenor label as published (0d / 1m / 3m / 6m / 9m / 1y /
+      2y … 15y)
+  - name: tenor_years
+    type: float
+    description: Standard tenor in years as published (upstream 标准期限(年))
+  - name: yield_pct
+    type: float
+    description: Yield to maturity at that tenor in percent (upstream 收益率(%))
+  - name: unit
+    type: string
+    description: Unit of yield (constant "%")
+  - name: source
+    type: string
+    description: Data source identifier (constant "chinabond-yield-curve")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

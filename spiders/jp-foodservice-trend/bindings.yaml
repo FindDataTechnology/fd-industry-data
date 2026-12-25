@@ -1,0 +1,32 @@
+version: '1'
+source_id: jp-foodservice-trend
+bindings:
+- column: sales_yoy
+  concept: restaurant.foodservice_jp.sales_yoy
+  entity_type: industry
+  measure: index
+  unit: ratio_yoy
+  frequency: monthly
+- column: store_count_yoy
+  concept: restaurant.foodservice_jp.store_count_yoy
+  entity_type: industry
+  measure: index
+  unit: ratio_yoy
+  frequency: monthly
+- column: customer_count_yoy
+  concept: restaurant.foodservice_jp.customer_count_yoy
+  entity_type: industry
+  measure: index
+  unit: ratio_yoy
+  frequency: monthly
+- column: spend_per_customer_yoy
+  concept: restaurant.foodservice_jp.spend_per_customer_yoy
+  entity_type: industry
+  measure: index
+  unit: ratio_yoy
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe
+- entity_type: industry
+  coverage: universe

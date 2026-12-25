@@ -1,0 +1,37 @@
+version: '1'
+source_id: moa-fishery
+datasets:
+- command: run_moa_fishery
+  dataset_id: moa-fishery.main
+  period_field: period
+  columns:
+  - name: period
+    type: str
+    description: 数据期间 — 月度累计为累计终点月 YYYY-MM（如 2026-09），年度为 YYYY（如 2025）
+  - name: granularity
+    type: str
+    description: 粒度 — cumulative_month=年内月度累计行；year=年度公报行；两类绝不合并
+  - name: cumulative_month
+    type: int
+    description: 累计到第几个月（1..N 的 N），仅 cumulative_month 行有值；年度行为 None
+  - name: item
+    type: str
+    description: 指标名（总产量 / 海水养殖 / 海洋捕捞 / 淡水养殖 / 淡水捕捞 / 养殖 / 捕捞 / 海水产品 / 淡水产品）
+  - name: value
+    type: float
+    description: 产量（万吨），取不到的字段为 None，绝不填 0
+  - name: unit
+    type: str
+    description: 计量单位（固定 万吨）
+  - name: yoy_pct
+    type: float
+    description: 同比涨跌幅（%），signed；下降=-，增长=+；原文缺失或不可解析=None
+  - name: title
+    type: str
+    description: 文章标题（列表页 title）
+  - name: source_url
+    type: str
+    description: 正文页 URL
+  - name: scraped_at
+    type: str
+    description: ISO 时间戳（提取时刻）

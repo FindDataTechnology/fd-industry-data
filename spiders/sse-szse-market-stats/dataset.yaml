@@ -1,0 +1,34 @@
+version: '1'
+source_id: sse-szse-market-stats
+datasets:
+- command: run_sse_szse_market_stats
+  dataset_id: sse-szse-market-stats.main
+  period_field: trade_date
+  columns:
+  - name: source
+    type: string
+    description: Data source identifier (constant "sse-szse-market-stats")
+  - name: exchange
+    type: string
+    description: Exchange of the row ("SSE" | "SZSE")
+  - name: trade_date
+    type: string
+    description: Trading day in YYYY-MM-DD (latest trading day; SZSE walks back over
+      weekends/holidays)
+  - name: turnover_amount
+    type: float
+    description: Market stock turnover in yuan (both exchanges' 亿元 headline figures
+      x 1e8)
+  - name: turnover_volume
+    type: float
+    description: Market stock traded volume in shares (亿股 x 1e8)
+  - name: avg_pe
+    type: float
+    description: Market average PE ratio (倍, pass-through); null when the valuation
+      column is missing upstream
+  - name: source_url
+    type: string
+    description: Source request URL for the row
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

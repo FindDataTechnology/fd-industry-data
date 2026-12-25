@@ -1,0 +1,21 @@
+version: '1'
+source_id: cqvip
+datasets:
+- command: run_cqvip
+  dataset_id: cqvip.main
+  columns:
+  - name: title
+    type: str
+    description: Document or page title
+  - name: description
+    type: str
+    description: Page or document description
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source name
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

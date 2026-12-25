@@ -4,7 +4,6 @@ schedule: "11 4 4,14,24 * *"
 # 低频源：一次抖动就是整窗空档（月/季/年），故给 3 次重试。
 backoff_limit: 3
 data_period: month
-data_period_field: period   # 水位字段（harden-crawl-delivery 3.3）：逐源声明并已在最近一次成功运行上验证可归一
 label: 国家统计局综合数据
 source_url: https://www.stats.gov.cn/
 data_url: https://data.stats.gov.cn/
@@ -58,38 +57,6 @@ functions:
         type: int
         required: false
         description: 最多返回行数（默认 100）
-    columns:
-      - name: period
-        type: str
-        description: 旬区间（如 2026-09-11~2026-09-20）
-      - name: category
-        type: str
-        description: 品类分组（取自文章表内分类行）
-      - name: product_name
-        type: str
-        description: 产品名称（含规格型号）
-      - name: price
-        type: float
-        description: 本期价格（元）；「—」/空记 null
-      - name: price_unit
-        type: str
-        description: 计价单位（吨、千克等，取自「单位」列）
-      - name: price_change
-        type: float
-        description: 比上期价格涨跌（元）；「—」/空记 null
-      - name: mom_pct
-        type: str
-        description: 涨跌幅（%，比上期）；「—」/空记 null
-      - name: yoy_pct
-        type: str
-        description: 同比涨幅（%，当前表头无此列，恒为 null，留作表头扩展）
-      - name: scraped_at
-        type: str
-        description: 抓取时间（ISO格式）
-      - name: source_url
-        type: str
-        description: 文章 URL（www.stats.gov.cn/sj/zxfb/…）
-
 columns:
   - name: period
     type: str

@@ -16,7 +16,6 @@ backoff_limit: 3
 # England 这类国家级行），得改 spider 加 region 过滤，不是调 limit 能解决的。
 limit: 20000
 data_period: month
-data_period_field: month   # 水位字段（harden-crawl-delivery 3.3）：逐源声明并已在最近一次成功运行上验证可归一
 scanner_mode: upstream-curated
 ranking_seed: [0.5, 0.5]
 functions:
@@ -28,44 +27,6 @@ functions:
         type: int
         required: false
         description: "Maximum rows from the head sample (file order: region alphabetical, then date ascending)"
-    columns:
-      - name: region
-        type: string
-        description: Region name (RegionName column)
-      - name: area_code
-        type: string
-        description: ONS area code (AreaCode column)
-      - name: month
-        type: string
-        description: Month label YYYY-MM (normalized from dd/mm/YYYY Date column)
-      - name: average_price
-        type: float
-        description: Average price in GBP (AveragePrice column, null when missing)
-      - name: index
-        type: float
-        description: House price index level (Index column, null when missing)
-      - name: sales_volume
-        type: float
-        description: Sales volume (SalesVolume column, null when missing)
-      - name: url
-        type: string
-        description: Source file URL for the row
-      - name: source
-        type: string
-        description: Data source identifier
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: average_price
-    concept: property.average_price
-    entity_type: region
-    measure: value
-    unit: gbp
-    frequency: monthly
-entities:
-  - entity_type: region
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

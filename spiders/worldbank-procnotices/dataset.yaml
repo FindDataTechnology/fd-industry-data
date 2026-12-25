@@ -1,0 +1,57 @@
+version: '1'
+source_id: worldbank-procnotices
+datasets:
+- command: run_worldbank_procnotices
+  dataset_id: worldbank-procnotices.main
+  period_field: date
+  columns:
+  - name: notice_id
+    type: string
+    description: World Bank notice id (e.g. OP00473030)
+  - name: notice_type
+    type: string
+    description: Notice type (e.g. Request for Expression of Interest / Invitation
+      for Bids / Contract Award)
+  - name: notice_status
+    type: string
+    description: Notice status (Published / Draft / Revised)
+  - name: notice_lang
+    type: string
+    description: Notice language name
+  - name: pdate
+    type: string
+    description: Publication date as published (dd-Mon-yyyy, e.g. 05-Oct-2026)
+  - name: date
+    type: string
+    description: Publication date ISO (yyyy-mm-dd), derived from pdate; null when
+      unparsable
+  - name: project_id
+    type: string
+    description: World Bank project id (e.g. P179078)
+  - name: project_name
+    type: string
+    description: Project name
+  - name: country
+    type: string
+    description: Project country / region name
+  - name: bid_reference_no
+    type: string
+    description: Bid reference number
+  - name: title
+    type: string
+    description: Notice title (bid description, falling back to project name)
+  - name: procurement_method
+    type: string
+    description: Procurement method name (e.g. Quality And Cost-Based Selection)
+  - name: submission_deadline
+    type: string
+    description: Submission deadline date as published
+  - name: url
+    type: string
+    description: Source request URL (page) for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinamoney-ncd-curve
+bindings:
+- column: yield_pct
+  concept: money_market.ncd_yield_curve
+  entity_type: market
+  measure: rate
+  unit: percent
+  frequency: daily
+entities:
+- entity_type: market
+  coverage: universe

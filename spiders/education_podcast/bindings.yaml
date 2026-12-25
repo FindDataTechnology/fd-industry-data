@@ -1,0 +1,8 @@
+version: '1'
+source_id: education_podcast
+bindings: []
+entities:
+- entity_type: resource
+  coverage: universe
+- entity_type: creator
+  coverage: universe

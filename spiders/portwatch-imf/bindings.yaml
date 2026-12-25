@@ -1,0 +1,12 @@
+version: '1'
+source_id: portwatch-imf
+bindings:
+- column: portcalls
+  concept: logistics.port_calls
+  entity_type: location
+  measure: value
+  unit: count
+  frequency: daily
+entities:
+- entity_type: location
+  coverage: universe

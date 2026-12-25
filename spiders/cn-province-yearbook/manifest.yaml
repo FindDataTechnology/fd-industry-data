@@ -37,37 +37,3 @@ functions:
         type: string
         required: false
         description: "Ignored: yearbook editions are a fixed full set, not a rolling window"
-    columns:
-      - name: province_code
-        type: string
-        description: Two-letter province code (e.g. ha)
-      - name: province_name
-        type: string
-        description: Province name (zh)
-      - name: city
-        type: string
-        description: Prefecture city / league name (zh)
-      - name: data_year
-        type: int
-        description: Data year YYYY (from table title, else yearbook_year-1)
-      - name: caliber
-        type: string
-        description: urban_unit | urban_on_post | urban_private
-      - name: caliber_name_zh
-        type: string
-        description: Caliber Chinese name
-      - name: value
-        type: float
-        description: Average annual wage in yuan
-      - name: unit
-        type: string
-        description: 元
-      - name: source
-        type: string
-        description: Constant cn-province-yearbook
-      - name: source_url
-        type: string
-        description: The .xls table URL
-      - name: scraped_at
-        type: string
-        description: ISO timestamp

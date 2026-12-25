@@ -1,0 +1,12 @@
+version: '1'
+source_id: metal-com
+bindings:
+- column: title
+  concept: metal.nonferrous_price
+  entity_type: industry
+  measure: price
+  unit: usd
+  frequency: daily
+entities:
+- entity_type: industry
+  coverage: universe

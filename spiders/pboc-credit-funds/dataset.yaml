@@ -1,0 +1,56 @@
+version: '1'
+source_id: pboc-credit-funds
+datasets:
+- command: run_pboc_credit_funds
+  dataset_id: pboc-credit-funds.main
+  columns:
+  - name: table_key
+    type: string
+    description: Table identity — financial_institutions_fx / depository_institutions_fx
+      / financial_institutions_fx_only / depository_institutions_fx_only / financial_institutions_rmb
+      / depository_institutions_rmb / large_national_banks_rmb / four_large_state_banks_rmb
+      / small_medium_national_banks_rmb
+  - name: table_title
+    type: string
+    description: Published Chinese table title (e.g. 金融机构人民币信贷收支表)
+  - name: currency
+    type: string
+    description: Currency scope published by the table — 本外币 / 外汇 / 人民币
+  - name: institution_scope
+    type: string
+    description: Institution scope published by the table — 全部金融机构 / 存款类金融机构 / 中资全国性大型银行
+      / 中资全国性四家大型银行 / 中资全国性中小型银行
+  - name: side
+    type: string
+    description: Balance-sheet side derived from the section rows — source (来源方项目
+      / funds sources) or use (运用方项目 / funds uses); empty for rows before either section
+      header
+  - name: indicator
+    type: string
+    description: Chinese item label as published, including its numbering (e.g. 一、各项存款
+      / （一）境内存款 / 1.住户存款) and excluding the English half
+  - name: indicator_level
+    type: int
+    description: Nesting depth derived from the item numbering — 1 for 一、, 2 for （一）,
+      3 for 1., 4 for （1）, 0 for unnumbered totals
+  - name: period
+    type: string
+    description: Observation month (YYYY-MM); decoded from the header label, where
+      a single-decimal label means the trailing-zero month (2026.1 → 2026-10)
+  - name: value
+    type: float
+    description: Balance as published in 亿元; empty cells are never emitted (no zero
+      filling)
+  - name: unit
+    type: string
+    description: Unit after normalization (亿元 — the sheet's own 单位：亿元人民币)
+  - name: published_at
+    type: string
+    description: Publication date of the column page (YYYY-MM-DD, upstream createDate);
+      the xlsx itself carries no date field
+  - name: source
+    type: string
+    description: Data source identifier (constant "pboc-credit-funds")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

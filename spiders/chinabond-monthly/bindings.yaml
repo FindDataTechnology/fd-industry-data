@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinabond-monthly
+bindings:
+- column: value
+  concept: bond.market_outstanding_and_turnover
+  entity_type: bond_aggregate
+  measure: amount
+  unit: hundred_million_cny
+  frequency: monthly
+entities:
+- entity_type: bond_aggregate
+  coverage: universe

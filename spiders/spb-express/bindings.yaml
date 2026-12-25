@@ -1,0 +1,30 @@
+version: '1'
+source_id: spb-express
+bindings:
+- column: cr8
+  concept: logistics.express_cr8
+  entity_type: industry
+  measure: value
+  unit: percent
+  frequency: monthly
+- column: expr_volume
+  concept: logistics.express_volume
+  entity_type: industry
+  measure: value
+  unit: 100M_items
+  frequency: monthly
+- column: revenue
+  concept: logistics.express_revenue
+  entity_type: industry
+  measure: value
+  unit: 100M_CNY
+  frequency: monthly
+- column: title
+  concept: document.title
+  entity_type: industry
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: industry
+  coverage: universe

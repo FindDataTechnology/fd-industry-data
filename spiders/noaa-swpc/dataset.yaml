@@ -1,0 +1,29 @@
+version: '1'
+source_id: noaa-swpc
+datasets:
+- command: run_noaa_swpc
+  dataset_id: noaa-swpc.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: UTC calendar date of the daily bucket (ISO yyyy-mm-dd)
+  - name: daily_max_kp
+    type: float
+    description: Maximum planetary Kp within the UTC day (0-9 quasi-log scale, 1/3
+      steps)
+  - name: daily_avg_kp
+    type: float
+    description: Mean planetary Kp over the 3h observations of the UTC day
+  - name: obs_count
+    type: int
+    description: Number of valid 3h observations in the UTC day (last day may be partial)
+  - name: url
+    type: string
+    description: Request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

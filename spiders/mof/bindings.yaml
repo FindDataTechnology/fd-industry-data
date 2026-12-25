@@ -1,0 +1,12 @@
+version: '1'
+source_id: mof
+bindings:
+- column: title
+  concept: government.policy_document
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: on_demand
+entities:
+- entity_type: organization
+  coverage: universe

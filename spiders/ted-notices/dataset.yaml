@@ -1,0 +1,44 @@
+version: '1'
+source_id: ted-notices
+datasets:
+- command: run_ted_notices
+  dataset_id: ted-notices.main
+  columns:
+  - name: date
+    type: string
+    description: Publication date of the notice (YYYY-MM-DD, derived from publication-date)
+  - name: notice_id
+    type: string
+    description: TED canonical publication number (e.g. 24031-2024)
+  - name: notice_type
+    type: string
+    description: Notice type code (e.g. can-standard, pin-rtl)
+  - name: buyer
+    type: string
+    description: Buyer / contracting party name (null when the upstream projection
+      is empty, e.g. legacy notices)
+  - name: cpv
+    type: string
+    description: Semicolon-joined CPV classification codes
+  - name: value
+    type: float
+    description: Contract/tender value (null when the upstream projection is empty)
+  - name: value_currency
+    type: string
+    description: Currency of the value field (null when absent)
+  - name: title
+    type: string
+    description: Notice title (English preferred, from multilingual notice-title)
+  - name: total_notices
+    type: int
+    description: Total notices published on the date (totalNoticeCount; daily series
+      derives from this)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

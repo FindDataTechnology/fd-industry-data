@@ -1,0 +1,12 @@
+version: '1'
+source_id: afdc
+bindings:
+- column: stations
+  concept: energy.alt_fuel_stations
+  entity_type: region
+  measure: value
+  unit: count
+  frequency: yearly
+entities:
+- entity_type: region
+  coverage: universe

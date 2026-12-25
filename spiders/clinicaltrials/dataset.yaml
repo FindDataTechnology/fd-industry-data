@@ -1,0 +1,25 @@
+version: '1'
+source_id: clinicaltrials
+datasets:
+- command: run_clinicaltrials
+  dataset_id: clinicaltrials.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Calendar month of StudyFirstPostDate (ISO yyyy-mm)
+  - name: total_count
+    type: float
+    description: Studies first posted in the month (API v2 countTotal)
+  - name: sample_nct_id
+    type: string
+    description: NCT id of the sampled study (pageSize=1 result)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

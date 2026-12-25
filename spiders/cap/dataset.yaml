@@ -1,0 +1,24 @@
+version: '1'
+source_id: cap
+datasets:
+- command: run_cap
+  dataset_id: cap.main
+  columns:
+  - name: id
+    type: integer
+    description: Primary key
+  - name: title
+    type: string
+    description: Page title
+  - name: description
+    type: string
+    description: Page description
+  - name: url
+    type: string
+    description: Source URL
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp

@@ -1,0 +1,42 @@
+version: '1'
+source_id: hsgt-northbound
+datasets:
+- command: run_hsgt_northbound
+  dataset_id: hsgt-northbound.main
+  period_field: trade_date
+  columns:
+  - name: source
+    type: string
+    description: Constant "hsgt-northbound"
+  - name: channel
+    type: string
+    description: 沪股通 (SSE) or 深股通 (SZSE)
+  - name: trade_date
+    type: string
+    description: Trading day (YYYY-MM-DD, Beijing time), as labelled by upstream
+  - name: buy_turnover
+    type: float
+    description: 'Northbound buy turnover in CNY yuan; null since the 2024-08-16 disclosure
+      change (upstream publishes aggregate only; auto-populated if upstream ever restores
+      the split)
+
+      '
+  - name: sell_turnover
+    type: float
+    description: 'Northbound sell turnover in CNY yuan; null since the 2024-08-16
+      disclosure change (same regime note as buy_turnover)
+
+      '
+  - name: total_turnover
+    type: float
+    description: 'Aggregate (buy+sell) turnover in CNY yuan; upstream 亿元 multiplied
+      by 1e8 (e.g. 1,283.68 亿 -> 128368000000.0)
+
+      '
+  - name: source_url
+    type: string
+    description: Exact request URL (per channel per trading day) that produced the
+      row
+  - name: scraped_at
+    type: string
+    description: ISO UTC timestamp of the fetch (same for all rows of one run)

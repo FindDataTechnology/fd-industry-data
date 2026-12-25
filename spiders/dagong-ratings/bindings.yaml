@@ -1,0 +1,12 @@
+version: '1'
+source_id: dagong-ratings
+bindings:
+- column: subject_rating
+  concept: banking.issuer_credit_rating
+  entity_type: bank
+  measure: rating
+  unit: grade
+  frequency: irregular
+entities:
+- entity_type: bank
+  coverage: partial

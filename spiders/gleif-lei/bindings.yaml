@@ -1,0 +1,12 @@
+version: '1'
+source_id: gleif-lei
+bindings:
+- column: lei_count
+  concept: organization.registrations_count
+  entity_type: world
+  measure: count
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: world
+  coverage: universe

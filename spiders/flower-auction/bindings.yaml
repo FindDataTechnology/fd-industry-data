@@ -1,0 +1,24 @@
+version: '1'
+source_id: flower-auction
+bindings:
+- column: price
+  concept: commodity.price
+  entity_type: industry
+  measure: price
+  unit: currency_cny
+  frequency: daily
+- column: avg_price
+  concept: commodity.avg_price
+  entity_type: industry
+  measure: price
+  unit: currency_cny
+  frequency: daily
+- column: volume
+  concept: commodity.volume
+  entity_type: industry
+  measure: volume
+  unit: string
+  frequency: daily
+entities:
+- entity_type: industry
+  coverage: universe

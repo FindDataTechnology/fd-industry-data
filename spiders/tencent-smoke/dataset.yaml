@@ -1,0 +1,9 @@
+version: '1'
+source_id: tencent-smoke
+datasets:
+- command: run_tencent_smoke
+  dataset_id: tencent-smoke.main
+  columns:
+  - name: host
+    type: str
+    description: Hostname of the executing site

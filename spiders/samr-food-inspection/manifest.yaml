@@ -23,41 +23,6 @@ functions:
         type: int
         required: false
         description: Maximum list pages walked for announcement discovery (default 2, 20 items/page; only walked while limit is not yet met)
-    columns:
-      - name: notice_date
-        type: str
-        description: 公告发布日期 (ISO YYYY-MM-DD, 列表页 contenttime 锚定；缺失回退正文 meta PubDate 日期部分，再缺失 None)
-      - name: title
-        type: str
-        description: 公告标题 (list-page anchor; whitespace-squashed)
-      - name: url
-        type: str
-        description: 正文页 URL
-      - name: result_category
-        type: str
-        description: 字段级口径分类 unqualified(抽检不合格通报/通告) / qualified(全部合格类,防御性未见实例) / other(方法公告/名录/废止/召回/建议答复/季度综合统计等非抽检结果类)；标题规则优先，正文兜底，矛盾跳过留痕；无法判定 None
-      - name: restaurant_related
-        type: bool
-        description: 标题+正文+附件名命中 餐饮|食堂|餐馆 的标注列（餐饮食品/餐饮具/餐饮服务前缀族；附件名是分类覆盖面唯一载体）— annotation only, never a filter
-      - name: body_digest
-        type: str
-        description: 正文块(div.Three_xilan_07)去空白文本前 200 字符；缺失回退 meta Description，再缺失 None
-      - name: source
-        type: str
-        description: 固定 samr-food-inspection
-      - name: scraped_at
-        type: str
-        description: ISO timestamp of extraction (UTC)
-concepts:
-  - column: title
-    concept: food.safety_notice
-    entity_type: organization
-    measure: value
-    unit: string
-    frequency: weekly
-entities:
-  - entity_type: organization
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

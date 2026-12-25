@@ -1,0 +1,47 @@
+version: '1'
+source_id: dagong-ratings
+datasets:
+- command: run_dagong_ratings
+  dataset_id: dagong-ratings.main
+  columns:
+  - name: issuer
+    type: string
+    description: Issuer name cut out of the report title (through 股份有限公司 / 有限责任公司
+      / 有限公司)
+  - name: report_title
+    type: string
+    description: Report title as published (upstream `topic`)
+  - name: subject_rating
+    type: string
+    description: Issuer credit rating (upstream `a8`; empty for entries published
+      in 2018 and earlier, where upstream leaves it blank)
+  - name: debt_rating
+    type: string
+    description: Debt instrument rating (upstream `a9`; may be empty or carry several
+      grades such as "AA+,AA")
+  - name: outlook
+    type: string
+    description: Rating outlook (upstream `a12`; may be empty — measured on 浙江温州龙湾农商行
+      2026-07-29)
+  - name: rating_date
+    type: string
+    description: Rating date as YYYY-MM-DD (date part of upstream `pubTime`)
+  - name: pdf_url
+    type: string
+    description: Direct PDF link (upstream relative `a1` resolved against https://www.dagongcredit.com)
+  - name: detail_url
+    type: string
+    description: Announcement detail page (upstream relative `filePath` resolved against
+      the same host)
+  - name: report_type
+    type: string
+    description: Notice type constant "regular_tracking" (channelCode A009003002)
+  - name: info_id
+    type: string
+    description: Upstream content primary key (`infoId`)
+  - name: source
+    type: string
+    description: Data source identifier (constant "dagong-ratings")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

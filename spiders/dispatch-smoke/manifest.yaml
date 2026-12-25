@@ -16,15 +16,6 @@ functions:
     type: int
     required: false
     description: Ignored beyond capping rows
-  columns:
-  - name: host
-    type: string
-    description: Hostname of the executing site
-  - name: ts
-    type: string
-    description: Execution timestamp
-concepts: []
-entities: []
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 parked: true

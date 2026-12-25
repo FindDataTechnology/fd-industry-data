@@ -1,0 +1,12 @@
+version: '1'
+source_id: usgs-nwis
+bindings:
+- column: value
+  concept: hydrology.streamflow
+  entity_type: location
+  measure: value
+  unit: cfs
+  frequency: daily
+entities:
+- entity_type: location
+  coverage: universe

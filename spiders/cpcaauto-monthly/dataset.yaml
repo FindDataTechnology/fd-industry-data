@@ -1,0 +1,40 @@
+version: '1'
+source_id: cpcaauto-monthly
+datasets:
+- command: run_cpcaauto_monthly
+  dataset_id: cpcaauto-monthly.main
+  period_field: period
+  columns:
+  - name: report_title
+    type: string
+    description: Report title as published (includes the 【category】 prefix, e.g. 【月度分析】2026年9月份全国乘用车市场分析)
+  - name: category
+    type: string
+    description: Report category parsed from the title bracket prefix (月度分析/周度分析/新能源/深度分析/联合发布/预测/信息发布);
+      其它 when no bracket prefix
+  - name: period
+    type: string
+    description: Data period as YYYY-MM parsed from the title (falls back to the month
+      before publish date); None when neither is derivable
+  - name: publish_date
+    type: string
+    description: Publish datetime from the article view block (YYYY-MM-DD HH:MM:SS,
+      Asia/Shanghai); falls back to the listing date (YYYY-MM-DD)
+  - name: article_id
+    type: string
+    description: CPCA article id from the listing href (newslist.php?types=csjd&id=<N>)
+      — stable row identity at source
+  - name: content
+    type: string
+    description: Report body plain text (div.read_content > div.text, whitespace-collapsed)
+      — narrative form, NOT parsed into numbers by this unit
+  - name: attach_url
+    type: string
+    description: Attachment direct link when present (/upload/bookpic/*.rar|pdf|doc…)
+      — tracing only, NEVER downloaded and NEVER used as a parsing input
+  - name: source
+    type: string
+    description: Data source identifier (cpcaauto-monthly)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch (UTC)

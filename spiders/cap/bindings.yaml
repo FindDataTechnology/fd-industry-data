@@ -1,0 +1,12 @@
+version: '1'
+source_id: cap
+bindings:
+- column: title
+  concept: organization.name
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: on_demand
+entities:
+- entity_type: organization
+  coverage: universe

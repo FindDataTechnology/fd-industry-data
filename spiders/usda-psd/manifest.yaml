@@ -36,62 +36,6 @@ functions:
         type: bool
         required: false
         description: Enrich rows with commodity/country/attribute/unit names from the PSD catalogs (default true, costs up to 4 extra api.data.gov requests)
-    columns:
-      - name: commodity_code
-        type: string
-        description: PSD commodityCode (e.g. 0440000)
-      - name: commodity_name
-        type: string
-        description: Commodity name from /api/psd/commodities (null when enrichment is off or failed)
-      - name: country_code
-        type: string
-        description: PSD countryCode (e.g. US)
-      - name: country_name
-        type: string
-        description: Country name from /api/psd/countries (null when enrichment is off or failed)
-      - name: market_year
-        type: int
-        description: PSD marketing year of the row
-      - name: calendar_year
-        type: int
-        description: Calendar year of the PSD release this row came from
-      - name: month
-        type: int
-        description: Month of the PSD release this row came from
-      - name: attribute_id
-        type: int
-        description: PSD attribute id (28 Production, 88 Exports, 176 Ending Stocks, 184 Yield ...)
-      - name: attribute_name
-        type: string
-        description: Attribute name from /api/psd/commodityAttributes (null when enrichment is off or failed)
-      - name: unit_id
-        type: int
-        description: PSD unit id (8 = 1000 MT, 4 = 1000 HA, 26 = MT/HA ...)
-      - name: unit
-        type: string
-        description: Unit description from /api/psd/unitsOfMeasure (null when enrichment is off or failed)
-      - name: value
-        type: float
-        description: Attribute value in the row's unit
-      - name: url
-        type: string
-        description: Source request URL for the row (no key - the key travels in the X-Api-Key header)
-      - name: source
-        type: string
-        description: Data source identifier
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: agriculture.supply_demand_balance
-    entity_type: country
-    measure: value
-    unit: varies_by_attribute
-    frequency: yearly
-entities:
-  - entity_type: country
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

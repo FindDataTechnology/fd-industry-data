@@ -1,0 +1,6 @@
+version: '1'
+source_id: mct-tourism-demand
+bindings: []
+entities:
+- entity_type: region
+  coverage: universe

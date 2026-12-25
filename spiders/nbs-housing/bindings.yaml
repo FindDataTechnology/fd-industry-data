@@ -1,0 +1,20 @@
+version: '1'
+source_id: nbs-housing
+bindings:
+- column: value
+  concept: economic.indicator_value
+  entity_type: country
+  measure: value
+  unit: mixed
+  frequency: monthly
+- column: mom
+  concept: economic.index_value
+  entity_type: city
+  measure: index
+  unit: index
+  frequency: monthly
+entities:
+- entity_type: city
+  coverage: universe
+- entity_type: country
+  coverage: universe

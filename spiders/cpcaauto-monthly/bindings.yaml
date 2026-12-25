@@ -1,0 +1,12 @@
+version: '1'
+source_id: cpcaauto-monthly
+bindings:
+- column: content
+  concept: industry.vehicle_market_analysis
+  entity_type: industry
+  measure: text
+  unit: string
+  frequency: daily
+entities:
+- entity_type: industry
+  coverage: domain

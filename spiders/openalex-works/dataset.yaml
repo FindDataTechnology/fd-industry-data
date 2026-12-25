@@ -1,0 +1,23 @@
+version: '1'
+source_id: openalex-works
+datasets:
+- command: run_openalex_works
+  dataset_id: openalex-works.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Calendar month (YYYY-MM) of work publication dates
+  - name: works_count
+    type: int
+    description: Global number of OpenAlex works published in the month (meta.count
+      of a per-page=1 range query)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

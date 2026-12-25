@@ -1,0 +1,62 @@
+version: '1'
+source_id: ratings-ccxi
+datasets:
+- command: run_ratings_ccxi
+  dataset_id: ratings-ccxi.main
+  columns:
+  - name: report_type
+    type: string
+    description: Upstream interface code — dqgz (定期跟踪) / cspj (初始评级) / bdqgz (不定期跟踪)
+  - name: report_type_cn
+    type: string
+    description: Interface label as published (定期跟踪 / 初始评级 / 不定期跟踪)
+  - name: issuer
+    type: string
+    description: Issuer name (upstream issuers; empty for bdqgz, where upstream leaves
+      issuers null and only the announcement title carries the bank name)
+  - name: report_title
+    type: string
+    description: Report/bond title as published (tracename for dqgz, bondname for
+      cspj, reportname for bdqgz)
+  - name: subject_rating
+    type: string
+    description: Issuer credit rating (upstream subjectlevel, e.g. AA-); empty for
+      bdqgz announcements, which carry no rating grades
+  - name: debt_rating
+    type: string
+    description: Debt instrument rating (upstream debtlevel, e.g. A+); may differ
+      from the subject rating
+  - name: outlook
+    type: string
+    description: Rating outlook (upstream expectation, e.g. 稳定)
+  - name: rating_date
+    type: string
+    description: Rating date as YYYY-MM-DD (upstream rankdate)
+  - name: pdf_url
+    type: string
+    description: Rating report PDF direct link on website-oss.ccxi.com.cn (upstream
+      ratingreport, or bondreport for cspj); this is the dedupe key
+  - name: subject_report_url
+    type: string
+    description: cspj subject-rating report link (upstream subjectreport); empty for
+      the other two interfaces
+  - name: info_id
+    type: int
+    description: Upstream record primary key (id) of the first merged record
+  - name: bond_abbreviations
+    type: string
+    description: Bond abbreviations covered by the same report, joined with ";" (the
+      upstream emits one record per covered bond)
+  - name: bond_count
+    type: int
+    description: Number of upstream records merged into this row (identical PDF URL);
+      1 = no duplication
+  - name: classification
+    type: string
+    description: Published taxonomy path joined with "/" (e.g. 初始评级/金融机构评级/普通金融债)
+  - name: source
+    type: string
+    description: Data source identifier (constant "ratings-ccxi")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

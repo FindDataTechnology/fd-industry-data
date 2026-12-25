@@ -1,0 +1,29 @@
+version: '1'
+source_id: fao-empres
+datasets:
+- command: run_fao_empres
+  dataset_id: fao-empres.main
+  period_field: date
+  columns:
+  - name: date
+    type: string
+    description: Event month (YYYY-MM) from observation_date, falling back to report_date
+      when missing
+  - name: country
+    type: string
+    description: Country/territory name as reported to WOAH (e.g. Poland)
+  - name: disease
+    type: string
+    description: Major disease name (e.g. African swine fever, Influenza - Avian)
+  - name: outbreaks
+    type: int
+    description: Count of outbreak events in the (month, country, disease) cell
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

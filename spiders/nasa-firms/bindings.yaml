@@ -1,0 +1,12 @@
+version: '1'
+source_id: nasa-firms
+bindings:
+- column: frp
+  concept: environment.fire_hotspot
+  entity_type: location
+  measure: value
+  unit: megawatt
+  frequency: daily
+entities:
+- entity_type: location
+  coverage: universe

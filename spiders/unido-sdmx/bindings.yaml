@@ -1,0 +1,12 @@
+version: '1'
+source_id: unido-sdmx
+bindings:
+- column: value
+  concept: economic.index_value
+  entity_type: country
+  measure: value
+  unit: index
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

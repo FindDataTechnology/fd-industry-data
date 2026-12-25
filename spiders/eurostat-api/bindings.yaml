@@ -1,0 +1,24 @@
+version: '1'
+source_id: eurostat-api
+bindings:
+- column: value
+  concept: economic.index_value
+  entity_type: country
+  measure: value
+  unit: index
+  frequency: monthly
+- column: trade_value
+  concept: economic.trade_value
+  entity_type: country
+  measure: value
+  unit: EUR
+  frequency: monthly
+- column: value
+  concept: hicp.eu.catering.monthly
+  entity_type: country
+  measure: value
+  unit: index_2015_100
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

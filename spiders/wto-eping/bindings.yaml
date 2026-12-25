@@ -1,0 +1,12 @@
+version: '1'
+source_id: wto-eping
+bindings:
+- column: notification_id
+  concept: trade.notification_id
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: daily
+entities:
+- entity_type: organization
+  coverage: universe

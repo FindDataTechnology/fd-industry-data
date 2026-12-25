@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinawuliu-logistics
+bindings:
+- column: value
+  concept: logistics.index_value
+  entity_type: country
+  measure: value
+  unit: point_or_percent
+  frequency: weekly
+entities:
+- entity_type: country
+  coverage: universe

@@ -1,0 +1,12 @@
+version: '1'
+source_id: shclearing-capital-notes
+bindings:
+- column: issue_amount
+  concept: bond.capital_instrument_issuance
+  entity_type: bond
+  measure: amount
+  unit: hundred_million_cny
+  frequency: irregular
+entities:
+- entity_type: bond
+  coverage: universe

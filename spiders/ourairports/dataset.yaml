@@ -1,0 +1,34 @@
+version: '1'
+source_id: ourairports
+datasets:
+- command: run_ourairports
+  dataset_id: ourairports.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Snapshot date (ISO yyyy-mm-dd, UTC run date — dimension tables carry
+      no observation timestamp)
+  - name: airport_type
+    type: string
+    description: Airport type bucket (large_airport/medium_airport/small_airport/heliport/closed/seaplane_base/balloonport)
+  - name: total
+    type: int
+    description: Airports of this type in the current dimension-table build
+  - name: total_airports
+    type: int
+    description: Row-level constant — total typed airports (equals the sum of type
+      totals, for reconciliation)
+  - name: malformed_skipped
+    type: int
+    description: Row-level constant — rows skipped for a blank type (excluded from
+      all buckets)
+  - name: url
+    type: string
+    description: Request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -22,47 +22,6 @@ functions:
         type: int
         required: false
         description: List paging depth, 1-based (default 3 = every page as of 2026-11-08); clamped to the pageCount read from index.html, <=0 returns no rows
-    columns:
-      - name: title
-        type: string
-        description: Report title as published (e.g. 中国银行业理财市场季度报告（2026年三季度）); detail-page title wins over the list title when they drift (drift is traced)
-      - name: issue
-        type: string
-        description: Report-period label taken verbatim from the title's parentheses (e.g. 2026年三季度 / 2026年上 / 2016 / 2017上半年); multiple labels joined with 、 for a combined announcement; null when the title has no parentheses
-      - name: doc_type
-        type: string
-        description: Local classification from title literals — quarterly (contains 季度) | half_year (contains 半年/上半年) | annual (年度报告/年报/报告（YYYY年）) | mixed (a 、-joined announcement covering both an annual and a half-year report); rule order in README
-      - name: published_at
-        type: string
-        description: Publish date YYYY-MM-DD from the detail page 发布时间 line, falling back to the list item's news_date when the detail page fails
-      - name: publisher
-        type: string
-        description: Publishing organization from the detail page 文章来源 line (银行理财登记中心 / 中央结算公司 / 全国银行业理财信息登记系统); null when upstream omits it (实测 2013 年报页)
-      - name: report_url
-        type: string
-        description: Absolute URL of the detail page (article), the stable per-report identity
-      - name: pdf_url
-        type: string
-        description: Absolute PDF direct link resolved from the detail page's data-recurl attribute against the detail-page directory; null for the one narrative-only announcement with no attachment (实测 2013年报+2014上半年合并公告)
-      - name: pdf_filename
-        type: string
-        description: Download filename from data-download (as published; some early issues wrap it in 《》); null when there is no attachment
-      - name: source
-        type: string
-        description: Data source identifier (constant "chinawealth-reports")
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the run's extraction start
-concepts:
-  - column: title
-    concept: industry.report_title
-    entity_type: industry
-    measure: value
-    unit: string
-    frequency: monthly
-entities:
-  - entity_type: industry
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

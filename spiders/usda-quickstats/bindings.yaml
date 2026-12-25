@@ -1,0 +1,12 @@
+version: '1'
+source_id: usda-quickstats
+bindings:
+- column: value
+  concept: agriculture.crop_area
+  entity_type: region
+  measure: value
+  unit: acre
+  frequency: yearly
+entities:
+- entity_type: region
+  coverage: universe

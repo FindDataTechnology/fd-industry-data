@@ -1,0 +1,21 @@
+version: '1'
+source_id: mof
+datasets:
+- command: run_mof
+  dataset_id: mof.main
+  columns:
+  - name: title
+    type: str
+    description: 页面标题或文章标题
+  - name: description
+    type: str
+    description: 页面描述或摘要
+  - name: url
+    type: str
+    description: 数据来源URL
+  - name: source
+    type: str
+    description: 数据来源标识 (MOF)
+  - name: scraped_at
+    type: str
+    description: 抓取时间戳

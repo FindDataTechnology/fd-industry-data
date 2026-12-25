@@ -1,0 +1,12 @@
+version: '1'
+source_id: dfjc-ratings
+bindings:
+- column: subject_rating
+  concept: banking.credit_rating
+  entity_type: organization
+  measure: text
+  unit: string
+  frequency: irregular
+entities:
+- entity_type: organization
+  coverage: universe

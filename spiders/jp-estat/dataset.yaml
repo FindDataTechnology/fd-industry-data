@@ -1,0 +1,46 @@
+version: '1'
+source_id: jp-estat
+datasets:
+- command: run_jp_estat
+  dataset_id: jp-estat.main
+  columns:
+  - name: stats_data_id
+    type: string
+    description: e-Stat statsDataId of the table (e.g. 0000150041)
+  - name: tab
+    type: string
+    description: '@tab dimension code (table segment)'
+  - name: time
+    type: string
+    description: '@time dimension code (e.g. 1993000000 = Oct 1, 1993 reference point)'
+  - name: cat01
+    type: string
+    description: '@cat01 dimension code (first category, e.g. 001 = 男女計)'
+  - name: cat02
+    type: string
+    description: '@cat02 dimension code (second category, e.g. 000 = 全年齢)'
+  - name: cat03
+    type: string
+    description: '@cat03 dimension code (third category, absent in two-category tables)'
+  - name: area
+    type: string
+    description: '@area dimension code (00000 = 全国)'
+  - name: unit
+    type: string
+    description: Unit label from @unit (e.g. 人)
+  - name: annotation
+    type: string
+    description: '@annotation footnote code(s), null when none'
+  - name: value
+    type: float
+    description: Numeric value ($ string parsed); suppressed/masked rows are skipped,
+      never fabricated
+  - name: source
+    type: string
+    description: Data source identifier (jp-estat)
+  - name: source_url
+    type: string
+    description: Exact getStatsData request URL with appId replaced by REDACTED
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

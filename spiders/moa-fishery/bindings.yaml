@@ -1,0 +1,18 @@
+version: '1'
+source_id: moa-fishery
+bindings:
+- column: value
+  concept: agriculture.aquatic_product_output
+  entity_type: industry
+  measure: value
+  unit: ten_thousand_tonnes
+  frequency: month
+- column: yoy_pct
+  concept: agriculture.aquatic_product_output_yoy
+  entity_type: industry
+  measure: value
+  unit: percent
+  frequency: month
+entities:
+- entity_type: industry
+  coverage: universe

@@ -50,55 +50,6 @@ functions:
         type: string
         required: false
         description: Comma-separated period filter such as "2026Q1-Q3,2025"; default keeps every period found
-    columns:
-      - name: period
-        type: string
-        description: Observation period — YYYY (FY), YYYYH1, YYYYQ1-Q3, or YYYYQn for single quarters (e.g. 2026Q1)
-      - name: period_kind
-        type: string
-        description: Granularity — fy / ytd_h1 / ytd_9m / quarter. Cumulative and single-quarter rows never share a kind
-      - name: scope
-        type: string
-        description: Population — 全国 / 城镇 / 农村 for domestic trips and spending; 外国 / 港澳台 / 内地 for bulletin inbound-outbound rows
-      - name: indicator
-        type: string
-        description: domestic_trips / domestic_spending / inbound_trips / foreign_inbound_trips / hkmotw_inbound_trips / outbound_trips / travel_agencies / star_hotels / star_hotel_revenue / star_hotel_adr / star_hotel_occ / a_level_scenic / scenic_visits / scenic_revenue
-      - name: value
-        type: float
-        description: Value exactly as published (no unit conversion, no rounding, no interpolation)
-      - name: unit
-        type: string
-        description: Published unit — 亿人次 / 万亿元 / 万人次 / 家 / 亿元 / 元/间夜 / % / 个
-      - name: yoy_pct
-        type: float
-        description: Year-on-year percent from the same sentence (negative when the release says 下降/减少); empty when not published
-      - name: delta
-        type: float
-        description: Absolute change from the same sentence (比上年增加/减少 X); only kept when its unit matches the indicator's family
-      - name: delta_unit
-        type: string
-        description: Unit of the absolute change as published (亿 / 万亿元 / 家 ...)
-      - name: source_kind
-        type: string
-        description: dispatch (国内居民出游数据情况) or bulletin (文化和旅游发展统计公报). Bulletin star-hotel figures use a different reporting pipeline and must not be merged with the quarterly survey
-      - name: indicator_note
-        type: string
-        description: Verbatim upstream phrase the value was anchored on, for auditability
-      - name: report_title
-        type: string
-        description: Detail-page title as published (period is parsed from this, never from the publish date)
-      - name: doc_url
-        type: string
-        description: MCT detail page URL
-      - name: source
-        type: string
-        description: Constant "mct-tourism-demand"
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-entities:
-  - entity_type: region
-    coverage: universe
 # 每轮行数上限（AppSet 透传给 runner 的 --limit）。7 份文档实测 64 行，
 # 声明 5,000 留足后续期次增长；chart 默认 100 会静默截断（同 star-hotel 的教训）。
 limit: 5000

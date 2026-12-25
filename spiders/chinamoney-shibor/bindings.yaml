@@ -1,0 +1,12 @@
+version: '1'
+source_id: chinamoney-shibor
+bindings:
+- column: value
+  concept: money_market.rate
+  entity_type: market
+  measure: rate
+  unit: percent
+  frequency: daily
+entities:
+- entity_type: market
+  coverage: universe

@@ -1,0 +1,12 @@
+version: '1'
+source_id: jodi-gas
+bindings:
+- column: value
+  concept: gas.supply_demand
+  entity_type: region
+  measure: value
+  unit: variable
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

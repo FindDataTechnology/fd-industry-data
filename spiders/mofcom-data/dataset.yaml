@@ -1,0 +1,25 @@
+version: '1'
+source_id: mofcom-data
+datasets:
+- command: run_mofcom_data
+  dataset_id: mofcom-data.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: 统计期 YYYY-MM（服务贸易年度值记为当年 12 月期）
+  - name: indicator
+    type: string
+    description: 指标中文名（货物进出口/服务贸易/利用外资细分指标，含当月值/累计值口径）
+  - name: value
+    type: float
+    description: 指标值；源端缺失（"—"/空）时为 null
+  - name: unit
+    type: string
+    description: 计量单位（亿美元、亿元人民币、家）
+  - name: scraped_at
+    type: string
+    description: ISO 提取时间戳
+  - name: source_url
+    type: string
+    description: 数据端点 URL

@@ -1,0 +1,54 @@
+version: '1'
+source_id: nfra-penalty
+datasets:
+- command: run_nfra_penalty
+  dataset_id: nfra-penalty.main
+  columns:
+  - name: penalty_no
+    type: string
+    description: Administrative penalty decision document number (行政处罚决定书文号) as published;
+      falls back to the parenthesised number in the document title, empty when the
+      table/layout carries none (总局 batch lists omit it)
+  - name: party
+    type: string
+    description: Penalised party as published (当事人名称) — an institution, an institution
+      plus responsible officers, or a named individual
+  - name: violation
+    type: string
+    description: Main violations as published (主要违法违规行为), verbatim
+  - name: penalty_content
+    type: string
+    description: Penalty content as published (行政处罚内容), verbatim — fines, warnings,
+      industry bans
+  - name: amount
+    type: float
+    description: Row fine total in 万元 (sum of every 罚款/处以 amount inside 行政处罚内容; 没收违法所得
+      excluded); null for warning/ban-only rows — never zero-filled
+  - name: office
+    type: string
+    description: Deciding authority as published (作出决定机关)
+  - name: authority_level
+    type: string
+    description: Locally derived level from the deciding office — 总局 / 局 (监管局) / 分局
+  - name: leaf
+    type: string
+    description: Source leaf column — general_bureau (4113) / bureau (4114) / branch
+      (4115)
+  - name: doc_date
+    type: string
+    description: Document publish date (YYYY-MM-DD, upstream publishDate truncated
+      to the date)
+  - name: doc_url
+    type: string
+    description: Absolute URL of the published penalty document (pdfFileUrl, path
+      predictable as /chinese/OFFICE/PDF/<docId>.pdf)
+  - name: doc_id
+    type: string
+    description: NFRA docId of the disclosed document (one document can hold many
+      penalised parties)
+  - name: source
+    type: string
+    description: Data source identifier (constant "nfra-penalty")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

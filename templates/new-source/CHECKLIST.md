@@ -6,7 +6,11 @@
 - [ ] 目录名 = manifest `name`（连字符目录的入口函数把 `-` 换 `_`：`run_my_source`）
 - [ ] `spider.py` 提供 `run_<name>(limit=N) -> list[dict]`，只依赖镜像预装依赖
       （scrapling/httpx/lxml/psycopg2 等；新依赖 = 发版决策，先别加）
-- [ ] manifest 字段齐全：name/label/source_url/functions/columns/entities/fetch
+- [ ] 三份文件字段齐全（L1/L2 分文件，数据分层契约 v0 §4）：
+      `manifest.yaml`（L1 采集面：name/label/source_url/functions[].command+parameters/fetch，
+      **不写 columns / concepts / entities / data_period_field**）、
+      `dataset.yaml`（L2 DatasetSpec：datasets[].command/dataset_id/columns[/period_field]）、
+      `bindings.yaml`（L2 语义：bindings[].column→concept + entities）
 - [ ] `site` 只在需要离开 tencent 时才写（合法值见 `fd_industry_data/sites.yaml`）
 - [ ] **不写 schedule**——先静默合入，跑通再点亮
 - [ ] 本地自检全绿：

@@ -1,0 +1,12 @@
+version: '1'
+source_id: cninfo-operating
+bindings:
+- column: content
+  concept: industry.monthly_operation_metric
+  entity_type: organization
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: organization
+  coverage: universe

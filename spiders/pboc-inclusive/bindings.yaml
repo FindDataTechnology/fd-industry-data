@@ -1,0 +1,12 @@
+version: '1'
+source_id: pboc-inclusive
+bindings:
+- column: value
+  concept: economic.indicator_value
+  entity_type: country
+  measure: value
+  unit: cny_hundred_million
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

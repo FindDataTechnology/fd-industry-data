@@ -1,0 +1,28 @@
+version: '1'
+source_id: pboc-monetary
+datasets:
+- command: run_pboc_monetary
+  dataset_id: pboc-monetary.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Observation month as YYYY-MM
+  - name: indicator
+    type: string
+    description: One of 社会融资规模增量 / 社会融资规模存量 / M2 / M1 / M0
+  - name: value
+    type: float
+    description: Monthly value as published (flow & money in 亿元, stock in 万亿元)
+  - name: unit
+    type: string
+    description: Unit as declared in the source table (亿元 or 万亿元)
+  - name: url
+    type: string
+    description: Source xlsx attachment URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

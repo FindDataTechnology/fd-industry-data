@@ -1,0 +1,12 @@
+version: '1'
+source_id: ourairports
+bindings:
+- column: total
+  concept: infrastructure.airport_count
+  entity_type: world
+  measure: value
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: world
+  coverage: universe

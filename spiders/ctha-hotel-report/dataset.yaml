@@ -1,0 +1,76 @@
+version: '1'
+source_id: ctha-hotel-report
+datasets:
+- command: run_ctha_hotel_report
+  dataset_id: ctha-hotel-report.main
+  columns:
+  - name: report
+    type: string
+    description: Which report the row came from — hotel2026 (中国酒店业发展报告) or group2026
+      (集团及品牌发展报告)
+  - name: report_period
+    type: int
+    description: Data year parsed from 截至 YYYY 年 12 月 31 日 in the body; not the cover
+      year, not the fetch date
+  - name: row_kind
+    type: string
+    description: metric (anchored prose sentence) or ranking (ordinal table row)
+  - name: table
+    type: string
+    description: 'metric → industry_scale / grade_structure / size_structure / city_tier
+      / province / city / chain / group_scale / brand_tier / brand_foreign_top30 /
+      brand_luxury_top20; ranking → group_top50 / brand_foreign_top30
+
+      '
+  - name: dimension
+    type: string
+    description: Row label for metrics (全国 / 经济型 / 中档 / 高档 / 豪华 / 15-29间 / 一线城市 /
+      广东省 / 北京 / 前50集团 …); 全国 for rankings
+  - name: metric
+    type: string
+    description: 'Indicator slug — lodging_facilities / hotel_rooms / chain_rate_rooms
+      / chain_rooms_yoy / facilities / rooms / share_rooms / rooms_yoy / share_of_chain
+      / rooms_total …; empty for rankings
+
+      '
+  - name: rank
+    type: int
+    description: Ordinal 1..N for rankings; null for metrics
+  - name: entity_name
+    type: string
+    description: Group name (group_top50) or brand name (brand_foreign_top30), verbatim
+      from the table
+  - name: entity_group
+    type: string
+    description: Owning group for brand rankings; empty for group rankings
+  - name: entity_hq
+    type: string
+    description: Headquarters city for group rankings; empty for brand rankings
+  - name: value
+    type: float
+    description: Metric value as published (thousands separators stripped); null for
+      ranking rows. Never interpolated, never zero-filled
+  - name: unit
+    type: string
+    description: Unit exactly as printed — 家 / 间 / 万间 / 万家 / % ; empty for rankings
+      (units live in rooms/hotels)
+  - name: rooms
+    type: int
+    description: Guest rooms (客房数) for ranking rows; null for metrics
+  - name: hotels
+    type: int
+    description: Properties (门店数) for ranking rows; null for metrics
+  - name: page
+    type: int
+    description: PDF page number (1-based) the row was read from, so any row can be
+      re-verified by eye
+  - name: pdf_url
+    type: string
+    description: Exact PDF URL the row came from (hash filenames are opaque; this
+      is the only trace back to the source)
+  - name: source
+    type: string
+    description: Constant "ctha-hotel-report"
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

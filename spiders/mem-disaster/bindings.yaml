@@ -1,0 +1,12 @@
+version: '1'
+source_id: mem-disaster
+bindings:
+- column: affected_person
+  concept: disaster.affected_person
+  entity_type: country
+  measure: value
+  unit: ten_thousand_person
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

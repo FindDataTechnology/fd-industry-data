@@ -1,0 +1,44 @@
+version: '1'
+source_id: oecd-cli
+datasets:
+- command: run_oecd_cli
+  dataset_id: oecd-cli.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Monthly time period (e.g. 2020-01)
+  - name: value
+    type: float
+    description: CLI observation value (normalized index, rounded to 6 decimals; null
+      when missing)
+  - name: series_key
+    type: string
+    description: Full DF_CLI series key (e.g. CHN.M.LI.IX._Z.NOR.IX._Z.H)
+  - name: ref_area
+    type: string
+    description: Reference area code (e.g. CHN)
+  - name: freq
+    type: string
+    description: Frequency code (M = monthly)
+  - name: measure
+    type: string
+    description: Measure code (LI = composite leading indicator)
+  - name: unit_measure
+    type: string
+    description: Unit of measure code (IX = index)
+  - name: adjustment
+    type: string
+    description: Adjustment code (NOR = normalized)
+  - name: transformation
+    type: string
+    description: Transformation code (IX = index)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

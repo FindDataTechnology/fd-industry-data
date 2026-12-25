@@ -1,0 +1,18 @@
+version: '1'
+source_id: ember
+bindings:
+- column: generation_twh
+  concept: energy.electricity_generation
+  entity_type: country
+  measure: value
+  unit: terawatt_hour
+  frequency: monthly
+- column: share_of_generation_pct
+  concept: energy.electricity_generation_share
+  entity_type: country
+  measure: value
+  unit: percent
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

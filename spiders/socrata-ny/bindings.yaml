@@ -1,0 +1,30 @@
+version: '1'
+source_id: socrata-ny
+bindings:
+- column: ny_gasoline_spot_usd_gal
+  concept: energy.fuel_price
+  entity_type: region
+  measure: value
+  unit: usd_per_gallon
+  frequency: weekly
+- column: ny_diesel_spot_usd_gal
+  concept: energy.fuel_price
+  entity_type: region
+  measure: value
+  unit: usd_per_gallon
+  frequency: weekly
+- column: wti_crude_spot_usd_bbl
+  concept: energy.crude_price
+  entity_type: region
+  measure: value
+  unit: usd_per_barrel
+  frequency: weekly
+- column: brent_crude_spot_usd_bbl
+  concept: energy.crude_price
+  entity_type: region
+  measure: value
+  unit: usd_per_barrel
+  frequency: weekly
+entities:
+- entity_type: region
+  coverage: universe

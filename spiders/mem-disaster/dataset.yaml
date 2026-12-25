@@ -1,0 +1,39 @@
+version: '1'
+source_id: mem-disaster
+datasets:
+- command: run_mem_disaster
+  dataset_id: mem-disaster.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Bulletin month as YYYY-MM parsed from the title
+  - name: title
+    type: string
+    description: Bulletin title (whitespace-collapsed)
+  - name: publish_time
+    type: string
+    description: Upstream publish datetime as shown in the listing (YYYY-MM-DD HH:MM)
+  - name: affected_person
+    type: float
+    description: Nationwide affected population in 万人次 (as printed in the summary
+      sentence); null when absent
+  - name: deaths_missing
+    type: float
+    description: Nationwide deaths and missing persons (人); null when absent
+  - name: economic_loss
+    type: float
+    description: Direct economic loss normalized to 亿元 (万元 values divided by 1e4);
+      null when absent
+  - name: summary
+    type: string
+    description: Raw nationwide summary sentence the metrics were parsed from (traceability)
+  - name: url
+    type: string
+    description: Bulletin article URL
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

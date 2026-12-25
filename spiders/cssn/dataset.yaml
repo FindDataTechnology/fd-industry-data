@@ -1,0 +1,21 @@
+version: '1'
+source_id: cssn
+datasets:
+- command: run_cssn
+  dataset_id: cssn.main
+  columns:
+  - name: title
+    type: str
+    description: Article or page title
+  - name: description
+    type: str
+    description: Article or page description
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source name
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction

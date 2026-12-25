@@ -1,0 +1,24 @@
+version: '1'
+source_id: moa-hog-price
+bindings:
+- column: price
+  concept: commodity.hog_price
+  entity_type: industry
+  measure: price
+  unit: currency_cny
+  frequency: weekly
+- column: mom_pct
+  concept: commodity.hog_price_mom
+  entity_type: industry
+  measure: value
+  unit: percent
+  frequency: weekly
+- column: yoy_pct
+  concept: commodity.hog_price_yoy
+  entity_type: industry
+  measure: value
+  unit: percent
+  frequency: weekly
+entities:
+- entity_type: industry
+  coverage: universe

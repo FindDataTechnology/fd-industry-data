@@ -1,0 +1,34 @@
+version: '1'
+source_id: uk-hpi
+datasets:
+- command: run_uk_hpi
+  dataset_id: uk-hpi.main
+  period_field: month
+  columns:
+  - name: region
+    type: string
+    description: Region name (RegionName column)
+  - name: area_code
+    type: string
+    description: ONS area code (AreaCode column)
+  - name: month
+    type: string
+    description: Month label YYYY-MM (normalized from dd/mm/YYYY Date column)
+  - name: average_price
+    type: float
+    description: Average price in GBP (AveragePrice column, null when missing)
+  - name: index
+    type: float
+    description: House price index level (Index column, null when missing)
+  - name: sales_volume
+    type: float
+    description: Sales volume (SalesVolume column, null when missing)
+  - name: url
+    type: string
+    description: Source file URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

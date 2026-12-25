@@ -1,0 +1,18 @@
+version: '1'
+source_id: zgdypf-boxoffice
+bindings:
+- column: film_name
+  concept: media_work.title
+  entity_type: country
+  measure: value
+  unit: string
+  frequency: daily
+- column: box_office_wan
+  concept: media.box_office
+  entity_type: country
+  measure: value
+  unit: 万元
+  frequency: daily
+entities:
+- entity_type: country
+  coverage: universe

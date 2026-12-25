@@ -1,0 +1,30 @@
+version: '1'
+source_id: moa-machinery
+datasets:
+- command: run_moa_machinery
+  dataset_id: moa-machinery.main
+  period_field: period
+  columns:
+  - name: period
+    type: str
+    description: 期号年份 YYYY（标题里的年度，如 2025；不是发布日期年份）
+  - name: item
+    type: str
+    description: 指标标识 (operated_area_mu_times / mechanization_rate / tillage_rate
+      / seeding_rate / harvest_rate / tractor_count / tractor_implement_count / uav_count
+      / cooperative_count / operator_count / service_income / crop_mechanization_rate_<crop>)
+  - name: value
+    type: float
+    description: 指标数值（按 unit 列解释；解析失败跳过不出行，绝不写 0）
+  - name: unit
+    type: str
+    description: 计量单位（亿亩次 / % / 万台 / 万部 / 万架 / 万个 / 万人 / 亿元）
+  - name: title
+    type: str
+    description: 公报标题（如 2025年全国农业机械化发展统计公报）
+  - name: source_url
+    type: str
+    description: 正文页 URL
+  - name: scraped_at
+    type: str
+    description: 抓取时刻（UTC ISO8601）

@@ -1,0 +1,24 @@
+version: '1'
+source_id: sse-szse-market-stats
+bindings:
+- column: turnover_amount
+  concept: market.turnover_amount
+  entity_type: market
+  measure: amount
+  unit: currency_cny
+  frequency: daily
+- column: turnover_volume
+  concept: market.turnover_volume
+  entity_type: market
+  measure: volume
+  unit: share
+  frequency: daily
+- column: avg_pe
+  concept: market.avg_pe
+  entity_type: market
+  measure: ratio
+  unit: ratio
+  frequency: daily
+entities:
+- entity_type: market
+  coverage: universe

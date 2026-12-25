@@ -1,0 +1,66 @@
+version: '1'
+source_id: sec-edgar-facts
+datasets:
+- command: run_sec_edgar_facts
+  dataset_id: sec-edgar-facts.main
+  columns:
+  - name: kind
+    type: string
+    description: Row class — "fact" (XBRL value) or "event" (filing metadata)
+  - name: ticker
+    type: string
+    description: US ticker of the monitored company (e.g. MCD)
+  - name: cik
+    type: string
+    description: SEC CIK, zero-padded to 10 digits (companyfacts/submissions require
+      this form)
+  - name: form
+    type: string
+    description: Filing form type — facts only from 10-Q/10-K; events from 10-Q/10-K/8-K
+  - name: fy
+    type: int
+    description: Fiscal year of the period (fact rows; null on event rows)
+  - name: fp
+    type: string
+    description: Fiscal period "Q1".."Q4"/"FY" (fact rows; null on event rows)
+  - name: start
+    type: string
+    description: Period start date YYYY-MM-DD (null for instantaneous facts such as
+      balance-sheet items)
+  - name: end
+    type: string
+    description: Period end date YYYY-MM-DD
+  - name: filed
+    type: string
+    description: Filing date YYYY-MM-DD — the cross-check anchor against the original
+      10-Q/10-K
+  - name: tag
+    type: string
+    description: Exact us-gaap whitelist tag (never prefix/fuzzy-matched); null on
+      event rows
+  - name: label
+    type: string
+    description: Locally curated us-gaap display label for the tag (companyfacts carries
+      no labels)
+  - name: unit
+    type: string
+    description: XBRL unit (e.g. USD, USD/shares, shares)
+  - name: value
+    type: float
+    description: XBRL fact value in `unit`; null on event rows
+  - name: accession
+    type: string
+    description: SEC accession number (event rows) — with cik it builds the原件 URL
+  - name: report_date
+    type: string
+    description: Period of report as filed (event rows)
+  - name: primary_doc_url
+    type: string
+    description: Full https://www.sec.gov/Archives/... URL of the primary document
+      (event rows)
+  - name: source
+    type: string
+    description: Constant "sec-edgar-facts"
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,27 @@
+version: '1'
+source_id: chinamoney-shibor
+datasets:
+- command: run_chinamoney_shibor
+  dataset_id: chinamoney-shibor.main
+  columns:
+  - name: curve
+    type: string
+    description: Rate curve identifier — ShiborO/N, Shibor1W, Shibor2W, Shibor1M,
+      Shibor3M, Shibor6M, Shibor9M, Shibor1Y (ShiborHis keys ON/1W/2W/1M/3M/6M/9M/1Y)
+      and FR001, FR007, FR014, FDR001, FDR007, FDR014 (FrrHis frValueMap keys)
+  - name: date
+    type: string
+    description: Fixing day (YYYY-MM-DD; ShiborHis showDateCN / FrrHis lfiProducDate)
+  - name: value
+    type: float
+    description: Daily fixing rate in percent (upstream strings parsed to float; missing
+      values "---"/null are not emitted)
+  - name: unit
+    type: string
+    description: Unit of value (constant "%")
+  - name: source
+    type: string
+    description: Data source identifier (constant "chinamoney-shibor")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

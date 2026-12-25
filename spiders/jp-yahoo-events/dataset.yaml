@@ -1,0 +1,31 @@
+version: '1'
+source_id: jp-yahoo-events
+datasets:
+- command: run_jp_yahoo_events
+  dataset_id: jp-yahoo-events.main
+  columns:
+  - name: ticker
+    type: string
+    description: Yahoo 代码（含 .T 后缀）
+  - name: event_kind
+    type: string
+    description: earnings_result（已披露业绩）或 earnings_date（下次決算発表日）
+  - name: period
+    type: string
+    description: earnings_result 为报告期（YYYY-MM-DD，Yahoo quarter.fmt）；earnings_date
+      为披露日期（YYYY-MM-DD）
+  - name: eps_actual
+    type: float
+    description: 该期实际 EPS（earnings_result 行；上游缺该字段时为 null，不补零）
+  - name: surprise_pct
+    type: float
+    description: 相对一致预期的偏离比例（上游缺则为 null）
+  - name: date_is_estimate
+    type: bool
+    description: 仅 earnings_date 行有意义——true 表示上游标注为**预估**日期
+  - name: source
+    type: string
+    description: 数据源标识（jp-yahoo-events）
+  - name: scraped_at
+    type: string
+    description: 抓取时刻（ISO8601）

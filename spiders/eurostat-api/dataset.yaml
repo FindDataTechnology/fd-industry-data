@@ -1,0 +1,506 @@
+version: '1'
+source_id: eurostat-api
+datasets:
+- command: run_eurostat_api
+  dataset_id: eurostat-api.run_eurostat_api
+  period_field: period
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (sts_inpr_m, ei_bsco_m, apri_pi_outq)
+  - name: geo
+    type: str
+    description: Country code (DE, FR, IT)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly, Q quarterly)
+  - name: unit
+    type: str
+    description: Unit code (I21 index 2021=100, I20 index 2020=100, BAL balance)
+  - name: indic
+    type: str
+    description: Indicator dimension code (indic_bt PRD, indic BS-CSMCI, am_item AM010000)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (NSA unadjusted, SA seasonally adjusted);
+      empty when the dataset has no such dimension
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (C manufacturing, C20 chemicals); empty when not
+      applicable
+  - name: p_adj
+    type: str
+    description: Price adjustment code (NI nominal index); empty when not applicable
+  - name: period
+    type: str
+    description: Period label (YYYY-MM monthly, YYYY-QN quarterly)
+  - name: value
+    type: float
+    description: Index value or survey balance; upstream null cells are omitted, never
+      fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_c20
+  dataset_id: eurostat-api.run_eurostat_c20
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always sts_inpr_m)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (I21 index 2021=100)
+  - name: indic
+    type: str
+    description: Business trend indicator code (PRD production index)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (CA calendar adjusted)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (C20 chemicals)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: Production index value; upstream null cells are omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_bsci
+  dataset_id: eurostat-api.run_eurostat_bsci
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always ei_bsco_m)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (BAL survey balance)
+  - name: indic
+    type: str
+    description: Indicator code (BS-CSMCI composite consumer confidence)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (NSA unadjusted)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: Survey balance value; upstream null cells are omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_apri
+  dataset_id: eurostat-api.run_eurostat_apri
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always apri_pi_outq)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (Q quarterly)
+  - name: unit
+    type: str
+    description: Unit code (I20 index 2020=100)
+  - name: indic
+    type: str
+    description: Agricultural item code (AM141000)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty for this dataset)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (NI nominal index)
+  - name: period
+    type: str
+    description: Period label (YYYY-QN)
+  - name: value
+    type: float
+    description: Price index value; upstream null cells are omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_comext
+  dataset_id: eurostat-api.run_eurostat_comext
+  columns:
+  - name: dataset
+    type: str
+    description: Comext dataflow id (always DS-045409)
+  - name: geo
+    type: str
+    description: Reporter code (EU27_2020, ISO codes only)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Indicator dimension of the dataflow (VALUE_IN_EUROS)
+  - name: indic
+    type: str
+    description: Trade indicator (always VALUE_IN_EUROS)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty, not part of the comext DSD)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (always empty, not part of the comext DSD)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty, not part of the comext DSD)
+  - name: partner
+    type: str
+    description: Partner code (CN)
+  - name: product
+    type: str
+    description: HS6 commodity code (854140 HS2017 until 2021-12; 854141/854142/854143/854149
+      HS2022 from 2022-01)
+  - name: flow
+    type: str
+    description: Trade flow code (1 = EU imports, the China→EU export view; flow=2
+      = EU exports — direction re-measured 2026-10-07 with HS 360410, where flow=1
+      shows 19 consecutive import months vs 2 sporadic export observations)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: trade_value
+    type: float
+    description: Trade value in euros (EU imports from the partner under the pinned
+      flow); missing observations are omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_hicp
+  dataset_id: eurostat-api.run_eurostat_hicp
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always prc_hicp_midx; prc_hicp_inx is dead
+      upstream and must never be used)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (I15 index 2015=100; I05/I96 are the older bases in the
+      dimension)
+  - name: indic
+    type: str
+    description: COICOP classification code (CP111 catering services; CP11 restaurants
+      and hotels)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty for this dataset)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: HICP index value (2015=100); upstream null cells are omitted, never
+      fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_i56
+  dataset_id: eurostat-api.run_eurostat_i56
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always sts_setu_m; sts_tsur_m is dead upstream,
+      HTTP 404)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (I21 index 2021=100)
+  - name: indic
+    type: str
+    description: Short-term business statistic indicator (NETTUR net turnover)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 activity code (I56 food and beverage service activities)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (SCA calendar and seasonally adjusted)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: Turnover index value (2021=100); upstream null cells are omitted,
+      never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_i55
+  dataset_id: eurostat-api.run_eurostat_i55
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always sts_setu_m)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (I21 index 2021=100)
+  - name: indic
+    type: str
+    description: Short-term business statistic indicator (NETTUR net turnover)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 activity code (I55 accommodation; I551 hotels is empty
+      upstream)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (SCA calendar and seasonally adjusted)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: Turnover index value (2021=100); upstream null cells are omitted,
+      never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_tour_occ
+  dataset_id: eurostat-api.run_eurostat_tour_occ
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always tour_occ_nim)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (M monthly)
+  - name: unit
+    type: str
+    description: Unit code (NR number of nights, PCH_SM percentage change on same
+      month previous year)
+  - name: indic
+    type: str
+    description: Residence dimension carried on the indic column (TOTAL all residents,
+      FOR foreign residents)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 activity code (I551-I553 the whole tourist accommodation
+      sector)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY-MM)
+  - name: value
+    type: float
+    description: Nights spent, or the year-on-year percentage change when unit=PCH_SM;
+      upstream nulls omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_tour_annual
+  dataset_id: eurostat-api.run_eurostat_tour_annual
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always tour_occ_ninat)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (A annual)
+  - name: unit
+    type: str
+    description: Unit code (NR number of nights)
+  - name: indic
+    type: str
+    description: Residence dimension carried on the indic column (TOTAL all residents)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 activity code (I551 hotels and similar accommodation)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY)
+  - name: value
+    type: float
+    description: Nights spent; years with no EU27 value are omitted, never zero-filled
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_tour_cap
+  dataset_id: eurostat-api.run_eurostat_tour_cap
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always tour_cap_nat)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020)
+  - name: freq
+    type: str
+    description: Frequency code (A annual)
+  - name: unit
+    type: str
+    description: Unit code (NR absolute number)
+  - name: indic
+    type: str
+    description: Capacity unit carried on the indic column (BEDPL bed places)
+  - name: nace_r2
+    type: str
+    description: NACE Rev.2 activity code (I551 hotels and similar accommodation)
+  - name: s_adj
+    type: str
+    description: Seasonal adjustment code (always empty for this dataset)
+  - name: p_adj
+    type: str
+    description: Price adjustment code (always empty for this dataset)
+  - name: period
+    type: str
+    description: Period label (YYYY)
+  - name: value
+    type: float
+    description: Bed places; upstream nulls omitted, never fabricated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from
+- command: run_eurostat_flower_area
+  dataset_id: eurostat-api.run_eurostat_flower_area
+  columns:
+  - name: dataset
+    type: str
+    description: Eurostat dataset code (always apro_cpsh1)
+  - name: geo
+    type: str
+    description: Country/aggregate code (EU27_2020, NL, IT, DE, FR, ES, PL, BE)
+  - name: freq
+    type: str
+    description: Frequency code (A annual)
+  - name: unit
+    type: str
+    description: Unit code (always empty for this dataset; the measure lives in strucpro)
+  - name: crops
+    type: str
+    description: Crop code (N0000 flowers and ornamental plants, excluding nurseries)
+  - name: strucpro
+    type: str
+    description: Structure/production measure (MAR_THS_HA main area, thousand hectares)
+  - name: indic
+    type: str
+    description: Always empty for this dataset (kept for row-shape parity)
+  - name: nace_r2
+    type: str
+    description: Always empty for this dataset (kept for row-shape parity)
+  - name: s_adj
+    type: str
+    description: Always empty for this dataset (kept for row-shape parity)
+  - name: p_adj
+    type: str
+    description: Always empty for this dataset (kept for row-shape parity)
+  - name: period
+    type: str
+    description: Reference year (YYYY)
+  - name: value
+    type: float
+    description: Main area in thousand hectares; upstream nulls omitted, never interpolated
+  - name: scraped_at
+    type: str
+    description: ISO timestamp of extraction
+  - name: source_url
+    type: str
+    description: Exact API request URL the row was parsed from

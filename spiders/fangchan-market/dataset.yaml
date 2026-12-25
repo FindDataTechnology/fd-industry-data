@@ -1,0 +1,37 @@
+version: '1'
+source_id: fangchan-market
+datasets:
+- command: run_fangchan_market
+  dataset_id: fangchan-market.main
+  columns:
+  - name: report_title
+    type: string
+    description: Report title from the newslist API (also the article h1)
+  - name: publish_date
+    type: string
+    description: Publish date YYYY-MM-DD derived from the API createtime (unix seconds,
+      Asia/Shanghai); None when createtime is unparseable
+  - name: article_id
+    type: string
+    description: Article id from the detail URL tail (…/<id>.html) — stable row identity
+      at source
+  - name: content
+    type: string
+    description: Article body plain text (div.summary-text-p, share/QR noise stripped,
+      whitespace-collapsed) — narrative form, NOT parsed into numbers by this unit
+  - name: summary
+    type: string
+    description: Editorial summary (API zhaiyao); None when absent
+  - name: keyword
+    type: string
+    description: Comma-joined editorial keywords (API keyword); None when absent
+  - name: pic_url
+    type: string
+    description: Cover image URL (API pic, hosted on ess.leju.com) — tracing only,
+      NEVER downloaded
+  - name: source
+    type: string
+    description: Data source identifier (fangchan-market)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch (UTC)

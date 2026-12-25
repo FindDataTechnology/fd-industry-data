@@ -1,0 +1,12 @@
+version: '1'
+source_id: ted-notices
+bindings:
+- column: total_notices
+  concept: procurement.notices_count
+  entity_type: world
+  measure: count
+  unit: count
+  frequency: daily
+entities:
+- entity_type: world
+  coverage: universe

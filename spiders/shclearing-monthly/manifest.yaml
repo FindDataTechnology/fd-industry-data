@@ -26,47 +26,6 @@ functions:
         type: string
         required: false
         description: Start period as YYYY-MM or YYYYMM; empty = getMaxDate's latest published month, a given value = backfill from that month (2014-12-present) and pins golden month
-    columns:
-      - name: period
-        type: string
-        description: Statistical month as YYYY-MM (upstream 统计月份 2026-09 normalized)
-      - name: table_code
-        type: string
-        description: Report table number 04 / 05 (upstream title prefix 表四 / 表五; stable key)
-      - name: table_name
-        type: string
-        description: Table name as published (表四 债券期末托管情况 / 表五 主要券种投资者持有结构)
-      - name: row_dimension
-        type: string
-        description: What the row axis enumerates — bond_type (04) or investor_type (05)
-      - name: row_label
-        type: string
-        description: Row label as published (2.2 商业银行金融债 / 2.存款类金融机构 / 2.1 国有大型商业银行 / 合计 …), hierarchy prefix kept
-      - name: metric
-        type: string
-        description: Column metric as published; Table 4 = 本月末/本月净增/本年净增, Table 5 = instrument name (公司信用类债券·超短期融资券 … 标准化票据)
-      - name: value
-        type: float
-        description: Cell value in 亿元 (千分位逗号剥离；空/上游 "-" 视为缺测不出行)
-      - name: unit
-        type: string
-        description: Unit resolved from the 单位 line (both tables publish 单位：亿元)
-      - name: source
-        type: string
-        description: Data source identifier (constant "shclearing-monthly")
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: bond.custody_and_investor_holdings
-    entity_type: bond_aggregate
-    measure: amount
-    unit: hundred_million_cny
-    frequency: monthly
-entities:
-  - entity_type: bond_aggregate
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

@@ -1,0 +1,18 @@
+version: '1'
+source_id: fred-cpi
+bindings:
+- column: value
+  concept: price.cpi.us.food_away_from_home
+  entity_type: country
+  measure: value
+  unit: index_1982_84_100
+  frequency: monthly
+- column: value
+  concept: price.cpi.us.food_at_home
+  entity_type: country
+  measure: value
+  unit: index_1982_84_100
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

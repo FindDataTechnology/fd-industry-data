@@ -1,0 +1,49 @@
+version: '1'
+source_id: nmc-weather
+datasets:
+- command: run_nmc_weather
+  dataset_id: nmc-weather.main
+  columns:
+  - name: station
+    type: string
+    description: NMC internal station code (short code, e.g. Wqsps = Beijing)
+  - name: station_name
+    type: string
+    description: Station / city display name
+  - name: province
+    type: string
+    description: Province name
+  - name: city
+    type: string
+    description: City name
+  - name: temperature
+    type: float
+    description: Observed air temperature in Celsius (null when the 9999 missing sentinel
+      is returned)
+  - name: humidity
+    type: float
+    description: Relative humidity in percent (null when missing)
+  - name: weather
+    type: string
+    description: Weather description text (e.g. 晴)
+  - name: wind
+    type: float
+    description: Wind speed in m/s (null when missing)
+  - name: wind_direct
+    type: string
+    description: Wind direction text (e.g. 西北风)
+  - name: wind_power
+    type: string
+    description: Wind power/scale text (e.g. 微风)
+  - name: publish_time
+    type: string
+    description: Upstream publish time as reported by NMC
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

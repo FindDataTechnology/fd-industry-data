@@ -1,0 +1,21 @@
+version: '1'
+source_id: inmetals
+datasets:
+- command: run_inmetals
+  dataset_id: inmetals.main
+  columns:
+  - name: title
+    type: str
+    description: Metal product title
+  - name: description
+    type: str
+    description: Description text
+  - name: url
+    type: str
+    description: Source URL
+  - name: source
+    type: str
+    description: Data source identifier
+  - name: scraped_at
+    type: str
+    description: Scrape timestamp

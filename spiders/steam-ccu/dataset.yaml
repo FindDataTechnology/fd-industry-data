@@ -1,0 +1,48 @@
+version: '1'
+source_id: steam-ccu
+datasets:
+- command: run_steam_ccu
+  dataset_id: steam-ccu.main
+  columns:
+  - name: appid
+    type: int
+    description: Steam app id (seed constant)
+  - name: name
+    type: string
+    description: Seed title name (seed metadata; neither endpoint returns a name)
+  - name: ccu
+    type: int
+    description: Concurrent players right now (real-time number, fluctuates per call)
+  - name: review_score
+    type: int
+    description: Review score bucket 0-10 (query_summary.review_score)
+  - name: review_score_desc
+    type: string
+    description: Score label (e.g. Very Positive, Mostly Positive)
+  - name: total_positive
+    type: int
+    description: Total positive reviews (all languages, all purchase types)
+  - name: total_negative
+    type: int
+    description: Total negative reviews
+  - name: total_reviews
+    type: int
+    description: Total reviews (positive + negative)
+  - name: positive_ratio
+    type: float
+    description: total_positive / total_reviews * 100, rounded to 4 decimals (null
+      when no reviews)
+  - name: reviews_available
+    type: boolean
+    description: Whether the review surface answered for this row. Since 2026-11-09
+      anonymous appreviews requests 302 to the store homepage, so this is false and
+      every review_* column is null — the null means "not obtainable", not "no reviews"
+  - name: url
+    type: string
+    description: Source request URL for the row (appreviews endpoint)
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

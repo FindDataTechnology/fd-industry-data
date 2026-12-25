@@ -18,53 +18,6 @@ functions:
         type: int
         required: false
         description: Maximum number of rows to return (docs newest-first, interleaved across the five table families; ~1,600 rows covers 2024-2026)
-    columns:
-      - name: table_kind
-        type: string
-        description: Table family key — regulatory_metrics / by_institution / balance_sheet / inclusive_small / inclusive_agri
-      - name: table_category
-        type: string
-        description: Section inside the workbook, e.g. 信用风险指标 / 流动性指标 / 资本充足指标 (empty for single-section tables)
-      - name: org_category
-        type: string
-        description: Institution breakdown (大型商业银行/股份制商业银行/城市商业银行/民营银行/农村商业银行…) or 合计 for whole-industry rows
-      - name: indicator
-        type: string
-        description: Indicator name as published, e.g. 不良贷款率 / 资本充足率 / 总资产 / 银行业金融机构合计
-      - name: period
-        type: string
-        description: Observation period — YYYYQn for quarterly tables, YYYY-MM for the monthly balance sheet
-      - name: value
-        type: float
-        description: Value as published (amounts in 亿元; ratios normalized from Excel percent-form decimals to percent, e.g. 0.01518 → 1.518)
-      - name: unit
-        type: string
-        description: Unit after normalization (亿元 / %)
-      - name: report_title
-        type: string
-        description: Title of the source table document
-      - name: published_at
-        type: string
-        description: Document publish date (YYYY-MM-DD); monthly tables republish in place, so this tracks the latest month
-      - name: doc_id
-        type: string
-        description: NFRA docId the attachment belongs to (re-queried every run; attachment uuid never cached)
-      - name: source
-        type: string
-        description: Data source identifier (constant "nfra-stats-xls")
-      - name: scraped_at
-        type: string
-        description: ISO timestamp of the fetch
-concepts:
-  - column: value
-    concept: banking.regulatory_indicator
-    entity_type: organization_category
-    measure: value
-    unit: mixed
-    frequency: quarterly
-entities:
-  - entity_type: organization_category
-    coverage: universe
 fetch:
   module: fd_industry_data.provider:IndustryDataProvider
 # 接入声明（change: define-ingest-revision-and-coverage, decision 4A）

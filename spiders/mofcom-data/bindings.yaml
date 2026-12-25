@@ -1,0 +1,12 @@
+version: '1'
+source_id: mofcom-data
+bindings:
+- column: indicator
+  concept: trade.mofcom_indicator
+  entity_type: country
+  measure: value
+  unit: string
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

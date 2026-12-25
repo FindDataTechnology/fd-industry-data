@@ -1,0 +1,12 @@
+version: '1'
+source_id: amis-market
+bindings:
+- column: value
+  concept: agriculture.supply_demand
+  entity_type: region
+  measure: value
+  unit: million tonnes
+  frequency: yearly
+entities:
+- entity_type: region
+  coverage: universe

@@ -1,0 +1,12 @@
+version: '1'
+source_id: iea-ev
+bindings:
+- column: value
+  concept: economic.indicator_value
+  entity_type: region
+  measure: value
+  unit: vehicles
+  frequency: yearly
+entities:
+- entity_type: region
+  coverage: universe

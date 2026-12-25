@@ -1,0 +1,12 @@
+version: '1'
+source_id: pboc-monetary
+bindings:
+- column: value
+  concept: economic.monetary_aggregate
+  entity_type: country
+  measure: value
+  unit: cny_hundred_million
+  frequency: monthly
+entities:
+- entity_type: country
+  coverage: universe

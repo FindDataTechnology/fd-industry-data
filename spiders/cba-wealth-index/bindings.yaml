@@ -1,0 +1,12 @@
+version: '1'
+source_id: cba-wealth-index
+bindings:
+- column: value
+  concept: asset_management.wealth_return_index
+  entity_type: market
+  measure: index
+  unit: point
+  frequency: monthly
+entities:
+- entity_type: market
+  coverage: universe

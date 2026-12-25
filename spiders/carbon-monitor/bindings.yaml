@@ -1,0 +1,12 @@
+version: '1'
+source_id: carbon-monitor
+bindings:
+- column: value
+  concept: emission.co2_daily
+  entity_type: country
+  measure: value
+  unit: MtCO2_per_day
+  frequency: daily
+entities:
+- entity_type: country
+  coverage: universe

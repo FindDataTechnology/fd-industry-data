@@ -1,0 +1,32 @@
+version: '1'
+source_id: elexon-bmrs
+datasets:
+- command: run_elexon_bmrs
+  dataset_id: elexon-bmrs.main
+  period_field: period
+  columns:
+  - name: period
+    type: string
+    description: Measurement date (ISO yyyy-mm-dd)
+  - name: temperature
+    type: float
+    description: GB effective temperature (Celsius) — Elexon demand-forecast weather
+      anchor
+  - name: temperatureReferenceAverage
+    type: float
+    description: Climatological reference average (optional, present when published)
+  - name: temperatureReferenceHigh
+    type: float
+    description: Climatological reference high (optional, present when published)
+  - name: temperatureReferenceLow
+    type: float
+    description: Climatological reference low (optional, present when published)
+  - name: url
+    type: string
+    description: Request URL for the run
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

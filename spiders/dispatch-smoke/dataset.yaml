@@ -1,0 +1,12 @@
+version: '1'
+source_id: dispatch-smoke
+datasets:
+- command: run_dispatch_smoke
+  dataset_id: dispatch-smoke.main
+  columns:
+  - name: host
+    type: string
+    description: Hostname of the executing site
+  - name: ts
+    type: string
+    description: Execution timestamp

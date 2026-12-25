@@ -1,0 +1,12 @@
+version: '1'
+source_id: openchargemap
+bindings:
+- column: max_power_kw
+  concept: infrastructure.ev_charging_power
+  entity_type: location
+  measure: value
+  unit: kw
+  frequency: weekly
+entities:
+- entity_type: location
+  coverage: universe

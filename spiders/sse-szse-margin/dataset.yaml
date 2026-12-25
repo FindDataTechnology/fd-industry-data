@@ -1,0 +1,36 @@
+version: '1'
+source_id: sse-szse-margin
+datasets:
+- command: run_sse_szse_margin
+  dataset_id: sse-szse-margin.main
+  period_field: trade_date
+  columns:
+  - name: source
+    type: string
+    description: Data source identifier (constant "sse-szse-margin")
+  - name: exchange
+    type: string
+    description: Exchange of the row ("SSE" or "SZSE")
+  - name: trade_date
+    type: string
+    description: Trading day of the totals (YYYY-MM-DD; SSE opDate / SZSE queried
+      txtDate)
+  - name: rzye
+    type: float
+    description: 融资余额 (margin financing outstanding balance) in CNY yuan (SSE native
+      yuan; SZSE 亿元 parsed from column title and scaled by 1e8)
+  - name: rqye
+    type: float
+    description: 融券余额 (securities lending outstanding balance) in CNY yuan (SSE rqylje;
+      SZSE jrrjye scaled per column-title unit)
+  - name: rzrqye
+    type: float
+    description: 融资融券余额 (margin financing + securities lending total balance) in CNY
+      yuan (SSE rzrqjyzl; SZSE jrrzrjye scaled per column-title unit)
+  - name: source_url
+    type: string
+    description: Exact request URL the row was fetched from (per-exchange endpoint,
+      SZSE carries its txtDate)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

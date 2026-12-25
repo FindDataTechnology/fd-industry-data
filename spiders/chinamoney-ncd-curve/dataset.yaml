@@ -1,0 +1,40 @@
+version: '1'
+source_id: chinamoney-ncd-curve
+datasets:
+- command: run_chinamoney_ncd_curve
+  dataset_id: chinamoney-ncd-curve.main
+  period_field: date
+  columns:
+  - name: date
+    type: string
+    description: Curve date (YYYY-MM-DD; upstream newDateValueCN)
+  - name: curve
+    type: string
+    description: Curve identifier (constant "NCD_AAA" — 同业存单 AAA)
+  - name: curve_name
+    type: string
+    description: Published Chinese curve name as listed in the upstream curve code
+      table (同业存单(AAA), bondType CYCC41B)
+  - name: reference
+    type: string
+    description: Curve reference type (constant "maturity" — 到期收盘; 即期/远期 not requested)
+  - name: tenor_years
+    type: float
+    description: Tenor in years as published (upstream yearTermStr; 0.019 = 1W, 0.083
+      = 1M, 1.0 = 1Y)
+  - name: tenor_days
+    type: int
+    description: Tenor converted to days (round(tenor_years × 365)) for downstream
+      bucketing
+  - name: yield_pct
+    type: float
+    description: Closing yield at that tenor in percent (upstream maturityYieldStr)
+  - name: unit
+    type: string
+    description: Unit of yield (constant "%")
+  - name: source
+    type: string
+    description: Data source identifier (constant "chinamoney-ncd-curve")
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

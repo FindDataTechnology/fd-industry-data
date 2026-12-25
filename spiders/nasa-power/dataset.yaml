@@ -1,0 +1,33 @@
+version: '1'
+source_id: nasa-power
+datasets:
+- command: run_nasa_power
+  dataset_id: nasa-power.main
+  columns:
+  - name: date
+    type: string
+    description: Observation date ISO (yyyy-mm-dd), from YYYYMMDD key
+  - name: parameter
+    type: string
+    description: Parameter name (T2M or PRECTOTCORR)
+  - name: value
+    type: float
+    description: Daily value (null when the -999.0 fill sentinel is returned)
+  - name: unit
+    type: string
+    description: Unit (degC for T2M, mm for PRECTOTCORR)
+  - name: lon
+    type: float
+    description: Request longitude (87.6, constant for this unit)
+  - name: lat
+    type: float
+    description: Request latitude (43.8, constant for this unit)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

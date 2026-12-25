@@ -1,0 +1,67 @@
+version: '1'
+source_id: restaurant-rpi
+datasets:
+- command: run_restaurant_rpi
+  dataset_id: restaurant-rpi.main
+  period_field: month
+  columns:
+  - name: month
+    type: string
+    description: Index month (YYYY-MM); current report's rolling 5-month window plus
+      any backfilled months (Sep-2026 report measured 2026-05..2026-09)
+  - name: rpi
+    type: float
+    description: Restaurant Performance Index (composite, neutral 100; above 100 =
+      expansion, below = contraction)
+  - name: current_situation_index
+    type: float
+    description: Current Situation Index component (current trends in four industry
+      indicators)
+  - name: cs_same_store_sales
+    type: float
+    description: Current Situation indicator — same-store sales vs same month previous
+      year
+  - name: cs_customer_traffic
+    type: float
+    description: Current Situation indicator — customer traffic vs same month previous
+      year
+  - name: cs_labor
+    type: float
+    description: Current Situation indicator — employees and average hours vs same
+      month previous year
+  - name: cs_capital_expenditures
+    type: float
+    description: Current Situation indicator — capex activity during the three most
+      recent months
+  - name: expectations_index
+    type: float
+    description: Expectations Index component (operators' six-month outlook, four
+      indicators)
+  - name: exp_same_store_sales
+    type: float
+    description: Expectations indicator — expected same-store sales in six months
+      vs same period previous year
+  - name: exp_staffing
+    type: float
+    description: Expectations indicator — expected staffing in six months vs previous
+      year
+  - name: exp_capital_expenditures
+    type: float
+    description: Expectations indicator — capex plans during the next six months
+  - name: exp_business_conditions
+    type: float
+    description: Expectations indicator — outlook for general business conditions
+      in six months
+  - name: report_month
+    type: string
+    description: RPI report edition that supplied the row (YYYY-MM; the edition's
+      latest month column)
+  - name: url
+    type: string
+    description: Source PDF URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

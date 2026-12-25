@@ -1,0 +1,24 @@
+version: '1'
+source_id: dounan-flower-price
+bindings:
+- column: price_high
+  concept: price.flower.dounan.high
+  entity_type: commodity
+  measure: price
+  unit: currency_cny
+  frequency: daily
+- column: price_low
+  concept: price.flower.dounan.low
+  entity_type: commodity
+  measure: price
+  unit: currency_cny
+  frequency: daily
+- column: price_avg
+  concept: price.flower.dounan.avg
+  entity_type: commodity
+  measure: price
+  unit: currency_cny
+  frequency: daily
+entities:
+- entity_type: commodity
+  coverage: universe

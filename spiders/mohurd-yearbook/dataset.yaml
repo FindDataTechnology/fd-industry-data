@@ -1,0 +1,47 @@
+version: '1'
+source_id: mohurd-yearbook
+datasets:
+- command: run_mohurd_yearbook
+  dataset_id: mohurd-yearbook.main
+  period_field: year
+  columns:
+  - name: dataset
+    type: string
+    description: Which yearbook the row came from — national / rural
+  - name: table
+    type: string
+    description: Table identifier as published (national = sheet number like 1/2/11;
+      rural = 3-1-N)
+  - name: table_title
+    type: string
+    description: Full table title line as printed in the yearbook (carries the covered
+      year range)
+  - name: year
+    type: string
+    description: Data year from the leading year column (YYYY)
+  - name: indicator
+    type: string
+    description: Indicator name from the column header (Chinese; English translation
+      and Latin unit notes stripped)
+  - name: unit
+    type: string
+    description: Unit read from the header's Chinese parenthetical (%, 平方米, 万个, 万公顷,
+      亿人, 亿元…); empty when the header carries none
+  - name: value
+    type: string
+    description: Cell value as printed (string; no numeric conversion, no zero-fill,
+      no interpolation)
+  - name: yearbook_year
+    type: string
+    description: Edition year of the yearbook (from the attachment link text, e.g.
+      2025)
+  - name: source_file
+    type: string
+    description: Attachment file the row came from (merged .xls name or inner ZIP
+      entry name)
+  - name: source
+    type: string
+    description: Data source identifier (mohurd-yearbook)
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch (UTC)

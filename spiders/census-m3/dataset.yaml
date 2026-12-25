@@ -1,0 +1,36 @@
+version: '1'
+source_id: census-m3
+datasets:
+- command: run_census_m3
+  dataset_id: census-m3.main
+  columns:
+  - name: time
+    type: string
+    description: Observation month (yyyy-mm, fixed 2020-01)
+  - name: category_code
+    type: string
+    description: M3 mnemonic category (MTM = total manufacturing; NAICS 6-digit codes
+      are not accepted by the m3 endpoint)
+  - name: data_type_code
+    type: string
+    description: Indicator code (VS = shipments, NO = new orders, MI/WI/FI/TI = inventories,
+      UO = unfilled orders, IS/US = ratios, MPC* = month-over-month pct change)
+  - name: seasonally_adj
+    type: string
+    description: Seasonal adjustment flag (fixed "no" = not seasonally adjusted)
+  - name: cell_value
+    type: float
+    description: Indicator value (millions of USD for VS/NO/MI/WI/FI/TI/UO levels,
+      ratio/percent for IS/US/MPC*)
+  - name: time_slot_id
+    type: string
+    description: EITS time slot id ("0" = monthly)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

@@ -1,0 +1,12 @@
+version: '1'
+source_id: nasa-power
+bindings:
+- column: value
+  concept: weather.climate_daily
+  entity_type: location
+  measure: value
+  unit: variable
+  frequency: daily
+entities:
+- entity_type: location
+  coverage: universe

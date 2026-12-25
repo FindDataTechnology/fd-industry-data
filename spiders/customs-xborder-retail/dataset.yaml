@@ -1,0 +1,30 @@
+version: '1'
+source_id: customs-xborder-retail
+datasets:
+- command: run_customs_xborder_retail
+  dataset_id: customs-xborder-retail.main
+  columns:
+  - name: period
+    type: string
+    description: 统计期 YYYY-MM（月度）或 YYYY（年度）
+  - name: direction
+    type: string
+    description: 方向：出口、进口、合计
+  - name: value
+    type: float
+    description: 统计数值；上游缺失时为 null
+  - name: unit
+    type: string
+    description: 计量单位（如 亿元、亿美元）
+  - name: indicator_name
+    type: string
+    description: 指标中文名（如 跨境电商零售出口额、跨境电商零售进口额、跨境电商零售进出口总额）
+  - name: source_title
+    type: string
+    description: 来源文标题/发布标题
+  - name: source_url
+    type: string
+    description: 数据来源页面 URL
+  - name: publish_date
+    type: string
+    description: 发布日期 YYYY-MM-DD

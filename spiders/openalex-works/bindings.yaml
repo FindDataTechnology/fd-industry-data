@@ -1,0 +1,12 @@
+version: '1'
+source_id: openalex-works
+bindings:
+- column: works_count
+  concept: research.publications_count
+  entity_type: world
+  measure: count
+  unit: count
+  frequency: monthly
+entities:
+- entity_type: world
+  coverage: universe

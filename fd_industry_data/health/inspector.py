@@ -22,6 +22,7 @@ from pathlib import Path
 
 import yaml
 
+from fd_industry_data import manifest_layers
 from . import ticket as ticket_mod
 from . import triage
 from . import freshness
@@ -656,11 +657,13 @@ def declaration_mismatches(runs_by_source: dict, repo: Path) -> list[dict]:
         manifest = repo / "spiders" / source / "manifest.yaml"
         if not manifest.is_file():
             continue
+        # L2 分层（数据分层契约 v0 §4）：declared period field 现在在
+        # dataset.yaml 的 datasets[].period_field（period_field_for 会回退旧
+        # manifest 的 data_period_field，过渡期两式都能读）。
         try:
-            data = yaml.safe_load(manifest.read_text()) or {}
-        except (yaml.YAMLError, OSError):
+            field = manifest_layers.period_field_for(manifest.parent)
+        except OSError:
             continue
-        field = data.get("data_period_field")
         if not isinstance(field, str) or not field.strip():
             continue
         observed = [r for r in runs if getattr(r, "watermark_state", None)]

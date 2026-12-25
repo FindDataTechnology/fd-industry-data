@@ -1,0 +1,12 @@
+version: '1'
+source_id: pboc-loan-usage
+bindings:
+- column: value
+  concept: banking.loan_usage
+  entity_type: country
+  measure: value
+  unit: cny_trillion
+  frequency: quarterly
+entities:
+- entity_type: country
+  coverage: universe

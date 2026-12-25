@@ -1,0 +1,18 @@
+version: '1'
+source_id: dce
+bindings:
+- column: settle
+  concept: futures.dce.meal.settle.daily
+  entity_type: contract
+  measure: price
+  unit: cny_per_ton
+  frequency: daily
+- column: settle
+  concept: futures.dce.corn.settle.daily
+  entity_type: contract
+  measure: price
+  unit: cny_per_ton
+  frequency: daily
+entities:
+- entity_type: contract
+  coverage: universe

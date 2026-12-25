@@ -1,0 +1,39 @@
+version: '1'
+source_id: ico-coffee-price
+datasets:
+- command: run_ico_coffee_price
+  dataset_id: ico-coffee-price.main
+  columns:
+  - name: month
+    type: string
+    description: Calendar month of the row (YYYY-MM), taken from the document title
+      and cross-checked against the archive month
+  - name: day
+    type: string
+    description: Price observation date (YYYY-MM-DD, trading day; weekends/holidays
+      are empty rows in the source and produce no row)
+  - name: icip
+    type: float
+    description: ICO Composite Indicator Price (I-CIP) in US cents/lb
+  - name: colombian_milds
+    type: float
+    description: Colombian Milds group indicator price in US cents/lb (cross-validation
+      guard always-max column; payload-only, no concept registered)
+  - name: other_milds
+    type: float
+    description: Other Milds group indicator price in US cents/lb (payload-only, no
+      concept registered)
+  - name: brazilian_naturals
+    type: float
+    description: Brazilian Naturals group indicator price in US cents/lb (payload-only,
+      no concept registered)
+  - name: robustas
+    type: float
+    description: Robustas group indicator price in US cents/lb (cross-validation guard
+      always-min column; payload-only, no concept registered)
+  - name: source_url
+    type: string
+    description: Exact PDF URL the row was parsed from
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

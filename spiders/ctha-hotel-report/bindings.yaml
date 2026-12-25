@@ -1,0 +1,6 @@
+version: '1'
+source_id: ctha-hotel-report
+bindings: []
+entities:
+- entity_type: enterprise
+  coverage: universe

@@ -1,0 +1,57 @@
+version: '1'
+source_id: gdacs
+datasets:
+- command: run_gdacs
+  dataset_id: gdacs.main
+  columns:
+  - name: event_id
+    type: int
+    description: GDACS event id (globally unique)
+  - name: episode_id
+    type: int
+    description: GDACS episode id within the event
+  - name: type
+    type: string
+    description: Hazard type code (EQ/TC/VO/DR/WF/FL)
+  - name: country
+    type: string
+    description: Affected country display name(s), comma-joined when several
+  - name: iso3
+    type: string
+    description: ISO3 country code of the primary affected country
+  - name: alertlevel
+    type: string
+    description: GDACS alert level (Green/Orange/Red)
+  - name: alertscore
+    type: float
+    description: GDACS alert score (null when absent)
+  - name: name
+    type: string
+    description: Event display name (e.g. Earthquake in Cuba, Eruption Taal)
+  - name: date
+    type: string
+    description: Event start datetime from upstream fromdate (ISO, no timezone)
+  - name: todate
+    type: string
+    description: Event end datetime from upstream (ISO, no timezone)
+  - name: lat
+    type: float
+    description: Centroid latitude from the GeoJSON Point geometry (null when absent)
+  - name: lon
+    type: float
+    description: Centroid longitude from the GeoJSON Point geometry (null when absent)
+  - name: event_source
+    type: string
+    description: Upstream monitoring source label (e.g. ALASKA EC, GDACS)
+  - name: sourceid
+    type: string
+    description: Upstream source event identifier (e.g. us60007l0r)
+  - name: url
+    type: string
+    description: GDACS report page URL for the event episode
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

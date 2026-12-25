@@ -1,0 +1,33 @@
+version: '1'
+source_id: open-meteo
+datasets:
+- command: run_open_meteo
+  dataset_id: open-meteo.main
+  columns:
+  - name: city
+    type: string
+    description: Seeded city key (fixed constant coordinates, beijing first)
+  - name: latitude
+    type: float
+    description: Requested latitude of the city
+  - name: longitude
+    type: float
+    description: Requested longitude of the city
+  - name: date
+    type: string
+    description: Observation day (ISO8601 date)
+  - name: temperature_2m_mean
+    type: float
+    description: Daily mean 2m air temperature in Celsius (null when missing)
+  - name: precipitation_sum
+    type: float
+    description: Daily precipitation sum in mm (null when missing)
+  - name: url
+    type: string
+    description: Source request URL for the row
+  - name: source
+    type: string
+    description: Data source identifier
+  - name: scraped_at
+    type: string
+    description: ISO timestamp of the fetch

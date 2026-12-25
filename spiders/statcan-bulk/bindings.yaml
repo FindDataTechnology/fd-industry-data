@@ -1,0 +1,12 @@
+version: '1'
+source_id: statcan-bulk
+bindings:
+- column: value
+  concept: economic.index_value
+  entity_type: region
+  measure: value
+  unit: index
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

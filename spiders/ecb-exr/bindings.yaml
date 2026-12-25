@@ -1,0 +1,12 @@
+version: '1'
+source_id: ecb-exr
+bindings:
+- column: value
+  concept: finance.exchange_rate
+  entity_type: region
+  measure: value
+  unit: cny_per_eur
+  frequency: monthly
+entities:
+- entity_type: region
+  coverage: universe

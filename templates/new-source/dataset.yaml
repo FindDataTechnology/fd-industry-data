@@ -1,0 +1,14 @@
+# L2 数据面：DatasetSpec 声明（数据分层契约 v0 §4）。
+# 与 manifest.yaml（L1 采集面）分文件：manifest 只留「怎么取、怎么跑」，
+# 列 / 期间字段 / 语义绑定属于数据面，放这里与 bindings.yaml。
+version: "1"
+source_id: my-source          # = spiders/<src>/ 目录名
+datasets:
+  - command: get_my_source    # 对应 manifest.yaml functions[].command
+    dataset_id: my-source.main
+    # period_field: period      # 可选：条目里承载数据期的顶层键（水位字段）
+    # grain: [period]           # 可选：唯一键列
+    columns:
+      - name: title
+        type: string
+        description: Record title
