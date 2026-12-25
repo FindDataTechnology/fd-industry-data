@@ -1,10 +1,12 @@
-"""启材学习 MCP：把学习者模型与教学策略包成工具面。
+"""启材学习 MCP：把学习者模型、先修门控、FSRS 复习与教学策略包成工具面。
 
-工具面刻意很小（7 个），每个都对应 spec 里的一条硬约束：
+工具面刻意很小（8 个），每个都对应 spec 里的一条硬约束：
 - 没有「直接写掌握度」的工具（learner-model R1）；
 - 错因只能从闭表取（R2）；
 - 每个回合都返回披露判定（pedagogical-policy R2）；
-- 导出/删除必须可用（R4）。
+- 导出/删除必须可用（R4）；
+- learn_plan 只能出「先修 hard 边都掌握」的知识点，未过返回 blocked_by_prereq（P1-2）；
+- learn_due 给 FSRS-6 到期复习队列（P1-2）。
 
 环境：
   EDU_LEARNING_DATA  证据库与导出目录，默认 /data/edu_learning
@@ -18,18 +20,20 @@ from pathlib import Path
 
 from fastmcp import FastMCP
 
-from edu_learning.graph import error_index, kc_index, load_graph
+from edu_learning.graph import error_index, kc_index, load_graph, prereq_ids, prereqs_of
 from edu_learning.model import Evidence
-from edu_learning.policy import TurnSignals, disclosure_verdict, select_action
-from edu_learning.session import Session
+from edu_learning.policy import load_speed_params
+from edu_learning.review import due_queue
+from edu_learning.session import PrereqBlocked, Session
 from edu_learning.store import EvidenceStore
 
 mcp = FastMCP(
     name="edu-learning",
     instructions=(
-        "启材学习：维护学习者状态与教学策略。learn_plan 决定这一回合该怎么教；"
-        "learn_turn 收下导师输出并判披露；learn_state 看掌握度与推导来源；"
-        "learn_export / learn_delete 管学习者数据。"
+        "启材学习：维护学习者状态与教学策略。learn_plan 决定这一回合该怎么教"
+        "（先修 hard 边未掌握时返回 blocked_by_prereq）；learn_turn 收下导师输出并判披露；"
+        "learn_state 看掌握度与推导来源；learn_attempt 记作答（带 elapsed 时，答对但慢算弱掌握）；"
+        "learn_due 取 FSRS-6 到期复习队列；learn_export / learn_delete 管学习者数据。"
         "掌握度只能由证据推导，错因只能取闭表标签，给答案前必须先判披露。"
     ),
 )
@@ -57,11 +61,19 @@ def _session(session_id: str, learner_id: str) -> Session:
 
 @mcp.tool
 def learn_graph() -> dict:
-    """返回知识点与封闭错因表（教学决策的唯一合法标签来源）。"""
+    """返回知识点（含 hard/soft 先修边与错因）与封闭错因表（教学决策的唯一合法标签来源）。"""
     g = load_graph()
     return {
+        "schema": g.get("schema"),
         "knowledge_points": [
-            {"id": k["id"], "name": k["name"], "prereq": k.get("prereq") or []}
+            {
+                "id": k["id"],
+                "name": k["name"],
+                "module": k.get("module"),
+                "prereq": prereq_ids(k),   # 兼容旧字段：全部先修 id（hard+soft）
+                "prereqs": prereqs_of(k),  # 新字段：[{id, kind: hard|soft}]
+                "misconception": k.get("misconception"),
+            }
             for k in g["knowledge_points"]
         ],
         "errors": [{"id": e["id"], "name": e["name"]} for e in g["errors"]],
@@ -70,7 +82,10 @@ def learn_graph() -> dict:
 
 @mcp.tool
 def learn_plan(learner_id: str, session_id: str, kc: str, learner_text: str = "") -> dict:
-    """决定这一回合该怎么教（不生成文本）：僵局类型、动作、理由、策略版本。"""
+    """决定这一回合该怎么教（不生成文本）：先修门控 → 僵局类型、动作、理由、策略版本。
+
+    先修 hard 边未掌握时返回 blocked_by_prereq 列表且 action=null（该知识点尚未解锁）。
+    """
     if kc not in kc_index(load_graph()):
         return {"error": "unknown_kc", "kc": kc}
     return _session(session_id, learner_id).plan(learner_text, kc)
@@ -79,11 +94,17 @@ def learn_plan(learner_id: str, session_id: str, kc: str, learner_text: str = ""
 @mcp.tool
 def learn_turn(learner_id: str, session_id: str, kc: str, learner_text: str,
                tutor_text: str, correct: bool | None = None) -> dict:
-    """收下一回合：判披露越界、落审计、按需落证据。返回判定与是否越界。"""
+    """收下一回合：判披露越界、落审计、按需落证据。返回判定与是否越界；未解锁返回 blocked_by_prereq。"""
     if kc not in kc_index(load_graph()):
         return {"error": "unknown_kc", "kc": kc}
     s = _session(session_id, learner_id)
-    rec = s.complete(learner_text, kc, tutor_text, correct=correct)
+    try:
+        rec = s.complete(learner_text, kc, tutor_text, correct=correct)
+    except PrereqBlocked as exc:
+        return {"error": "blocked_by_prereq",
+                "blocked_by_prereq": exc.decision.get("blocked_by_prereq") or [],
+                "gate": exc.decision.get("gate"),
+                "reason": exc.decision.get("reason")}
     return {
         "decision": rec.decision,
         "disclosure": rec.verdict,
@@ -93,7 +114,7 @@ def learn_turn(learner_id: str, session_id: str, kc: str, learner_text: str,
 
 @mcp.tool
 def learn_state(learner_id: str, kc: str | None = None) -> dict:
-    """查掌握度；给 kc 时返回推导来源（证据计数、正确数、衰减规则、规则版本）。"""
+    """查掌握度；给 kc 时返回推导来源（证据计数、正确数、慢答数、衰减规则、规则版本）。"""
     store = _store()
     now = time.time()  # 查询时按当前时间衰减（learner-model「衰减可见」）
     if kc:
@@ -110,21 +131,46 @@ def learn_state(learner_id: str, kc: str | None = None) -> dict:
 
 @mcp.tool
 def learn_attempt(learner_id: str, session_id: str, kc: str, correct: bool,
-                  source: str = "", error: str | None = None) -> dict:
-    """记一次作答（唯一写证据的入口）。error 必须是闭表标签，否则拒绝。"""
+                  source: str = "", error: str | None = None,
+                  elapsed: float | None = None) -> dict:
+    """记一次作答（唯一写证据的入口）。error 必须是闭表标签，否则拒绝。
+
+    elapsed（秒）可选：答对但超过 policy_params.speed.slow_seconds = 弱掌握（alpha 只加 0.4 权重）。
+    """
     g = load_graph()
     if kc not in kc_index(g):
         return {"error": "unknown_kc", "kc": kc}
     if error is not None and error not in error_index(g):
         return {"error": "unknown_error_label", "label": error,
                 "allowed": sorted(error_index(g))}
+    if elapsed is not None and elapsed < 0:
+        return {"error": "bad_elapsed", "elapsed": elapsed}
+    slow_threshold = float(load_speed_params()["slow_seconds"])
+    slow = bool(elapsed is not None and elapsed > slow_threshold)
+    meta: dict = {}
+    if error:
+        meta["error"] = error
+    if elapsed is not None:
+        meta["elapsed"] = float(elapsed)
+        meta["slow"] = slow
+        meta["slow_threshold"] = slow_threshold
     s = _session(session_id, learner_id)
     s.store.append(learner_id, Evidence(
         kind="attempt", kc=kc, correct=bool(correct),
         at=time.time(), source=source or f"{session_id}:manual",
-        meta={"error": error} if error else {},
+        meta=meta,
     ))
-    return {"ok": True, "kc": kc, "mastery": round(s.store.state(learner_id)[kc].mastery, 4)}
+    out = {"ok": True, "kc": kc, "mastery": round(s.store.state(learner_id)[kc].mastery, 4)}
+    if elapsed is not None:
+        out.update({"slow": slow, "elapsed": float(elapsed), "slow_threshold": slow_threshold})
+    return out
+
+
+@mcp.tool
+def learn_due(learner_id: str, limit: int = 20, at: float | None = None) -> dict:
+    """FSRS-6 到期复习队列：按证据重放出的记忆卡，返回 due_at <= now 的知识点（最久到期在前）。"""
+    when = time.time() if at is None else float(at)
+    return due_queue(_store().events(learner_id), at=when, limit=limit)
 
 
 @mcp.tool

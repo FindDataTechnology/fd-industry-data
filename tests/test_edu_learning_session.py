@@ -4,7 +4,7 @@ from __future__ import annotations
 from edu_learning.session import Session
 from edu_learning.store import EvidenceStore
 
-KC = "alg.factor"
+KC = "lim.intro"  # 根知识点（无 hard 先修）；P1-2 后 alg.factor 需先掌握 lim.laws_product
 
 
 def mk(tmp_path):
@@ -75,3 +75,44 @@ def test_export_includes_policy_params_snapshot(tmp_path):
     assert exp["policy_versions"]
     assert set(exp["params"]) == set(exp["policy_versions"])
     assert all(isinstance(v, dict) and v for v in exp["params"].values())
+
+
+def test_blocked_by_prereq_blocks_plan_and_turn(tmp_path):
+    """P1-2 门控：hard 先修未掌握 → plan 返回 blocked_by_prereq；complete 抛 PrereqBlocked。"""
+    import pytest
+    from edu_learning.session import PrereqBlocked
+    s = mk(tmp_path)
+    d = s.plan("我不懂", "alg.factor")
+    assert d["action"] is None
+    assert d["blocked_by_prereq"] == ["lim.laws_product"]
+    assert d["gate"]["open"] is False and d["gate"]["missing"][0]["id"] == "lim.laws_product"
+    with pytest.raises(PrereqBlocked):
+        s.complete("我不懂", "alg.factor", "先看条件")
+
+
+def test_mastering_hard_prereq_unlocks_kc(tmp_path):
+    import time
+
+    from edu_learning.model import Evidence
+    s = mk(tmp_path)
+    t = time.time()
+    for i in range(3):
+        s.store.append("L1", Evidence(kind="attempt", kc="lim.laws_product", correct=True,
+                                      at=t + i * 0.001, source=f"q{i}"))
+    d = s.plan("我不懂", "alg.factor")
+    assert d["blocked_by_prereq"] == []
+    assert d["action"] in ("probe", "rephrase", "worked_example", "lower_difficulty", "give_answer")
+
+
+def test_soft_prereq_does_not_block(tmp_path):
+    """soft 先修只作提示：门控只拦 hard 先修，soft 先修照常出现在 gate.soft_prereqs 里。"""
+    s = mk(tmp_path)
+    g = s._g()
+    target = next(k for k in g["knowledge_points"] if any(p["kind"] == "soft" for p in k["prereqs"]))
+    hard = [p["id"] for p in target["prereqs"] if p["kind"] == "hard"]
+    soft = [p["id"] for p in target["prereqs"] if p["kind"] == "soft"]
+    d = s.plan("我不懂", target["id"])
+    assert d["blocked_by_prereq"] == hard
+    assert set(d["gate"]["soft_prereqs"]) == set(soft)
+    if not hard:
+        assert d["action"] is not None

@@ -18,7 +18,8 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 
 #: 规则版本：任何改变更新/衰减语义的改动都必须升版，否则重放跨版本不可比。
-RULES_VERSION = "lm-rules/v1"
+#: v2：答对但慢（evidence.meta.slow）按弱掌握计权（WEAK_CORRECT_WEIGHT）。
+RULES_VERSION = "lm-rules/v2"
 
 #: 先验：alpha=1, beta=1 → 掌握度起点 0.5（一无所知的诚实起点，不假设已知）。
 PRIOR_ALPHA = 1.0
@@ -30,6 +31,10 @@ DECAY_HALF_LIFE_DAYS = 30.0
 
 #: 一次正确/错误的观测强度。>1 让单次作答移动得更明显，但不超过 Beta 先验尺度太多。
 OBSERVATION_WEIGHT = 1.0
+
+#: 答对但慢（meta.slow=True）的弱掌握权重：只算 0.4 次成功观测。
+#: 依据 P1-2「正确但慢 = 弱掌握」；慢的判定在写入证据时做（阈值可配 policy_params.speed）。
+WEAK_CORRECT_WEIGHT = 0.4
 
 EVIDENCE_KINDS = ("attempt", "hint", "explanation", "external_anchor")
 
@@ -97,7 +102,10 @@ def _apply_one(state: KCState, ev: Evidence) -> KCState:
     alpha, beta = cur.alpha, cur.beta
     if ev.kind == "attempt":
         if ev.correct:
-            alpha += OBSERVATION_WEIGHT
+            if (ev.meta or {}).get("slow"):
+                alpha += OBSERVATION_WEIGHT * WEAK_CORRECT_WEIGHT
+            else:
+                alpha += OBSERVATION_WEIGHT
         else:
             beta += OBSERVATION_WEIGHT
     elif ev.kind == "explanation":
@@ -139,6 +147,8 @@ def explain(kc: str, events: Iterable[Evidence], at: float | None = None) -> dic
         "evidence_count": st.evidence_count,
         "attempts": len(attempts),
         "correct": sum(1 for e in attempts if e.correct),
+        "slow_attempts": sum(1 for e in attempts if (e.meta or {}).get("slow")),
+        "weak_correct_weight": WEAK_CORRECT_WEIGHT,
         "rules_version": RULES_VERSION,
         "last_at": st.last_at,
         "decay_half_life_days": DECAY_HALF_LIFE_DAYS,

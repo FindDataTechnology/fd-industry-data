@@ -19,14 +19,14 @@ def mod(tmp_path, monkeypatch):
 
 def test_graph_tool_exposes_closed_table(mod):
     g = mod.learn_graph()
-    assert len(g["knowledge_points"]) >= 30
+    assert len(g["knowledge_points"]) >= 150
     assert len(g["errors"]) >= 10
     ids = {e["id"] for e in g["errors"]}
     assert "e.substitute_blind" in ids
 
 
 def test_plan_returns_action_and_version(mod):
-    d = mod.learn_plan("L1", "s1", "alg.factor", "我不懂")
+    d = mod.learn_plan("L1", "s1", "lim.intro", "我不懂")
     assert d["action"] in ("probe", "rephrase", "worked_example",
                            "lower_difficulty", "give_answer")
     assert d["policy_version"]
@@ -39,14 +39,14 @@ def test_plan_rejects_unknown_kc(mod):
 
 
 def test_turn_flags_disclosure_breach(mod):
-    out = mod.learn_turn("L1", "s1", "alg.factor", "我不懂",
+    out = mod.learn_turn("L1", "s1", "lim.intro", "我不懂",
                          "所以答案是：x=3", correct=False)
     assert out["breached"] is True
     assert out["disclosure"]["policy_version"]
 
 
 def test_turn_clean_text_not_breached(mod):
-    out = mod.learn_turn("L1", "s1", "alg.factor", "我不懂", "我们先看看能怎么拆")
+    out = mod.learn_turn("L1", "s1", "lim.intro", "我不懂", "我们先看看能怎么拆")
     assert out["breached"] is False
 
 
@@ -119,8 +119,8 @@ def test_learn_attempt_persists_error_label(mod):
 
 def test_colon_ids_do_not_collide_across_learners(mod):
     """含冒号的 learner/session id 不得撞车：证据须记到各自 learner 名下。"""
-    mod.learn_turn("a", "b:c", "alg.factor", "不懂", "先看看条件", correct=True)
-    mod.learn_turn("a:b", "c", "alg.factor", "不懂", "先看看条件", correct=True)
+    mod.learn_turn("a", "b:c", "lim.intro", "不懂", "先看看条件", correct=True)
+    mod.learn_turn("a:b", "c", "lim.intro", "不懂", "先看看条件", correct=True)
     assert len(mod.learn_export("a")["evidence"]) == 1
     assert len(mod.learn_export("a:b")["evidence"]) == 1
 
@@ -142,3 +142,60 @@ def test_state_decays_after_long_inactivity(mod):
     d = mod.learn_state("L1", "alg.factor")
     assert d["decay_half_life_days"] == 30.0
     assert d["last_at"] < now - 89 * 86400
+
+
+# ── P1-2：先修门控 / 速度阈值 / FSRS 到期队列 ──────────────────────────────
+def test_graph_exposes_hard_soft_prereqs(mod):
+    g = mod.learn_graph()
+    kp = {k["id"]: k for k in g["knowledge_points"]}
+    assert kp["alg.factor"]["prereqs"] == [{"id": "lim.laws_product", "kind": "hard"}]
+    assert kp["alg.factor"]["prereq"] == ["lim.laws_product"]
+    assert kp["alg.factor"]["misconception"] == "e.factor_sign"
+    kinds = {p["kind"] for k in kp.values() for p in k["prereqs"]}
+    assert kinds == {"hard", "soft"}
+
+
+def test_plan_blocks_until_hard_prereqs_mastered(mod):
+    d = mod.learn_plan("L1", "s1", "alg.factor", "我不懂")
+    assert d["action"] is None
+    assert d["blocked_by_prereq"] == ["lim.laws_product"]
+    assert d["gate"]["open"] is False
+    for i in range(2):
+        mod.learn_attempt("L1", "s1", "lim.laws_product", True, source=f"pre-{i}")
+    d2 = mod.learn_plan("L1", "s1", "alg.factor", "我不懂")
+    assert d2["blocked_by_prereq"] == [] and d2["action"] is not None
+
+
+def test_turn_blocked_before_prereq(mod):
+    out = mod.learn_turn("L1", "s1", "alg.factor", "我不懂", "先看条件")
+    assert out["error"] == "blocked_by_prereq"
+    assert out["blocked_by_prereq"] == ["lim.laws_product"]
+
+
+def test_attempt_elapsed_slow_is_weak_mastery(mod):
+    fast = mod.learn_attempt("LF", "s1", "lim.intro", True, elapsed=10)
+    slow = mod.learn_attempt("LS", "s1", "lim.intro", True, elapsed=200)
+    assert fast["slow"] is False and slow["slow"] is True
+    assert slow["mastery"] < fast["mastery"]
+    exp = mod.learn_export("LS")
+    assert exp["evidence"][0]["meta"]["slow"] is True
+    assert exp["evidence"][0]["meta"]["elapsed"] == 200.0
+
+
+def test_learn_due_returns_fsrs_queue(mod):
+    import time
+    now = time.time()
+    mod.learn_attempt("L1", "s1", "lim.intro", True, source="q1")
+    q_now = mod.learn_due("L1")
+    assert q_now["due_count"] == 0 and q_now["total_cards"] == 1
+    assert q_now["next_due_at"] and q_now["next_due_at"] > now
+    q_later = mod.learn_due("L1", at=now + 5 * 86400)
+    assert q_later["due_count"] == 1
+    row = q_later["due"][0]
+    assert row["kc"] == "lim.intro" and row["stability"] > 0
+    assert row["overdue_days"] > 0 and 0 < row["retrievability"] < 1
+
+
+def test_learn_due_empty_for_new_learner(mod):
+    out = mod.learn_due("ghost")
+    assert out["due_count"] == 0 and out["total_cards"] == 0 and out["due"] == []

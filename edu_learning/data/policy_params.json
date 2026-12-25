@@ -20,5 +20,18 @@
         "conceptual_error_min_progress": 2
       }
     }
+  },
+  "gating": {
+    "note": "P1-2 先修门控：hard 先修全部达到掌握度阈值才允许 learn_plan 解锁该知识点；否则返回 blocked_by_prereq。掌握度 = 学习者模型 Beta 后验均值（未学过 = 先验 0.5）。",
+    "mastery_threshold": 0.75
+  },
+  "speed": {
+    "note": "P1-2 速度阈值：learn_attempt 记录 elapsed 秒；答对但 elapsed > slow_seconds = 弱掌握（learner-model v2 按 0.4 权重计成功观测）。",
+    "slow_seconds": 90.0
+  },
+  "review": {
+    "note": "P1-2 FSRS-6 复习：目标保留率 90%，最大间隔 365 天，默认 21 权重（见 edu_learning/fsrs.py）。",
+    "desired_retention": 0.9,
+    "maximum_interval_days": 365
   }
 }

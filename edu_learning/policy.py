@@ -31,6 +31,11 @@ _FALLBACK_PARAMS = {
     },
 }
 
+#: P1-2 三件套的兜底参数（与 data/policy_params.json 顶层块一致；文件缺失时回落）。
+_FALLBACK_GATING = {"mastery_threshold": 0.75}
+_FALLBACK_SPEED = {"slow_seconds": 90.0}
+_FALLBACK_REVIEW = {"desired_retention": 0.9, "maximum_interval_days": 365}
+
 #: 僵局三型（依据 arXiv 2609.38346：概念错误 / 表达不确定 / 求助）。
 IMPASSE_TYPES = ("conceptual_error", "expressed_uncertainty", "help_seeking", "none")
 
@@ -76,6 +81,33 @@ def load_params(version: str = POLICY_VERSION) -> dict:
     except (OSError, json.JSONDecodeError):
         pass
     return _FALLBACK_PARAMS
+
+
+def load_gating_params() -> dict:
+    """先修门控参数（`gating.mastery_threshold`）：hard 先修掌握度达到阈值才解锁。"""
+    return _load_block("gating", _FALLBACK_GATING)
+
+
+def load_speed_params() -> dict:
+    """速度阈值参数（`speed.slow_seconds`）：答对但超过阈值秒数 = 弱掌握。"""
+    return _load_block("speed", _FALLBACK_SPEED)
+
+
+def load_review_params() -> dict:
+    """FSRS 复习参数（`review.desired_retention` / `review.maximum_interval_days`）。"""
+    return _load_block("review", _FALLBACK_REVIEW)
+
+
+def _load_block(key: str, fallback: dict) -> dict:
+    out = dict(fallback)
+    try:
+        doc = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+        got = doc.get(key)
+        if isinstance(got, dict):
+            out.update({k: v for k, v in got.items() if k != "note" and v is not None})
+    except (OSError, json.JSONDecodeError):
+        pass
+    return out
 
 
 def band(mastery: float, params: dict | None = None) -> str:

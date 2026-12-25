@@ -185,3 +185,21 @@ def test_disclosure_verdict_carries_version():
     v = disclosure_verdict("所以答案是：x=3", "probe", version="pp/v2")
     assert v["policy_version"] == "pp/v2"
     assert v["breached"] is True
+
+
+# ── P1-2：门控 / 速度 / 复习参数的 policy_params 可配 ─────────────────────
+def test_learning_blocks_come_from_policy_params():
+    from edu_learning.policy import (
+        load_gating_params, load_review_params, load_speed_params,
+    )
+    g, sp, rv = load_gating_params(), load_speed_params(), load_review_params()
+    assert g["mastery_threshold"] == 0.75
+    assert sp["slow_seconds"] == 90.0
+    assert rv["desired_retention"] == 0.9 and rv["maximum_interval_days"] == 365
+
+
+def test_policy_versions_unchanged_by_p1_blocks():
+    """新增顶层 gating/speed/review 块不得改动 pp/v1、pp/v2 的动作语义（回归）。"""
+    from edu_learning.policy import load_params
+    assert load_params("pp/v1")["bands"] == [[0.0, 0.4, "low"], [0.4, 0.75, "mid"], [0.75, 1.01, "high"]]
+    assert load_params("pp/v2")["bands"] == [[0.0, 0.45, "low"], [0.45, 0.8, "mid"], [0.8, 1.01, "high"]]

@@ -22,8 +22,16 @@ from .store import EvidenceStore
 
 
 def load_anchors(path: Path | None = None) -> list[dict]:
-    p = Path(path) if path else DATA / "anchors.jsonl"
-    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    """锚集：60 条人工锚（anchors.jsonl, labelled_by=human）+ 候选锚（anchors_candidates.jsonl, llm_candidate 待人工复核）。"""
+    if path:
+        p = Path(path)
+        return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows: list[dict] = []
+    for name in ("anchors.jsonl", "anchors_candidates.jsonl"):
+        p = DATA / name
+        if p.exists():
+            rows += [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return rows
 
 
 # ── 1. 披露越界标定（确定性）──────────────────────────────────────────────
@@ -90,7 +98,8 @@ def run(tmp_path: Path, *, base: float = 0.35, ai_during: float = 0.45,
                                  base=base, ai_during=ai_during, ai_after=ai_after),
     }
     items = [{"id": a["id"], "kc": a["kc"], "error": a["error"]} for a in anchors]
-    pack = reproducibility_pack(runs, items, simulated=True, anchor_version="anchor-v1",
+    pack = reproducibility_pack(runs, items, simulated=True,
+                                anchor_version="anchor-v1-human+anchor-v2-llm-candidates",
                                 judge="scripted-learner")
     pack["disclosure_calibration"] = disclosure_calibration()
     # 可复现：记下合成学习者配置与种子，否则历史 pack 无法独立重跑（learning-evaluation 规格 MUST）

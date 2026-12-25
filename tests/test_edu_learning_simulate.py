@@ -95,3 +95,18 @@ def test_closed_loop_report_measures_both_policy_versions():
     """报告声称 pp/v1 vs pp/v2 对照，就必须真的测两版。"""
     rep = closed_loop_report(rounds=1, learners=3)
     assert {"pp/v1", "pp/v2"} <= set(rep["per_version_mean"])
+
+
+def test_legacy_pp_v1_reading_does_not_regress():
+    """P1-2 验收：旧 pp/v1 读数不回退（回归基线：38 点图、40 学习者、3 轮）。"""
+    import json
+
+    from edu_learning.graph import DATA
+    legacy = json.loads((DATA / "limits_graph.json").read_text(encoding="utf-8"))
+    items = [{"kc": k["id"]} for k in legacy["knowledge_points"]]
+    assert len(items) == 38
+    rep = measure(items, versions=("pp/v1", "pp/v2"), rounds=3, learners=40,
+                  extra_policies={"give_answer_always": always_answer})
+    assert rep["per_version_mean"]["pp/v1"] == pytest.approx(0.4683, abs=1e-4)
+    assert rep["per_version_mean"]["give_answer_always"] == pytest.approx(0.4045, abs=1e-4)
+    assert rep["per_version_mean"]["pp/v1"] > rep["per_version_mean"]["give_answer_always"]
