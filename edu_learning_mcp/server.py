@@ -27,6 +27,7 @@ from edu_learning.review import due_queue
 from edu_learning.session import PrereqBlocked, Session
 from edu_learning.store import EvidenceStore
 
+from .ops_surface import register_ops_route
 from .student_surface import register_student_routes
 
 mcp = FastMCP(
@@ -196,6 +197,8 @@ register_student_routes(mcp, {
     "graph": learn_graph, "plan": learn_plan, "turn": learn_turn,
     "state": learn_state, "attempt": learn_attempt, "due": learn_due,
 })
+# 方案运营读数（评估 + 监控指标）：公开只读、聚合、无个人明细，供 FACET ops 读面与 pack dashboard 拉取。
+register_ops_route(mcp)
 
 
 def main() -> None:
