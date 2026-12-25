@@ -1,39 +1,39 @@
 {
-  "at": "2026-12-22T22:06:58.425033+00:00",
+  "at": "2026-12-25T15:45:57.928957+00:00",
   "silent": [
     {
       "line": "agriculture",
       "kind": "stale",
       "last": "2026-12-16",
-      "days": 6,
+      "days": 9,
       "max_days": 2
     },
     {
       "line": "banking",
       "kind": "stale",
       "last": "2026-12-16",
-      "days": 6,
+      "days": 9,
       "max_days": 2
     },
     {
       "line": "flower",
       "kind": "stale",
       "last": "2026-11-08",
-      "days": 44,
+      "days": 47,
       "max_days": 2
     },
     {
       "line": "hotel",
       "kind": "stale",
       "last": "2026-12-16",
-      "days": 6,
+      "days": 9,
       "max_days": 2
     },
     {
       "line": "restaurant",
       "kind": "stale",
       "last": "2026-12-16",
-      "days": 6,
+      "days": 9,
       "max_days": 2
     }
   ],
