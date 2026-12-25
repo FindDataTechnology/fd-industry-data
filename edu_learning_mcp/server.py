@@ -27,6 +27,8 @@ from edu_learning.review import due_queue
 from edu_learning.session import PrereqBlocked, Session
 from edu_learning.store import EvidenceStore
 
+from .student_surface import register_student_routes
+
 mcp = FastMCP(
     name="edu-learning",
     instructions=(
@@ -186,6 +188,14 @@ def learn_delete(learner_id: str) -> dict:
     for k in [k for k in _SESSIONS if k[0] == learner_id]:
         _SESSIONS.pop(k, None)
     return {"deleted_rows": removed, "learner": learner_id}
+
+
+# 学生可见面（P1-3）：/learn 页面 + /learn/api/* 同源接口（匿名 learner cookie 身份）。
+# 复用同一组 learn_* 函数，不新增第二条业务逻辑；不暴露 learn_delete / 目录写工具。
+register_student_routes(mcp, {
+    "graph": learn_graph, "plan": learn_plan, "turn": learn_turn,
+    "state": learn_state, "attempt": learn_attempt, "due": learn_due,
+})
 
 
 def main() -> None:
