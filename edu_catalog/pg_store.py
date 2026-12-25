@@ -1,4 +1,4 @@
-"""PG 版目录/订阅存储（7.3 部署用；fd_open_data.education_catalog schema）。
+"""PG 版目录/订阅存储（7.3 部署用；education_catalog schema——2026-12-25 重建在集群共享 PG 的 fd_edu 库，原 fd_open_data）。
 
 接口与 store.py 的 JSONL 版完全同构（查询面代码零分支）：
 - PGCatalogStore.rows() → SELECT doc FROM catalog_items（status/发布态过滤在

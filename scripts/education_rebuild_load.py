@@ -2,7 +2,7 @@
 """教育目录重建加载器（2026-12-25）。
 
 背景：canonical fd_open_data 在 xinru 单机（100.64.0.3:30432）失联，教育目录
-`education_catalog` 在集群共享 PG（postgres/postgres-0）的 `fd_open_data` 库重建。
+`education_catalog` 在集群共享 PG（postgres/postgres-0）的 `fd_edu` 库重建。
 原先两个手工入口 `education_batch_load.py`（七通道）与 `education_oer_first_load.py`
 （三聚合器）任一通道失败都会整批中断；重建时上游有的源会挂（2026-12-25 实测
 gutendex 检索端点超时、wikibooks 需出海代理），所以这里合成**逐通道容错**的一跑：

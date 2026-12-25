@@ -1,23 +1,25 @@
 -- education_catalog schema（教育目录库契约；edu-catalog 服务 / 采集加载脚本共用）
 --
 -- 库位（2026-12-25 重建）：集群共享 PostgreSQL（postgres/postgres-0:5432）
---   database  fd_open_data
---   role      fd_open_data     —— 库/表 owner（加载脚本、运维用）
+--   database  fd_edu
+--   role      fd_edu_owner     —— 库/表 owner（加载脚本、运维用）
 --   role      fd_edu_catalog   —— edu-catalog 服务运行角色，最小权限：
 --                                SELECT catalog_items / published_items
 --                                SELECT, INSERT, DELETE subscriptions
 --                                （服务「只读目录、只写订阅」的写面边界在库层强隔离）
 --   schema    education_catalog
 --
--- 原 canonical fd_open_data（xinru 单机 100.64.0.3:30432）2026-12 起失联；
+-- 原 canonical fd_open_data（xinru 单机 100.64.0.3:30432）2026-12 起失联；重建时
+-- 集群上先建的库名 fd_open_data 随后改名为 fd_edu（canonical fd_open_data 已在
+-- 100.64.0.2:5432 复活——避免同名不同物，库名按组件 fd_edu 取）。
 -- 本文件即集群重建时的建表 DDL（已与 pg_store.py / normalize.UPSERT 对齐：
 -- catalog_items 列 = UPSERT 列表；subscriptions 列 = PGSubscriptionStore 读写列）。
 --
 -- 应用方式（superuser app）：
---   psql -U app -d fd_open_data -f edu_catalog/schema.sql
+--   psql -U app -d fd_edu -f edu_catalog/schema.sql
 -- 授权部分按上面角色名执行；新库首次还须：
---   REVOKE ALL ON DATABASE fd_open_data FROM PUBLIC;
---   GRANT CONNECT ON DATABASE fd_open_data TO fd_edu_catalog;
+--   REVOKE ALL ON DATABASE fd_edu FROM PUBLIC;
+--   GRANT CONNECT ON DATABASE fd_edu TO fd_edu_catalog;
 
 CREATE SCHEMA IF NOT EXISTS education_catalog;
 

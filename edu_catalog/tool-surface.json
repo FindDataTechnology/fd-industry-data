@@ -7,7 +7,7 @@
     "shared-instance"
   ],
   "visibility": "public",
-  "description": "启材线（教育）目录查询/订阅 MCP：三只读（搜索/条目详情/总览）+ 两订阅写（订阅/退订，只碰 subscriptions 表）。只读面可匿名（教育官网双译本右栏取真响应），写面需 bearer。库契约 fd_open_data.education_catalog：只读 catalog_items、只写 subscriptions。",
+  "description": "启材线（教育）目录查询/订阅 MCP：三只读（搜索/条目详情/总览）+ 两订阅写（订阅/退订，只碰 subscriptions 表）。只读面可匿名（教育官网双译本右栏取真响应），写面需 bearer。库契约 education_catalog（集群共享 PG fd_edu 库）：只读 catalog_items、只写 subscriptions。",
   "naming_convention": {
     "order": "verb_noun",
     "applies_to": "new_tools",
