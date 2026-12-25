@@ -35,6 +35,19 @@ def _row_channel(row: dict) -> str:
     return row.get("education_source") or row.get("source") or "catalog"
 
 
+def as_channel_error(exc: Exception, channel: str = "catalog-store") -> ChannelError:
+    """存储/驱动异常 → 显式通道故障（reason 走既有四值枚举，不新增词表）。
+
+    2026-12-25 线上：fd_open_data 宿主机失联时 store.rows() 的 psycopg 异常直接
+    穿透到 FastMCP —— edu_overview 挂 130.55s 才回 "connection timeout expired"。
+    折成 channel_failure 后请求快速返回显式 reason，且不再伪装 no_match。
+    """
+    msg = str(exc) or exc.__class__.__name__
+    low = msg.lower()
+    reason = "timeout" if ("timeout" in low or "timed out" in low or "time out" in low) else "upstream_unreachable"
+    return ChannelError(channel, reason, msg)
+
+
 def _visible_rows(store, injected_error: ChannelError | None) -> tuple[list[dict], dict, dict]:
     """目录行读取 + 发布态闸过滤 + 撤回/合并墓碑传导（spec cap1 R5「上游修订与删除传导」）。
 
@@ -45,7 +58,12 @@ def _visible_rows(store, injected_error: ChannelError | None) -> tuple[list[dict
     """
     if injected_error is not None:
         raise injected_error
-    rows = store.rows()
+    try:
+        rows = store.rows()
+    except ChannelError:
+        raise
+    except Exception as e:  # noqa: BLE001 - 存储不可达/超时折成显式通道故障
+        raise as_channel_error(e) from e
     tombstones: dict[str, dict] = {}
     for r in rows:
         if r.get("status") in ("withdrawn", "merged"):
@@ -243,7 +261,10 @@ def register(mcp, *, catalog: Callable[[], "object"], subs, error_hook: Callable
                 detail["as_of"] = r.get("scraped_at")
                 return {"status": "ok", "item": detail}
         # 发布态闸外还是真不存在？（spec cap1 R4：缺溯源字段者不可见——给可判别原因）
-        all_rows = catalog().rows() if not _err() else []
+        try:
+            all_rows = catalog().rows() if not _err() else []
+        except Exception:  # noqa: BLE001 - 复读失败不掩盖上面的 not_indexed 结论
+            all_rows = []
         for r in all_rows:
             if (r.get("resource_id") == resource_id or r.get("work_id") == resource_id) and not publish_gate(r)[0]:
                 missing = publish_gate(r)[1]
@@ -281,12 +302,18 @@ def register(mcp, *, catalog: Callable[[], "object"], subs, error_hook: Callable
         sub_id = hashlib.sha1(f"{kind}:{target}".encode()).hexdigest()[:12]
         record = {"id": sub_id, "kind": kind, "target": target,
                   "cadence_min": cadence_min, "created_at": utc_now_iso()}
-        subs.add(record)
+        try:
+            subs.add(record)
+        except Exception as e:  # noqa: BLE001
+            return _fail_envelope(as_channel_error(e))
         return {"status": "ok", "subscription": record, "as_of": utc_now_iso()}
 
     def edu_unsubscribe(subscription_id: str) -> dict:
         """订阅取消（唯一写面之二）：只删订阅记录。"""
-        removed = subs.remove(subscription_id)
+        try:
+            removed = subs.remove(subscription_id)
+        except Exception as e:  # noqa: BLE001
+            return _fail_envelope(as_channel_error(e))
         if not removed:
             return {"status": "not_indexed", "reason": f"subscription {subscription_id!r} not found",
                     "as_of": utc_now_iso()}

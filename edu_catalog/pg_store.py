@@ -19,20 +19,30 @@ from psycopg.rows import dict_row
 
 SCHEMA = "education_catalog"
 
+#: 连接超时（秒）。不设时由内核决定——对端黑洞（节点离线/丢包）要 ~130s 才失败，
+#: 这段时间把 MCP 请求挂死（2026-12-25 qicai /api/mcp 实测 edu_overview 挂 130.55s）。
+#: 3s 与同仓云服务口径一致；可用 EDU_CATALOG_CONNECT_TIMEOUT 覆盖。
+CONNECT_TIMEOUT = max(1, int(os.environ.get("EDU_CATALOG_CONNECT_TIMEOUT", "3")))
+
+
+def _connect(dsn: str):
+    """统一连接入口：带 connect_timeout 的 psycopg.connect。"""
+    return psycopg.connect(dsn, connect_timeout=CONNECT_TIMEOUT)
+
 
 class PGCatalogStore:
     def __init__(self, dsn: str):
         self.dsn = dsn
 
     def rows(self) -> list[dict]:
-        with psycopg.connect(self.dsn) as conn:
+        with _connect(self.dsn) as conn:
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(f"SELECT doc FROM {SCHEMA}.catalog_items")
                 return [r["doc"] for r in cur.fetchall()]
 
     def counts(self) -> dict[str, Any]:
         """落库对账用（跑批/验收判据①直查）。"""
-        with psycopg.connect(self.dsn) as cur_conn:
+        with _connect(self.dsn) as cur_conn:
             with cur_conn.cursor() as cur:
                 cur.execute(f"SELECT education_source, count(*) FROM {SCHEMA}.catalog_items GROUP BY 1")
                 by_source = dict(cur.fetchall())
@@ -48,7 +58,7 @@ class PGSubscriptionStore:
         self.dsn = dsn
 
     def add(self, sub: dict) -> dict:
-        with psycopg.connect(self.dsn) as conn:
+        with _connect(self.dsn) as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     f"""INSERT INTO {SCHEMA}.subscriptions (id, kind, target, cadence_min)
@@ -60,7 +70,7 @@ class PGSubscriptionStore:
         return sub
 
     def remove(self, subscription_id: str) -> bool:
-        with psycopg.connect(self.dsn) as conn:
+        with _connect(self.dsn) as conn:
             with conn.cursor() as cur:
                 cur.execute(f"DELETE FROM {SCHEMA}.subscriptions WHERE id = %s", (subscription_id,))
                 deleted = cur.rowcount > 0
@@ -68,7 +78,7 @@ class PGSubscriptionStore:
         return deleted
 
     def list(self) -> list[dict]:
-        with psycopg.connect(self.dsn) as conn:
+        with _connect(self.dsn) as conn:
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(f"SELECT id, kind, target, cadence_min, created_at FROM {SCHEMA}.subscriptions ORDER BY created_at")
                 out = []

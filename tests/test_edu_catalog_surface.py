@@ -218,3 +218,59 @@ def test_norm_resource_id_fallback_reaches_doc():
               "scraped_at": "2026-11-04T00:00:00+00:00"})
     assert n["resource_id"] == "https://openalex.org/W1"
     assert n["doc"]["resource_id"] == n["resource_id"]
+
+
+# ── 存储故障：显式 channel_failure，不挂死（2026-12-25 qicai /api/mcp 复盘）────
+
+class _BrokenCatalog:
+    def __init__(self, exc):
+        self.exc = exc
+
+    def rows(self):
+        raise self.exc
+
+
+def _register_broken(tmp_path, exc, subs=None):
+    funcs = {}
+
+    class Recorder:
+        def tool(self, fn):
+            funcs[fn.__name__] = fn
+
+    tools.register(Recorder(), catalog=lambda: _BrokenCatalog(exc),
+                   subs=subs or SubscriptionStore(tmp_path / "subs.json"))
+    return funcs
+
+
+def test_store_timeout_becomes_channel_failure_not_hang(tmp_path):
+    """DB 连接超时（psycopg: connection timeout expired）→ 三只读工具都返回
+    channel_failure(timeout)，不抛穿透异常、不挂死、不伪装 no_match。"""
+    funcs = _register_broken(tmp_path, RuntimeError("connection timeout expired"))
+    for name in ("edu_search", "edu_item_detail", "edu_overview"):
+        r = funcs[name](query="x") if name == "edu_search" else (
+            funcs[name](resource_id="x") if name == "edu_item_detail" else funcs[name]())
+        assert r["status"] == "channel_failure"
+        assert r["reason"] == "timeout"
+        assert r["channel"] == "catalog-store"
+
+
+def test_store_refused_becomes_upstream_unreachable(tmp_path):
+    funcs = _register_broken(tmp_path, OSError("connection refused"))
+    r = funcs["edu_overview"]()
+    assert r["status"] == "channel_failure"
+    assert r["reason"] == "upstream_unreachable"
+
+
+def test_subscribe_store_failure_is_envelope(tmp_path):
+    class BrokenSubs:
+        def add(self, sub):
+            raise RuntimeError("connection timeout expired")
+
+        def remove(self, sid):
+            raise RuntimeError("connection timeout expired")
+
+    funcs = _register_broken(tmp_path, RuntimeError("unused"), subs=BrokenSubs())
+    r = funcs["edu_subscribe"](kind="topic", target="calculus")
+    assert r["status"] == "channel_failure" and r["reason"] == "timeout"
+    r2 = funcs["edu_unsubscribe"](subscription_id="abc")
+    assert r2["status"] == "channel_failure" and r2["reason"] == "timeout"
