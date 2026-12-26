@@ -1,11 +1,8 @@
 {
-  "at": "2026-12-25T19:29:21.224268+00:00",
+  "at": "2026-12-26T18:28:00.821536+00:00",
   "findings": [
-    "silent:agriculture",
     "silent:banking",
     "silent:flower",
-    "silent:hotel",
-    "silent:restaurant",
     "ticket_auth:route_moved"
   ]
 }
