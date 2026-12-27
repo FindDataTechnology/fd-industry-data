@@ -1,18 +1,11 @@
 {
-  "at": "2026-12-26T18:28:00.821536+00:00",
+  "at": "2026-12-27T18:37:26.217371+00:00",
   "silent": [
-    {
-      "line": "banking",
-      "kind": "stale",
-      "last": "2026-12-16",
-      "days": 10,
-      "max_days": 2
-    },
     {
       "line": "flower",
       "kind": "stale",
       "last": "2026-11-08",
-      "days": 48,
+      "days": 49,
       "max_days": 2
     }
   ],
@@ -24,7 +17,6 @@
     "broken": false
   },
   "findings": [
-    "silent:banking",
     "silent:flower",
     "ticket_auth:route_moved"
   ],
