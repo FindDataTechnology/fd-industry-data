@@ -1,11 +1,11 @@
 {
-  "at": "2026-12-27T18:37:26.217371+00:00",
+  "at": "2026-12-28T23:33:09.530453+00:00",
   "silent": [
     {
       "line": "flower",
       "kind": "stale",
       "last": "2026-11-08",
-      "days": 49,
+      "days": 50,
       "max_days": 2
     }
   ],
@@ -21,9 +21,9 @@
     "ticket_auth:route_moved"
   ],
   "notify": {
-    "sent": 1,
+    "sent": 0,
     "failed": 0,
     "skipped": 0,
-    "reason": null
+    "reason": "无变化"
   }
 }
