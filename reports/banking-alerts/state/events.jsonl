@@ -350,3 +350,4 @@
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1283551", "at": "2026-12-27T18:49:59.217227+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1283557", "at": "2026-12-27T18:49:59.217227+00:00", "value": null, "threshold": null, "detail": "新增事件"}
 {"kind": "firing", "rule_id": "bank-penalty-new", "key": "1283541", "at": "2026-12-27T18:49:59.217227+00:00", "value": null, "threshold": null, "detail": "新增事件"}
+{"kind": "firing", "rule_id": "bank-penalty-new", "key": "1284284", "at": "2026-12-28T23:46:49.535750+00:00", "value": null, "threshold": null, "detail": "新增事件"}
