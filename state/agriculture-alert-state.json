@@ -8,9 +8,9 @@
     },
     "soybean_meal_settle_percentile_spike": {
       "state": "quiet",
-      "last_value": 2857.0,
-      "period": "2026-12-15",
-      "period_ordinal": 739965
+      "last_value": 2841.0,
+      "period": "2026-12-16",
+      "period_ordinal": 739966
     }
   }
 }
